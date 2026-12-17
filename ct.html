@@ -205,5 +205,16 @@ function start(d){if(d&&Array.isArray(d.hid)){lv=d.lv||1;hid=d.hid;cur=d.cur||cu
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
+<div id="sm-home-space" aria-hidden="true" style="height:72px"></div>
+<a id="sm-home" href="https://springmk.net" aria-label="springmk 대문으로 가기" title="대문으로">
+<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
+</a>
+<style>
+#sm-home{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:2147483000;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#fffdf7;color:#1d2a22;border:1.5px solid rgb(29 42 34/.18);box-shadow:0 4px 14px -4px rgb(0 0 0/.35);text-decoration:none;transition:transform .15s,background .15s}
+#sm-home:hover{transform:scale(1.08);background:#2f7d4f;color:#fff}
+#sm-home:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+@media print{#sm-home{display:none}}
+@media (prefers-reduced-motion:reduce){#sm-home{transition:none}}
+</style>
 </body>
 </html>
