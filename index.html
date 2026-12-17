@@ -30,7 +30,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 
 <header class="band hd">
 <style>
-.hd{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;padding-bottom:clamp(24px,3.5vw,44px);background:var(--hdbg);box-shadow:0 0 0 100vmax var(--hdbg);clip-path:inset(0 -100vmax);border-bottom:1px solid var(--hdline)}
+.hd{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;padding-bottom:clamp(24px,3.5vw,44px);background:var(--hdbg);box-shadow:0 0 0 100vmax var(--hdbg);clip-path:inset(0 -100vmax);border-bottom:1px solid var(--hdline)}
 .hd p{color:light-dark(#4a5570,#a9b5cc)!important}
 .hd h1{font-size:clamp(38px,6vw,64px);font-weight:700;letter-spacing:-.01em}
 /* 움직이는 제목: 동적=속도선 산호, 수학=기울어진 타일, 실험실=거품이 올라오는 남색 */
@@ -52,27 +52,12 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .stat{display:flex;gap:28px;margin-top:18px}
 .stat b{display:block;font-family:"Noto Serif KR",serif;font-size:34px;line-height:1}
 .stat span{font-size:14px;color:var(--mute)}
-.hero{width:100%;height:auto;display:block}
-@media(max-width:760px){.hd{grid-template-columns:minmax(0,1fr)}.hero{max-width:420px}}
 </style>
 <div>
  <h1 class="fun" aria-label="동적 수학 실험실"><span class="w w1"><i style="--n:0">동</i><i style="--n:1">적</i></span><span class="w w2"><i style="--n:2">수</i><i style="--n:3">학</i></span><span class="w w3"><i style="--n:4">실</i><i style="--n:5">험</i><i style="--n:6">실</i></span></h1>
  <p>끌고, 돌리고, 쌓아 보며 수학의 원리를 스스로 발견하는 실험 앱 모음입니다. 카드를 누르면 앱이 열려요. 앱마다 위쪽 메뉴로 실험 화면을 오가고, ‘← 실험실’로 이곳에 돌아옵니다.</p>
  <div class="stat"><div><b id="nApps">8</b><span>실험 앱</span></div><div><b>5</b><span>주제</span></div></div>
 </div>
-<svg class="hero" viewBox="0 0 420 260" role="img" aria-label="정사각형과 나선, 포물선, 조약돌로 꾸민 그림">
- <rect x="10" y="20" width="160" height="160" fill="var(--a)" fill-opacity=".12" stroke="var(--a)" stroke-width="2"/>
- <rect x="170" y="20" width="100" height="100" fill="var(--b)" fill-opacity=".12" stroke="var(--b)" stroke-width="2"/>
- <rect x="208" y="120" width="62" height="60" fill="var(--c)" fill-opacity=".12" stroke="var(--c)" stroke-width="2"/>
- <path d="M10 180A160 160 0 0 1 170 20A100 100 0 0 1 270 120A62 62 0 0 1 208 180" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/>
- <path d="M290 40Q350 250 410 40" fill="none" stroke="var(--c)" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
- <line x1="290" y1="235" x2="412" y2="235" stroke="var(--ink)" stroke-width="2.5"/>
- <circle cx="350" cy="120" r="6" fill="var(--ink)"/>
- <g fill="var(--ok)">
-  <circle cx="60" cy="214" r="7"/><circle cx="45" cy="236" r="7"/><circle cx="75" cy="236" r="7"/>
-  <circle cx="110" cy="214" r="7"/><circle cx="125" cy="236" r="7"/><circle cx="95" cy="236" r="7"/><circle cx="140" cy="236" r="7" fill-opacity=".4"/>
- </g>
-</svg>
 </header>
 
 <main class="band" style="padding-top:0">
