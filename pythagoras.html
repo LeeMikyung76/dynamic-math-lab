@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>피타고라스 음계 실험실</title>
 <meta name="claude:search" content="현(모노코드)의 길이 비율을 바꾸며 소리를 직접 들어 보는 피타고라스 음계 실험 앱. 브리지를 끌거나 분수를 입력해 현의 길이를 정하면 진동수와 음 이름이 나오고, 2/3씩 줄이고 4/3씩 늘리는 삼분손익법(5도 쌓기)으로 도레미파솔라시도를 만들어 본다. 나무 모노코드 그림, 음계표, 평균율과의 차이, 피타고라스 콤마 화면을 담은 수학·음악 융합 수업 도구.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,6 +43,8 @@ html{scroll-padding-top:72px}
 @media(max-width:760px){.tb{flex-wrap:wrap}.tb .ttl{flex:1 1 0;font-size:17px}.tb nav{justify-content:flex-start;flex-basis:100%}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style id="nozoom">html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
+<script id="nozoom-js">(()=>{const s=e=>e.preventDefault(),o={passive:false};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,s,o));document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},o)})();</script>
 </head>
 <body>
 <header class="tb"><a class="home" href="index.html" title="동적 수학 실험실로 돌아가기">← 실험실</a><span class="ttl">피타고라스 음계 실험실</span><nav aria-label="실험 메뉴"><a href="#mono">1. 모노코드 실험</a><a href="#steps">2. 삼분손익법</a><a href="#table">3. 피타고라스 음계표</a></nav></header>

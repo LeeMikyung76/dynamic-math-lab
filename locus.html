@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>같은 거리에 있는 점의 자취</title>
 <meta name="claude:search" content="한 점, 두 점, 세 점에서 같은 거리에 있는 점 P의 자취를 직접 움직이며 확인하는 기하 웹 앱. 거리를 일정하게 유지한 채 점 P를 끌거나 자동으로 움직이면 자취가 남아 원이 나타나고, 두 점에서 같은 거리를 유지하며 움직이면 수직이등분선이, 세 점에서는 외심 한 점이 나타난다. 점 A, B, C도 끌어 옮길 수 있는 모눈 작도판, 연한 베이지 종이 위 흰 카드 모양.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,6 +43,8 @@ html{scroll-padding-top:72px}
 @media(max-width:760px){.tb{flex-wrap:wrap}.tb .ttl{flex:1 1 0;font-size:17px}.tb nav{justify-content:flex-start;flex-basis:100%}}
 @media(min-width:901px){.two>.card:last-child{max-height:calc(100dvh - 110px);overflow:auto}}
 </style>
+<style id="nozoom">html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
+<script id="nozoom-js">(()=>{const s=e=>e.preventDefault(),o={passive:false};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,s,o));document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},o)})();</script>
 </head>
 <body>
 <header class="tb"><a class="home" href="index.html" title="동적 수학 실험실로 돌아가기">← 실험실</a><span class="ttl">같은 거리에 있는 점의 자취</span><nav aria-label="실험 메뉴"><a href="#one">한 점에서</a><a href="#two">두 점에서</a><a href="#three">세 점에서</a></nav></header>

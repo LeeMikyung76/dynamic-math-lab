@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>이차함수 표준형 만들기</title>
 <meta name="claude:search" content="이차식 ax²+bx+c를 완전제곱식 a(x−p)²+q 꼴로 바꾸는 과정을 단계별로 보여 주는 수업용 도구. 대수 타일(넓이 모형)로 x항 직사각형을 반으로 나눠 옮기고 빈 모서리를 채우는 모습과 포물선의 꼭짓점을 함께 보여 준다. 연습 모드에서는 무작위 문제의 빈칸을 채우고 질문 힌트를 받으며 검산까지 할 수 있다. 완전제곱식 만들기, 표준형 변환, 꼭짓점 구하기 연습장.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,7 +23,9 @@ i{font-family:"STIX Two Text",serif;font-style:italic}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.72em;line-height:1.15;margin:0 .12em}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em}
 mark{background:color-mix(in srgb,var(--gold) 70%,transparent);color:inherit;border-radius:4px;padding:0 .1em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><style id="nozoom">html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
+<script id="nozoom-js">(()=>{const s=e=>e.preventDefault(),o={passive:false};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,s,o));document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},o)})();</script>
+</head><body>
 
 <style>
 .tb{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:8px 14px;padding:8px max(3vw,12px);background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);min-height:62px}

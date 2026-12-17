@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>동적 수학 실험실 v2</title>
 <meta name="claude:search" content="직접 움직이며 수학 원리를 발견하는 수학 실험 앱 모음의 메인 화면. 피타고라스 음계, 황금나선, 피타고라스 수, 삼각수, 파스칼의 삼각형, 원·수직이등분선·외심의 자취, 포물선, 타원과 쌍곡선, 이차함수 표준형 만들기, 나머지 정리, CT 원리 체험 격자 퍼즐(연립방정식), 도함수 앱을 카드 목록으로 보여 주고 누르면 해당 앱이 열린다. 주제별로 거르고 이름으로 찾을 수 있는 연한 베이지 종이 위 흰 카드 갤러리.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,6 +23,8 @@ button,input{font:inherit}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--a);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style id="nozoom">html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
+<script id="nozoom-js">(()=>{const s=e=>e.preventDefault(),o={passive:false};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,s,o));document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},o)})();</script>
 </head>
 <body>
 

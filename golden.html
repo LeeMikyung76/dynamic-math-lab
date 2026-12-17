@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>황금나선 만들기</title>
 <meta name="claude:search" content="황금나선이 만들어지는 과정을 단계별 애니메이션으로 보는 수학 웹 앱. 피보나치 수 크기의 정사각형을 하나씩 붙이거나 황금 직사각형에서 정사각형을 잘라 내며 사분원을 이어 그려 나선을 작도한다. 진짜 황금나선(로그 나선)을 겹쳐 비교하고, 피보나치 수의 비가 황금비 φ로 다가가는 그래프를 보여 준다. 모눈종이 위 금빛 타일과 먹선 나선 그림.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -41,6 +41,8 @@ html{scroll-padding-top:72px}
 @media(max-width:760px){.tb{flex-wrap:wrap}.tb .ttl{flex:1 1 0;font-size:17px}.tb nav{justify-content:flex-start;flex-basis:100%}}
 @media(min-width:901px){.panel{max-height:calc(100dvh - 150px);overflow:auto;padding-right:4px}}
 </style>
+<style id="nozoom">html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
+<script id="nozoom-js">(()=>{const s=e=>e.preventDefault(),o={passive:false};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,s,o));document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},o)})();</script>
 </head>
 <body>
 <header class="tb"><a class="home" href="index.html" title="동적 수학 실험실로 돌아가기">← 실험실</a><span class="ttl">황금나선 만들기</span><nav aria-label="실험 메뉴"><a href="#spiral">1. 나선 만들기</a><a href="#phi">2. 황금비 φ로 다가가기</a></nav></header>

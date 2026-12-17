@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>두 점에서 거리의 비가 일정한 점의 자취</title>
 <meta name="claude:search" content="두 점 A, B에서 거리의 비 PA : PB = m : n이 일정한 점 P의 자취(아폴로니우스의 원)를 직접 움직이며 확인하는 기하 웹 앱. 비를 지키며 P를 끌거나 자동으로 움직이면 원이 나타나고, 비가 1 : 1이면 수직이등분선이 된다. 선분 AB의 내분점과 외분점을 지름의 양 끝으로 하는 원, 각의 이등분선과 직각을 보여 주는 화면, 원의 방정식도 담은 모눈 작도판.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,6 +36,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 @media(max-width:760px){.tb{flex-wrap:wrap}.tb .ttl{flex:1 1 0;font-size:17px}.tb nav{justify-content:flex-start;flex-basis:100%}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style id="nozoom">html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
+<script id="nozoom-js">(()=>{const s=e=>e.preventDefault(),o={passive:false};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,s,o));document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},o)})();</script>
 </head>
 <body>
 <header class="tb"><a class="home" href="index.html" title="동적 수학 실험실로 돌아가기">← 실험실</a><span class="ttl">두 점에서 거리의 비가 일정한 점의 자취</span><nav aria-label="실험 메뉴"><a href="#locus">1. 자취 그리기</a><a href="#division">2. 내분점과 외분점</a></nav></header>

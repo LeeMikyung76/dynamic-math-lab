@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>나머지 정리 실험실</title>
 <meta name="claude:search" content="다항식 f(x)를 x−a로 나눈 나머지가 f(a)와 같다는 나머지 정리를 조립제법 단계별 보기와 그래프로 탐구하는 수업용 도구. a를 슬라이더로 움직이면 그래프 위의 점 (a, f(a))와 나머지가 함께 바뀌고, f(x)−R 그래프를 겹쳐 인수정리로 이어진다. 연습 모드에서 대입으로 나머지를 예측하고 조립제법 빈칸을 채우며, 인수정리로 미지수를 구한다. 조립제법, 인수정리, 다항식의 나눗셈 연습장.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,7 +23,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sq);outline-off
 i{font-family:"STIX Two Text",serif;font-style:italic}
 mark{background:color-mix(in srgb,var(--gold) 70%,transparent);color:inherit;border-radius:4px;padding:0 .15em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><style id="nozoom">html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
+<script id="nozoom-js">(()=>{const s=e=>e.preventDefault(),o={passive:false};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,s,o));document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},o)})();</script>
+</head><body>
 
 <style>
 .tb{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:8px 14px;padding:8px max(3vw,12px);background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);min-height:62px}
