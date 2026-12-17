@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>동적 수학 실험실 v2</title>
+<meta name="claude:search" content="직접 움직이며 수학 원리를 발견하는 수학 실험 앱 모음의 메인 화면. 피타고라스 음계, 황금나선, 피타고라스 수, 삼각수, 파스칼의 삼각형, 원·수직이등분선·외심의 자취, 포물선, 타원과 쌍곡선, 이차함수 표준형 만들기, 나머지 정리, CT 원리 체험 격자 퍼즐(연립방정식), 도함수 앱을 카드 목록으로 보여 주고 누르면 해당 앱이 열린다. 주제별로 거르고 이름으로 찾을 수 있는 연한 베이지 종이 위 흰 카드 갤러리.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
+<style>
+/* VOICE: 따뜻하고 단정한 교실 게시판, 제목만은 통통 튀게, 한눈에 고르고 바로 여는 목록
+   IDEA: 실험실 서랍장 — 앱마다 작은 작도 그림이 붙은 카드 서랍
+   PICTURE: 카드마다 그 앱의 핵심 장면을 손그림처럼 그린 작은 그림
+   COLOUR+TYPE: 베이지 바탕 + 흰 카드 + 남색 잉크, 파랑·보라·산호·청록 / Noto Serif KR + Noto Sans KR
+   LAYOUT: 제목과 소개, 주제 거르기와 찾기, 카드 격자 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f0e4,#1a1712);--paper:light-dark(#fffdf8,#24201a);--ink:light-dark(#14213d,#e6ecf6);--mute:light-dark(#5a6680,#9aa8c0);--line:light-dark(#d5deeb,#2a3650);--a:light-dark(#2f6fd6,#6fa3f5);--b:light-dark(#7a4fd0,#ad8cf0);--c:light-dark(#e2553a,#ff8a6e);--ok:light-dark(#0f7a5c,#4fd1a5);--d:light-dark(#b0700f,#f0b84f);--tint:light-dark(#f2ece0,#1f1b16);--hdbg:light-dark(#e9dec6,#0f0d0a);--hdline:light-dark(#d6c7a6,#2e2820);--barbg:light-dark(#fffaf0,#29241c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Noto Serif KR",serif;line-height:1.12;text-wrap:balance;margin:0}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--a);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band hd">
+<style>
+.hd{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;padding-bottom:clamp(24px,3.5vw,44px);background:var(--hdbg);box-shadow:0 0 0 100vmax var(--hdbg);clip-path:inset(0 -100vmax);border-bottom:1px solid var(--hdline)}
+.hd p{color:light-dark(#4a5570,#a9b5cc)!important}
+.hd h1{font-size:clamp(38px,6vw,64px);font-weight:700;letter-spacing:-.01em}
+/* 움직이는 제목: 동적=속도선 산호, 수학=기울어진 타일, 실험실=거품이 올라오는 남색 */
+.fun{display:flex;flex-wrap:wrap;align-items:center;gap:.08em .32em;padding-top:.15em}
+.fun .w{display:inline-flex;white-space:nowrap;position:relative}
+.fun i{display:inline-block;font-style:normal;cursor:default;animation:pop .7s cubic-bezier(.3,1.6,.5,1) backwards,wave 7s ease-in-out infinite;animation-delay:calc(var(--n)*70ms),calc(var(--n)*110ms + 1.4s);transition:scale .2s cubic-bezier(.3,1.6,.5,1)}
+.fun i:hover{scale:1.18}
+@keyframes pop{from{opacity:0;scale:.3;translate:0 .4em}}
+@keyframes wave{0%,9%,100%{translate:0 0}4%{translate:0 -.2em}}
+.fun .w1 i{color:var(--c);transform:skewX(-10deg);text-shadow:-.09em 0 0 color-mix(in srgb,var(--c) 30%,transparent),-.18em 0 0 color-mix(in srgb,var(--c) 14%,transparent)}
+.fun .w2{gap:.06em}
+.fun .w2 i{color:#fff;background:var(--a);padding:0 .14em .04em;border-radius:.16em;rotate:-5deg;box-shadow:0 .07em 0 color-mix(in srgb,var(--ink) 40%,transparent)}
+.fun .w2 i+i{background:var(--b);rotate:6deg}
+.fun .w3 i{color:var(--ink)}
+.fun .w3::before,.fun .w3::after{content:"";position:absolute;width:.17em;height:.17em;border-radius:50%;background:var(--ok);top:.05em;right:.15em;animation:bub 3.2s ease-in infinite}
+.fun .w3::before{width:.12em;height:.12em;background:var(--d);right:auto;left:38%;animation-delay:1.6s}
+@keyframes bub{0%{translate:0 .3em;opacity:0}25%{opacity:1}100%{translate:.12em -.75em;opacity:0}}
+.hd p{margin:.6em 0 0;color:var(--mute);max-width:52ch;font-size:17px}
+.stat{display:flex;gap:28px;margin-top:18px}
+.stat b{display:block;font-family:"Noto Serif KR",serif;font-size:34px;line-height:1}
+.stat span{font-size:14px;color:var(--mute)}
+.hero{width:100%;height:auto;display:block}
+@media(max-width:760px){.hd{grid-template-columns:minmax(0,1fr)}.hero{max-width:420px}}
+</style>
+<div>
+ <h1 class="fun" aria-label="동적 수학 실험실"><span class="w w1"><i style="--n:0">동</i><i style="--n:1">적</i></span><span class="w w2"><i style="--n:2">수</i><i style="--n:3">학</i></span><span class="w w3"><i style="--n:4">실</i><i style="--n:5">험</i><i style="--n:6">실</i></span></h1>
+ <p>끌고, 돌리고, 쌓아 보며 수학의 원리를 스스로 발견하는 실험 앱 모음입니다. 카드를 누르면 앱이 열려요. 앱마다 위쪽 메뉴로 실험 화면을 오가고, ‘← 실험실’로 이곳에 돌아옵니다.</p>
+ <div class="stat"><div><b id="nApps">8</b><span>실험 앱</span></div><div><b>5</b><span>주제</span></div></div>
+</div>
+<svg class="hero" viewBox="0 0 420 260" role="img" aria-label="정사각형과 나선, 포물선, 조약돌로 꾸민 그림">
+ <rect x="10" y="20" width="160" height="160" fill="var(--a)" fill-opacity=".12" stroke="var(--a)" stroke-width="2"/>
+ <rect x="170" y="20" width="100" height="100" fill="var(--b)" fill-opacity=".12" stroke="var(--b)" stroke-width="2"/>
+ <rect x="208" y="120" width="62" height="60" fill="var(--c)" fill-opacity=".12" stroke="var(--c)" stroke-width="2"/>
+ <path d="M10 180A160 160 0 0 1 170 20A100 100 0 0 1 270 120A62 62 0 0 1 208 180" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/>
+ <path d="M290 40Q350 250 410 40" fill="none" stroke="var(--c)" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
+ <line x1="290" y1="235" x2="412" y2="235" stroke="var(--ink)" stroke-width="2.5"/>
+ <circle cx="350" cy="120" r="6" fill="var(--ink)"/>
+ <g fill="var(--ok)">
+  <circle cx="60" cy="214" r="7"/><circle cx="45" cy="236" r="7"/><circle cx="75" cy="236" r="7"/>
+  <circle cx="110" cy="214" r="7"/><circle cx="125" cy="236" r="7"/><circle cx="95" cy="236" r="7"/><circle cx="140" cy="236" r="7" fill-opacity=".4"/>
+ </g>
+</svg>
+</header>
+
+<main class="band" style="padding-top:0">
+<style>
+.bar{position:sticky;top:0;z-index:20;background:var(--barbg);box-shadow:0 0 0 100vmax var(--barbg),0 1px 0 100vmax var(--hdline);clip-path:inset(0 -100vmax -1px);padding:12px 0;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;margin-bottom:26px}
+.chip{background:var(--bg)!important}.chip.on{background:var(--ink)!important}.find{background:var(--bg)!important}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;font-weight:500}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.find{min-height:44px;width:min(100%,280px);border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:0 18px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px}
+.app{display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:transform .2s,box-shadow .2s,border-color .2s}
+.app .main{display:flex;flex-direction:column;flex:1;color:inherit;text-decoration:none}
+.ex{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0 18px 16px}
+.ex span{font-size:12.5px;color:var(--mute);margin-right:2px}
+.ex a{font-size:13.5px;min-height:36px;display:inline-flex;align-items:center;padding:0 11px;border-radius:999px;background:var(--tint);color:var(--ink);text-decoration:none;border:1px solid var(--line)}
+.ex a:hover{border-color:var(--ink)}
+.app:has(.main:hover){transform:translateY(-3px);border-color:var(--ink);box-shadow:0 10px 24px -14px rgba(20,33,61,.45)}
+.pic{background:var(--tint);aspect-ratio:16/9;display:grid;place-items:center;border-bottom:1px solid var(--line)}
+.pic svg{width:86%;height:86%}
+.body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.topic{font-size:13px;font-weight:700}
+.no{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.app h3{font-size:20px;font-weight:600}
+.app p{margin:0;color:var(--mute);font-size:15px;flex:1}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tags span{font-size:12.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.go{font-weight:700;font-size:15px;margin-top:4px}
+.empty{padding:40px 0;text-align:center;color:var(--mute)}
+.foot{margin-top:28px;font-size:14px;color:var(--mute);max-width:80ch}
+</style>
+<div class="bar">
+ <div class="chips" id="chips" role="group" aria-label="주제 거르기"></div>
+ <input class="find" id="find" type="search" placeholder="앱 이름이나 단원 찾기" aria-label="앱 찾기">
+</div>
+<div class="grid" id="grid"></div>
+</main>
+
+<script>
+{
+const S={
+ scale:`<svg viewBox="0 0 160 90"><rect x="10" y="48" width="140" height="22" rx="5" fill="#b97a45"/><line x1="16" y1="44" x2="146" y2="44" stroke="var(--ink)" stroke-width="2"/><path d="M16 44Q60 30 104 44" fill="none" stroke="var(--c)" stroke-width="2.5"/><path d="M98 48L104 40L110 48Z" fill="#f2b632"/><g fill="var(--a)" font-size="12" font-weight="700" text-anchor="middle"><text x="20" y="24">도</text><text x="56" y="24">레</text><text x="104" y="24">솔</text><text x="140" y="24">도′</text></g></svg>`,
+ golden:`<svg viewBox="0 0 160 90"><g stroke="var(--ink)" stroke-opacity=".5" fill-opacity=".25"><rect x="20" y="10" width="70" height="70" fill="var(--a)"/><rect x="90" y="10" width="43" height="43" fill="var(--b)"/><rect x="107" y="53" width="26" height="27" fill="var(--c)"/><rect x="90" y="63" width="17" height="17" fill="var(--ok)"/></g><path d="M20 80A70 70 0 0 1 90 10A43 43 0 0 1 133 53A27 27 0 0 1 107 80A17 17 0 0 1 90 63" fill="none" stroke="var(--c)" stroke-width="3" stroke-linecap="round"/></svg>`,
+ triple:`<svg viewBox="0 0 160 90"><path d="M64 62L94 62L64 22Z" fill="var(--ink)" fill-opacity=".1" stroke="var(--ink)" stroke-width="2"/><rect x="64" y="62" width="30" height="22" fill="var(--a)" fill-opacity=".25" stroke="var(--a)"/><rect x="38" y="22" width="26" height="40" fill="var(--b)" fill-opacity=".25" stroke="var(--b)"/><path d="M64 22L94 62L126 38L96 -2Z" fill="var(--c)" fill-opacity=".2" stroke="var(--c)"/><text x="116" y="80" font-size="13" font-weight="700" fill="var(--ink)">3·4·5</text></svg>`,
+ triangular:`<svg viewBox="0 0 160 90"><g fill="var(--a)">${[[80,14],[70,30],[90,30],[60,46],[80,46],[100,46],[50,62],[70,62],[90,62],[110,62]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="7"/>`).join('')}</g><g fill="var(--c)">${[40,60,80,100,120].map(x=>`<circle cx="${x}" cy="78" r="7"/>`).join('')}</g></svg>`,
+ pascal:`<svg viewBox="0 0 160 90"><g font-size="11" font-weight="700" text-anchor="middle" fill="var(--ink)">${[[1],[1,1],[1,2,1],[1,3,3,1],[1,4,6,4,1]].map((r,i)=>r.map((v,j)=>{const x=80+(j-i/2)*24,y=12+i*17,hot=i===4&&j===2,par=i===3&&(j===1||j===2);return`<rect x="${x-10}" y="${y-7}" width="20" height="14" rx="4" fill="${hot?'var(--c)':par?'var(--a)':'var(--paper)'}" fill-opacity="${hot?1:par?.3:1}" stroke="var(--line)"/><text x="${x}" y="${y+4}" ${hot?'fill="#fff"':''}>${v}</text>`}).join('')).join('')}</g></svg>`,
+ locus:`<svg viewBox="0 0 160 90"><circle cx="50" cy="45" r="30" fill="none" stroke="var(--c)" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round"/><circle cx="50" cy="45" r="4" fill="var(--ink)"/><line x1="50" y1="45" x2="71" y2="24" stroke="var(--a)" stroke-width="2.5"/><circle cx="71" cy="24" r="5" fill="var(--c)"/><circle cx="104" cy="60" r="4" fill="var(--ink)"/><circle cx="140" cy="44" r="4" fill="var(--ink)"/><line x1="113" y1="8" x2="131" y2="96" stroke="var(--c)" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round"/></svg>`,
+ parabola:`<svg viewBox="0 0 160 90"><line x1="16" y1="80" x2="144" y2="80" stroke="var(--ink)" stroke-width="2.5"/><path d="M28 6Q80 112 132 6" fill="none" stroke="var(--c)" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round"/><circle cx="80" cy="34" r="4.5" fill="var(--ink)"/><circle cx="112" cy="31" r="5" fill="var(--c)"/><line x1="112" y1="31" x2="80" y2="34" stroke="var(--a)" stroke-width="2.2"/><line x1="112" y1="31" x2="112" y2="80" stroke="var(--b)" stroke-width="2.2"/></svg>`,
+ apollo:`<svg viewBox="0 0 160 90"><line x1="6" y1="58" x2="154" y2="58" stroke="var(--mute)" stroke-dasharray="3 5"/><circle cx="104" cy="58" r="28" fill="none" stroke="var(--c)" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round"/><line x1="76" y1="58" x2="132" y2="58" stroke="var(--ok)" stroke-width="2"/><circle cx="26" cy="58" r="4.5" fill="var(--ink)"/><circle cx="90" cy="58" r="4.5" fill="var(--ink)"/><circle cx="95" cy="31" r="5" fill="var(--c)"/><line x1="95" y1="31" x2="26" y2="58" stroke="var(--a)" stroke-width="2.2"/><line x1="95" y1="31" x2="90" y2="58" stroke="var(--b)" stroke-width="2.2"/><text x="40" y="24" font-size="13" font-weight="700" fill="var(--ink)">2 : 1</text></svg>`,
+ deriv:`<svg viewBox="0 0 160 90"><line x1="10" y1="24" x2="150" y2="24" stroke="var(--mute)"/><path d="M14 38C40 4 70 4 96 30S132 34 146 8" fill="none" stroke="var(--a)" stroke-width="3" stroke-linecap="round"/><text x="12" y="12" font-size="11" font-weight="700" fill="var(--a)">f′</text><text x="80" y="49" font-size="10" text-anchor="middle" fill="var(--mute)">↓</text><path d="M14 84C34 80 44 56 62 58S86 70 98 72S128 66 146 52" fill="none" stroke="var(--ok)" stroke-width="3" stroke-linecap="round"/><circle cx="98" cy="72" r="3.5" fill="var(--ink)"/><text x="12" y="64" font-size="11" font-weight="700" fill="var(--ok)">f</text></svg>`,
+ square:`<svg viewBox="0 0 160 90"><rect x="38" y="8" width="56" height="56" fill="var(--a)" fill-opacity=".2" stroke="var(--a)" stroke-width="2"/><rect x="94" y="8" width="20" height="56" fill="var(--c)" fill-opacity=".22" stroke="var(--c)" stroke-width="2"/><rect x="38" y="64" width="56" height="20" fill="var(--c)" fill-opacity=".22" stroke="var(--c)" stroke-width="2"/><rect x="94" y="64" width="20" height="20" fill="#f2b632" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 3"/><text x="66" y="41" font-size="14" font-weight="700" text-anchor="middle" fill="var(--ink)">x²</text><text x="120" y="50" font-size="11" font-weight="700" fill="var(--ink)">(x+k)²</text></svg>`,
+ remainder:`<svg viewBox="0 0 160 90"><line x1="8" y1="62" x2="152" y2="62" stroke="var(--mute)"/><path d="M12 84C36 10 58 10 80 46S120 70 148 6" fill="none" stroke="var(--a)" stroke-width="3" stroke-linecap="round"/><line x1="104" y1="62" x2="104" y2="38" stroke="var(--c)" stroke-width="3"/><circle cx="104" cy="38" r="5" fill="var(--c)"/><text x="110" y="32" font-size="11" font-weight="700" fill="var(--c)">f(a)=R</text><g font-size="11" font-weight="700" fill="var(--ink)" text-anchor="middle"><text x="20" y="16">1</text><text x="38" y="16">−2</text><text x="56" y="16">3</text></g><line x1="10" y1="22" x2="66" y2="22" stroke="var(--ink)" stroke-width="1.5"/></svg>`,
+ conic:`<svg viewBox="0 0 160 90"><ellipse cx="52" cy="45" rx="40" ry="26" fill="none" stroke="var(--c)" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round"/><circle cx="33" cy="45" r="3.5" fill="var(--ink)"/><circle cx="71" cy="45" r="3.5" fill="var(--ink)"/><path d="M108 8Q126 45 108 82M152 8Q134 45 152 82" fill="none" stroke="var(--b)" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round"/><circle cx="114" cy="45" r="3.5" fill="var(--ink)"/><circle cx="146" cy="45" r="3.5" fill="var(--ink)"/></svg>`,
+ ct:`<svg viewBox='0 0 160 90'><rect x='40' y='10' width='72' height='72' rx='6' fill='#0b1118'/>${[0,3,1,2,2,0,0,3,1].map((v,i)=>`<rect x='${44+(i%3)*22}' y='${14+(i/3|0)*22}' width='20' height='20' rx='2' fill='${['#222','#666','#aaa','#eee'][v]}'/>`).join('')}${[0,1,2].map(r=>`<line x1='30' y1='${24+r*22}' x2='124' y2='${24+r*22}' stroke='var(--a)' stroke-width='1.6' opacity='.7'/><circle cx='134' cy='${24+r*22}' r='8' fill='var(--paper)' stroke='var(--a)' stroke-width='2'/><text x='134' y='${28+r*22}' font-size='10' font-weight='700' text-anchor='middle' fill='var(--ink)'>4</text>`).join('')}<line x1='36' y1='6' x2='118' y2='88' stroke='var(--c)' stroke-width='1.6' stroke-dasharray='3 4'/></svg>`
+};
+const APPS=[
+ {t:'패턴',col:'var(--a)',pic:'triangular',name:'삼각수 탐구',url:'tri.html',ex:[['build','한 줄씩 쌓기'],['rect','직사각형 만들기'],['square','이웃한 두 삼각수'],['seq','계차']],d:'조약돌을 한 줄씩 쌓고, 두 삼각형을 붙여 직사각형과 정사각형을 만들며 삼각수의 공식을 찾습니다.',tags:['수열','합의 공식','계차']},
+ {t:'패턴',col:'var(--a)',pic:'pascal',name:'파스칼의 삼각형 탐구',url:'pascal.html',ex:[['build','만드는 규칙'],['pattern','숨은 규칙 찾기'],['fractal','나머지로 색칠하기']],d:'위의 두 수를 더해 삼각형을 만들고, 조합·이항전개·하키스틱·피보나치·시에르핀스키 무늬를 찾습니다.',tags:['경우의 수','조합','이항정리']},
+ {t:'패턴',col:'var(--a)',pic:'triple',name:'피타고라스 수가 만들어지는 원리',url:'triples.html',ex:[['gnomon','ㄱ자 조약돌'],['euclid','유클리드 공식'],['map','피타고라스 수 지도']],d:'ㄱ자 조약돌, 유클리드 공식, 점 지도로 a² + b² = c²을 만족하는 자연수 세 쌍이 생기는 까닭을 봅니다.',tags:['피타고라스 정리','유클리드 공식','원시 피타고라스 수']},
+ {t:'패턴',col:'var(--a)',pic:'golden',name:'황금나선 만들기',url:'golden.html',ex:[['spiral','나선 만들기'],['phi','황금비 φ로 다가가기']],d:'피보나치 정사각형을 붙이거나 황금 직사각형을 잘라 가며 나선이 자라는 과정과 φ로의 수렴을 봅니다.',tags:['피보나치 수열','황금비','극한']},
+ {t:'자취',col:'var(--c)',pic:'locus',name:'같은 거리에 있는 점의 자취',url:'locus.html',ex:[['one','한 점에서'],['two','두 점에서'],['three','세 점에서']],d:'한 점, 두 점, 세 점에서 같은 거리를 지키며 P를 움직여 원, 수직이등분선, 외심을 확인합니다.',tags:['원','수직이등분선','외심']},
+ {t:'자취',col:'var(--c)',pic:'parabola',name:'직선과 한 점에서 같은 거리에 있는 점의 자취',url:'parabola.html',ex:[],d:'초점과 준선에서 같은 거리를 지키며 P를 움직여 포물선을 그리고, 방정식까지 확인합니다.',tags:['이차곡선','포물선','초점과 준선']},
+ {t:'자취',col:'var(--c)',pic:'conic',name:'두 점에서 거리의 합·차가 일정한 점의 자취',url:'conic.html',ex:[['sum','거리의 합 (타원)'],['diff','거리의 차 (쌍곡선)']],d:'두 초점에서 거리의 합이나 차를 지키며 P를 움직여 타원과 쌍곡선, 특별한 경우를 확인합니다.',tags:['이차곡선','타원','쌍곡선']},
+ {t:'자취',col:'var(--c)',pic:'apollo',name:'두 점에서 거리의 비가 일정한 점의 자취',url:'ratio.html',ex:[['locus','자취 그리기'],['division','내분점과 외분점']],d:'PA : PB = m : n을 지키며 P를 움직여 아폴로니우스의 원을 그리고, 내분점과 외분점이 지름이 되는 까닭을 확인합니다.',tags:['아폴로니우스의 원','내분점·외분점','원의 방정식']},
+ {t:'식',col:'var(--d)',pic:'square',name:'이차함수 표준형 만들기',url:'square.html',ex:[['explore','단계별 탐구'],['practice','연습하기']],d:'이차식을 완전제곱식으로 바꾸는 과정을 한 단계씩 넘겨 보고, 대수 타일의 빈 모서리를 채우는 모습과 꼭짓점을 확인한 뒤 빈칸 채우기로 연습합니다.',tags:['이차함수','완전제곱식','꼭짓점']},
+ {t:'식',col:'var(--d)',pic:'remainder',name:'나머지 정리 실험실',url:'remainder.html',ex:[['explore','단계별 탐구'],['practice','연습하기']],d:'조립제법을 한 칸씩 채워 나머지를 구하고, a를 움직이며 그래프 위 점 (a, f(a))의 높이가 곧 나머지임을 확인한 뒤 인수정리까지 연습합니다.',tags:['나머지 정리','조립제법','인수정리']},
+ {t:'식',col:'var(--d)',pic:'ct',name:'CT 원리 체험 격자 퍼즐',url:'ct.html',ex:[['lv1','가로·세로'],['lv2','+ 큰 대각선'],['lv3','모든 대각선']],d:'가로·세로·대각선 광선의 합만 보고 3×3 영상을 복원하며, 측정을 늘릴수록 가능한 영상이 줄어드는 까닭을 서로 독립인 식의 개수로 확인합니다.',tags:['연립일차방정식','해의 유일성','CT 영상']},
+ {t:'미적분',col:'var(--ok)',pic:'deriv',name:'도함수 스케치북',url:'derivative.html',ex:[],d:'도함수 f′(x)의 개형을 직접 그리면 원함수 f(x)의 개형이 바로 나타나, 증가·감소, 극대·극소, 변곡점의 관계를 확인합니다.',tags:['도함수','극대·극소','변곡점','적분상수']},
+ {t:'융합',col:'var(--b)',pic:'scale',name:'피타고라스 음계 실험실',url:'pythagoras.html',ex:[['mono','모노코드 실험'],['steps','삼분손익법'],['table','음계표']],d:'모노코드의 현 길이를 2/3, 4/3로 바꾸며 소리를 듣고 도레미파솔라시도가 만들어지는 비를 찾습니다.',tags:['비와 비례','거듭제곱','수학과 음악']}
+];
+const TOPICS=[['전체',''],['수와 패턴','패턴'],['도형의 자취','자취'],['식과 함수','식'],['미분과 적분','미적분'],['수학과 음악','융합']];
+let topic='',q='';
+const $=id=>document.getElementById(id);
+$('nApps').textContent=APPS.length;
+$('chips').innerHTML=TOPICS.map(t=>`<button class="chip" data-t="${t[1]}">${t[0]}</button>`).join('');
+const NAME={'패턴':'수와 패턴','자취':'도형의 자취','식':'식과 함수','미적분':'미분과 적분','융합':'수학과 음악'};
+function render(){
+ document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.t===topic));
+ const k=q.trim().toLowerCase();
+ const list=APPS.filter(a=>(!topic||a.t===topic)&&(!k||(a.name+a.d+a.tags.join(' ')).toLowerCase().includes(k)));
+ $('grid').innerHTML=list.length?list.map(a=>`<article class="app"><a class="main" href="${a.url}"><div class="pic">${S[a.pic]}</div><div class="body"><div class="top"><span class="topic" style="color:${a.col}">${NAME[a.t]}</span><span class="no">${APPS.indexOf(a)+1} / ${APPS.length}</span></div><h3>${a.name}</h3><p>${a.d}</p><div class="tags">${a.tags.map(t=>`<span>${t}</span>`).join('')}</div><span class="go" style="color:${a.col}">실험하러 가기 →</span></div></a></article>`).join(''):`<div class="empty">‘${q.replace(/[&<>"']/g,'')}’에 맞는 앱이 없어요.</div>`;
+}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){topic=b.dataset.t;render()}});
+$('find').addEventListener('input',e=>{q=e.target.value;render()});
+render();
+}
+</script>
+</body>
+</html>

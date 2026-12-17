@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이차함수 표준형 만들기</title>
+<meta name="claude:search" content="이차식 ax²+bx+c를 완전제곱식 a(x−p)²+q 꼴로 바꾸는 과정을 단계별로 보여 주는 수업용 도구. 대수 타일(넓이 모형)로 x항 직사각형을 반으로 나눠 옮기고 빈 모서리를 채우는 모습과 포물선의 꼭짓점을 함께 보여 준다. 연습 모드에서는 무작위 문제의 빈칸을 채우고 질문 힌트를 받으며 검산까지 할 수 있다. 완전제곱식 만들기, 표준형 변환, 꼭짓점 구하기 연습장.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 차분하고 또렷한 수업 도구 — 동적 수학 실험실의 한 앱
+   IDEA: 모눈종이 위에 놓인 대수 타일 판
+   PICTURE: x² 타일 + x항 직사각형을 반으로 나눠 옮기고 빈 모서리를 채우는 넓이 모형, 옆에 포물선
+   COLOUR/TYPE: 실험실 베이지 바탕 + 흰 카드, 파랑(x²)·산호(x항)·노랑(채우는 칸), Noto Sans KR + STIX 수식
+   LAYOUT: 위 계수 입력·단계, 오른쪽(좁으면 아래) 타일과 그래프 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f0e4,#1a1712);--grid:light-dark(#ece4d4,#221e18);--card:light-dark(#fffdf8,#24201a);--ink:light-dark(#14213d,#e6ecf6);--mute:light-dark(#5a6680,#9aa8c0);--line:light-dark(#d5deeb,#2a3650);--sq:light-dark(#2f6fd6,#6fa3f5);--x:light-dark(#e2553a,#ff8a6e);--gold:light-dark(#f2b632,#e3b51f);--ok:light-dark(#0f7a5c,#4fd1a5);--bad:light-dark(#c4352a,#ff7b6f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,14px);max-width:1240px;margin:0 auto}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sq);outline-offset:2px}
+.pri{background:var(--sq);border-color:var(--sq);color:#fff}
+i{font-family:"STIX Two Text",serif;font-style:italic}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.72em;line-height:1.15;margin:0 .12em}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em}
+mark{background:color-mix(in srgb,var(--gold) 70%,transparent);color:inherit;border-radius:4px;padding:0 .1em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.tb{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:8px 14px;padding:8px max(3vw,12px);background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);min-height:62px}
+.tb .home{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap}
+.tb .ttl{flex:0 1 auto;font-family:"Noto Serif KR",serif;font-weight:700;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb nav{display:flex;gap:6px;overflow-x:auto;flex:1 1 auto;justify-content:flex-end;scrollbar-width:thin}
+.tb nav a{flex:none;min-height:44px;display:flex;align-items:center;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;white-space:nowrap}
+.tb nav a:hover{border-color:var(--ink)}
+.tb nav a[aria-current=page]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.tb a:focus-visible{outline:3px solid var(--sq);outline-offset:2px}
+.lead{margin:0;color:var(--mute);font-family:"STIX Two Text",serif;font-size:19px}
+html{scroll-padding-top:72px}
+@media(max-width:760px){.tb{flex-wrap:wrap}.tb .ttl{flex:1 1 0;font-size:17px}.tb nav{justify-content:flex-start;flex-basis:100%}}
+</style>
+<header class="tb"><a class="home" href="index.html" title="동적 수학 실험실로 돌아가기">← 실험실</a><span class="ttl">이차함수 표준형 만들기</span><nav aria-label="실험 메뉴"><a href="#explore" id="tabE">1. 단계별 탐구</a><a href="#practice" id="tabP">2. 연습하기</a></nav></header>
+<div class="band" style="padding-bottom:14px"><p class="lead">y = a<i>x</i><sup>2</sup> + b<i>x</i> + c &nbsp;→&nbsp; y = a(<i>x</i> − p)<sup>2</sup> + q</p></div>
+
+<style>
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:clamp(14px,2.4vw,22px)}
+.coef{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.coef label{display:flex;align-items:center;gap:6px;font-family:"STIX Two Text",serif;font-size:20px}
+.coef input{width:76px;height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);text-align:center;font-size:18px}
+.err{color:var(--bad);font-size:14px;min-height:1.2em;margin:6px 0 0}
+.steps{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.steps li{border-radius:12px;padding:10px 14px;border:1.5px solid transparent;opacity:.55}
+.steps li.on{opacity:1;border-color:var(--sq);background:color-mix(in srgb,var(--sq) 6%,transparent)}
+.st{font-size:14px;color:var(--mute);font-weight:600}
+.ex{font-family:"STIX Two Text",serif;font-size:clamp(21px,3.4vw,30px);line-height:1.6;overflow-wrap:anywhere}
+.note{margin:4px 0 0;font-size:15px;color:var(--mute)}.note .fr{font-size:.8em}
+.nav{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.dots{display:flex;gap:6px;margin-left:auto}.dots span{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots span.on{background:var(--sq)}
+#tiles{width:100%;height:auto;display:block;max-height:380px}
+.t-sq{fill:color-mix(in srgb,var(--sq) 20%,transparent);stroke:var(--sq);stroke-width:2}
+.t-x{fill:color-mix(in srgb,var(--x) 22%,transparent);stroke:var(--x);stroke-width:2}
+.t-x.neg{fill:url(#hatch)}
+.mv{transition:transform .8s cubic-bezier(.3,.7,.2,1);transform-box:view-box;transform-origin:0 0}
+.t-c{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4;transition:fill .5s,opacity .4s}
+.t-c.full{fill:var(--gold);stroke:color-mix(in srgb,var(--gold) 60%,var(--ink));stroke-dasharray:none}
+.t-out{fill:none;stroke:var(--ink);stroke-width:3;transition:opacity .4s}
+.lab{font:600 15px "Noto Sans KR",sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:middle;animation:fi .5s}
+.lab.m{fill:var(--mute);font-weight:400}
+@keyframes fi{from{opacity:0}}
+.cap{margin:8px 0 0;font-size:15px;color:var(--mute);min-height:3em}
+.fig{position:relative;min-height:280px;margin-top:12px;border-radius:12px;overflow:hidden;background:var(--bg)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.gl{stroke:var(--grid);stroke-width:1}.ax{stroke:var(--mute);stroke-width:1.3}
+.cv{fill:none;stroke:var(--sq);stroke-width:3}
+.tk{font:12px "Noto Sans KR",sans-serif;fill:var(--mute)}
+.vx{transition:opacity .4s}
+.h2{margin:0 0 4px;font-size:17px}
+</style>
+<main class="band" id="ex" style="padding-top:0">
+<div class="grid">
+  <section class="card">
+    <h2 class="h2">계수를 정하고 한 단계씩 넘겨 보세요</h2>
+    <div class="coef">
+      <label>a <input id="ia" type="number" step="1" value="1"></label>
+      <label>b <input id="ib" type="number" step="1" value="6"></label>
+      <label>c <input id="ic" type="number" step="1" value="2"></label>
+      <button id="rnd">무작위</button>
+    </div>
+    <p class="err" id="err"></p>
+    <ol class="steps" id="steps"></ol>
+    <div class="nav"><button id="prev">← 이전</button><button id="next" class="pri">다음 단계 →</button><button id="first">↺ 처음으로</button><div class="dots" id="dots"></div></div>
+  </section>
+  <section class="card">
+    <h2 class="h2">넓이로 보기</h2>
+    <svg id="tiles" viewBox="0 0 360 310" role="img" aria-label="대수 타일 넓이 모형">
+      <defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="none"/><line x1="0" y1="0" x2="0" y2="8" stroke="var(--x)" stroke-width="3" opacity=".55"/></pattern></defs>
+      <rect class="t-sq" x="40" y="40" width="150" height="150"/>
+      <rect id="tC" class="t-c"/>
+      <rect id="tH1" class="t-x mv"/>
+      <rect id="tH2" class="t-x mv"/>
+      <rect id="tO" class="t-out" x="40" y="40"/>
+      <g id="tL"></g>
+    </svg>
+    <p class="cap" id="cap"></p>
+    <div class="fig"><svg id="graph" role="img" aria-label="포물선 그래프"></svg></div>
+  </section>
+</div>
+</main>
+
+<style>
+#pr[hidden]{display:none}
+.lv{display:flex;gap:6px;flex-wrap:wrap}.lv button[aria-pressed=true]{border-color:var(--sq);color:var(--sq)}
+.prob{font-family:"STIX Two Text",serif;font-size:clamp(26px,4.4vw,38px);margin:16px 0 6px}
+.rows{display:grid;gap:12px;margin-top:12px}
+.row{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+.row .ex{font-size:clamp(20px,3vw,26px)}
+.bl{width:5.2em;height:44px;font-size:18px;text-align:center;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);margin:0 .15em;font-family:"Noto Sans KR",sans-serif;vertical-align:middle}
+.bl.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}
+.bl.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--bg));animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.rh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.qb{min-height:36px;padding:0 12px;font-size:14px;font-weight:600;color:var(--sq)}
+.hint{margin:8px 0 0;padding:8px 12px;border-left:3px solid var(--gold);font-size:15px;background:color-mix(in srgb,var(--gold) 12%,transparent);border-radius:0 8px 8px 0}
+.fb{margin:14px 0 0;font-weight:600;min-height:1.5em}.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.chk{font-family:"STIX Two Text",serif;font-size:19px;color:var(--mute);margin:4px 0 0;overflow-wrap:anywhere}
+.score{color:var(--mute);font-size:15px}
+</style>
+<main class="band" id="pr" hidden style="padding-top:0">
+<section class="card" style="max-width:860px">
+  <div class="rh"><div class="lv" id="lv"><button data-l="1" aria-pressed="true">1단계 · b 짝수</button><button data-l="2" aria-pressed="false">2단계 · b 홀수</button><button data-l="3" aria-pressed="false">3단계 · a ≠ 1</button></div><span class="score" id="score"></span></div>
+  <div class="prob" id="prob"></div>
+  <p class="note">빈칸에 수를 넣으세요. 분수는 3/2, 음수는 -5처럼 쓰고, 식 안의 빈칸은 부호까지(+3, −5/2) 넣어요.</p>
+  <div class="rows" id="rows"></div>
+  <p class="fb" id="fb"></p><p class="chk" id="chk"></p>
+  <div class="nav"><button id="check" class="pri">채점하기</button><button id="newp">새 문제</button><button id="show">이 문제 단계별로 보기</button></div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+const F=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d);return{n:n/g,d:d/g}};
+const add=(p,q)=>F(p.n*q.d+q.n*p.d,p.d*q.d),mul=(p,q)=>F(p.n*q.n,p.d*q.d),div=(p,q)=>F(p.n*q.d,p.d*q.n),neg=p=>F(-p.n,p.d),sub=(p,q)=>add(p,neg(q)),eq=(p,q)=>p.n===q.n&&p.d===q.d,val=p=>p.n/p.d,isOne=p=>p.n===1&&p.d===1;
+const M='−',X='<i>x</i>',X2='<i>x</i><sup>2</sup>';
+const fh=f=>f.d===1?String(Math.abs(f.n)):`<span class="fr"><span>${Math.abs(f.n)}</span><span>${f.d}</span></span>`;
+const sh=f=>(f.n<0?M:'')+fh(f);
+const par=f=>f.n<0?`(${sh(f)})`:sh(f);
+const term=(c,v,first)=>{if(c.n===0)return'';const m=(v&&Math.abs(c.n)===1&&c.d===1)?'':fh(c);return first?(c.n<0?M:'')+m+v:` ${c.n<0?M:'+'} ${m}${v}`};
+const aPre=a=>isOne(a)?'':(a.n===-1&&a.d===1)?M:sh(a);
+const tf=f=>(f.n<0?M:'')+Math.abs(f.n)+(f.d>1?'/'+f.d:'');
+const tx=f=>{const s=f.n<0?M:'',m=Math.abs(f.n);return m===1&&f.d===1?s+'x':f.d>1?`${s}(${m}/${f.d})x`:s+m+'x'};
+const poly=(a,b,c)=>term(a,X2,true)+term(b,X,false)+term(c,'',false);
+const sqT=k=>k.n===0?X2:`(${X} ${k.n<0?M:'+'} ${fh(k)})<sup>2</sup>`;
+function parts(a,b,c){const K=div(b,a),k=div(K,F(2)),k2=mul(k,k),ak2=mul(a,k2);return{K,k,k2,ak2,q:sub(c,ak2),p:neg(k)}}
+
+let co={a:F(1),b:F(6),c:F(2)},step=0;
+function steps(){
+  const{a,b,c}=co,{K,k,k2,ak2,q,p}=parts(a,b,c),C=term(c,'',false),ap=aPre(a),inner=X2+term(K,X,false),mk=`<mark>(${sh(k)})<sup>2</sup></mark>`;
+  return[
+    {t:'주어진 식',e:`y = ${poly(a,b,c)}`,n:`a = ${sh(a)}, b = ${sh(b)}, c = ${sh(c)}`},
+    isOne(a)?{t:'x가 있는 항 모으기',e:`y = (${inner})${C}`,n:'a = 1이라 x²의 계수가 이미 1이에요. x가 들어 있는 두 항만 괄호로 모아요.'}
+      :{t:'x²의 계수로 묶기',e:`y = ${ap}(${inner})${C}`,n:`x가 들어 있는 두 항을 ${sh(a)}로 묶어요. 괄호 안 x의 계수: ${sh(b)} ÷ ${par(a)} = ${sh(K)}`},
+    {t:'절반의 제곱을 더하고 빼기',e:`y = ${ap}(${inner} + ${mk} ${M} ${mk})${C}`,n:K.n===0?'x의 계수가 0이라 더하고 뺄 수도 0이에요.':`x의 계수 ${sh(K)}의 절반은 ${sh(k)}, 그 제곱은 ${fh(k2)}. 같은 수를 더하고 빼므로 식의 값은 그대로예요.`},
+    {t:'뺀 수를 괄호 밖으로',e:`y = ${ap}(${inner}${term(k2,'',false)})${term(neg(ak2),'',false)}${C}`,n:isOne(a)?`괄호 안의 ${M}${fh(k2)}를 괄호 밖으로 꺼내요.`:`괄호 밖으로 나올 때 a를 곱해요: ${M}${fh(k2)} × ${par(a)} = ${sh(neg(ak2))}`},
+    {t:'완전제곱식으로 묶고 정리',e:`y = ${ap}${sqT(k)}${term(q,'',false)}`,n:`${inner}${term(k2,'',false)} = ${sqT(k)} &nbsp;·&nbsp; 꼭짓점 (${sh(p)}, ${sh(q)}), 축 x = ${sh(p)}`}
+  ];
+}
+function renderEx(){
+  const S=steps();
+  $('#steps').innerHTML=S.slice(0,step+1).map((s,i)=>`<li class="${i===step?'on':''}"><div class="st">${i+1}. ${s.t}</div><div class="ex">${s.e}</div>${i===step?`<p class="note">${s.n}</p>`:''}</li>`).join('');
+  $('#dots').innerHTML=S.map((_,i)=>`<span class="${i<=step?'on':''}"></span>`).join('');
+  $('#prev').disabled=step===0;$('#first').disabled=step===0;$('#next').disabled=step===S.length-1;
+  tiles([1,1,2,3,4][step]);drawGraph();
+}
+function tiles(stage){
+  const{K,k,k2}=parts(co.a,co.b,co.c),O=40,X=150,Kn=Math.abs(val(K)),ng=K.n<0;
+  const kv=Kn?Kn*Math.min(24,150/Kn)/2:0;
+  const h1=$('#tH1'),h2=$('#tH2'),tc=$('#tC'),to=$('#tO');
+  [h1,h2].forEach(r=>{r.setAttribute('width',kv);r.setAttribute('height',X);r.classList.toggle('neg',ng);r.style.opacity=Kn?1:0});
+  h1.style.transform=`translate(${O+X}px,${O}px) rotate(0deg)`;
+  h2.style.transform=stage<2?`translate(${O+X+kv}px,${O}px) rotate(0deg)`:`translate(${O+X}px,${O+X}px) rotate(90deg)`;
+  Object.entries({x:O+X,y:O+X,width:kv,height:kv}).forEach(([n,v])=>tc.setAttribute(n,v));
+  tc.style.opacity=stage>=2&&Kn?1:0;tc.classList.toggle('full',stage>=3);
+  to.setAttribute('width',X+kv);to.setAttribute('height',X+kv);to.style.opacity=stage>=4?1:0;
+  const L=[[O+X/2,O+X/2,'x²'],[O+X/2,O-14,'x','m'],[O-14,O+X/2,'x','m']],hk=tf(F(Math.abs(k.n),k.d));
+  if(Kn){
+    if(stage<2)L.push([O+X+kv,O+X/2,tx(K)],[O+X+kv,O-14,tf(F(Math.abs(K.n),K.d)),'m']);
+    else{
+      L.push([O+X+kv/2,O+X/2,tx(k),'',1],[O+X/2,O+X+kv/2,tx(k)],[O+X+kv/2,O-14,hk,'m'],[O-14,O+X+kv/2,hk,'m']);
+      if(kv>=16)L.push([O+X+kv/2,O+X+kv/2,stage===2?'?':tf(k2)]);
+      if(stage>=4)L.push([O+(X+kv)/2,O+X+kv+20,`한 변: x ${ng?'−':'+'} ${hk}`,'m']);
+    }
+  }
+  $('#tL').innerHTML=L.map(([x,y,s,c,r])=>`<text class="lab ${c||''}" x="${x}" y="${y}"${r?` transform="rotate(-90 ${x} ${y})"`:''}>${s}</text>`).join('');
+  const cap=Kn?[,`x² 타일 옆에 넓이 ${tx(K)}인 직사각형이 붙어 있어요.`,`직사각형을 반으로 나눠 하나를 아래로 옮기면 모서리 한 칸이 비어요. 그 넓이는?`,`빈 칸 (${hk})² = ${tf(k2)}을 채우면 정사각형이 돼요. 채운 만큼 다시 빼 주어야 식이 같아요.`,`한 변이 x ${ng?'−':'+'} ${hk}인 정사각형, 곧 ${ng?`(x − ${hk})²`:`(x + ${hk})²`}이에요.`][stage]:'x의 계수가 0이어서 x² 타일만 있어요. 이미 완전제곱식 꼴이에요.';
+  $('#cap').textContent=cap+(Kn&&ng?' (빗금 친 직사각형은 넓이를 빼는 부분으로 생각해요.)':'');
+}
+const gs=$('#graph');
+function drawGraph(){
+  const W=gs.clientWidth,H=gs.clientHeight;if(!W||!H)return;
+  const a=val(co.a),b=val(co.b),c=val(co.c),h=-b/(2*a),qv=c-b*b/(4*a),f=x=>a*x*x+b*x+c,x0=h-5,x1=h+5,ye=f(x0);
+  let y0=Math.min(qv,0),y1=Math.max(qv,0);
+  if(a>0)y1=Math.max(y1,Math.min(ye,qv+12));else y0=Math.min(y0,Math.max(ye,qv-12));
+  const pd=(y1-y0)*.08+.5;y0-=pd;y1+=pd;
+  const P=14,px=x=>P+(x-x0)/(x1-x0)*(W-2*P),py=y=>H-P-(y-y0)/(y1-y0)*(H-2*P);
+  const ys=[1,2,5,10,20,50].find(s=>(H-2*P)/(y1-y0)*s>=22)||100;
+  let g='';
+  for(let x=Math.ceil(x0);x<=x1;x++)g+=`<line class="gl" x1="${px(x)}" x2="${px(x)}" y1="0" y2="${H}"/>`;
+  for(let y=Math.ceil(y0/ys)*ys;y<=y1;y+=ys)g+=`<line class="gl" y1="${py(y)}" y2="${py(y)}" x1="0" x2="${W}"/>`;
+  if(y0<0&&y1>0){g+=`<line class="ax" x1="0" x2="${W}" y1="${py(0)}" y2="${py(0)}"/>`;const st=W<420?2:1;for(let x=Math.ceil(x0);x<=x1;x++)if(x&&x%st===0)g+=`<text class="tk" x="${px(x)}" y="${py(0)+15}" text-anchor="middle">${x<0?M+(-x):x}</text>`}
+  if(x0<0&&x1>0){g+=`<line class="ax" y1="0" y2="${H}" x1="${px(0)}" x2="${px(0)}"/>`;for(let y=Math.ceil(y0/ys)*ys;y<=y1;y+=ys)if(y)g+=`<text class="tk" x="${px(0)-5}" y="${py(y)+4}" text-anchor="end">${y<0?M+(-y):y}</text>`}
+  let d='';for(let i=0;i<=120;i++){const x=x0+(x1-x0)*i/120;d+=(i?'L':'M')+px(x).toFixed(1)+' '+py(f(x)).toFixed(1)}
+  const{p,q}=parts(co.a,co.b,co.c),sv=step===4?1:0,ly=py(qv)+(a>0?24:-16),lx=Math.min(Math.max(px(h),60),W-60);
+  g+=`<path class="cv" d="${d}"/><g class="vx" style="opacity:${sv}"><line x1="${px(h)}" x2="${px(h)}" y1="0" y2="${H}" stroke="var(--x)" stroke-width="1.5" stroke-dasharray="6 5"/><circle cx="${px(h)}" cy="${py(qv)}" r="6" fill="var(--x)"/><text class="lab" x="${lx}" y="${Math.min(Math.max(ly,16),H-12)}" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">꼭짓점 (${tf(p)}, ${tf(q)})</text></g>`;
+  gs.innerHTML=g;
+}
+const ro=new ResizeObserver(drawGraph);ro.observe(gs);
+
+function readCo(){
+  const v=['#ia','#ib','#ic'].map(s=>Number($(s).value)),err=$('#err');
+  if(v.some(x=>!Number.isInteger(x)||Math.abs(x)>30)){err.textContent='−30부터 30까지의 정수를 넣어 주세요.';return}
+  if(v[0]===0){err.textContent='a가 0이면 이차식이 아니에요. a ≠ 0인 수를 넣어 주세요.';return}
+  err.textContent='';co={a:F(v[0]),b:F(v[1]),c:F(v[2])};step=0;renderEx();
+}
+['#ia','#ib','#ic'].forEach(s=>$(s).addEventListener('input',readCo));
+function setCo(a,b,c){$('#ia').value=a;$('#ib').value=b;$('#ic').value=c;readCo()}
+const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+$('#rnd').onclick=()=>{const a=[1,1,1,2,-1,-2,3][rint(0,6)];let b;do b=rint(-10,10);while(!b);setCo(a,b,rint(-9,9))};
+$('#next').onclick=()=>{if(step<4){step++;renderEx()}};
+$('#prev').onclick=()=>{if(step>0){step--;renderEx()}};
+$('#first').onclick=()=>{step=0;renderEx()};
+document.addEventListener('keydown',e=>{if($('#ex').hidden||e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')$('#next').click();if(e.key==='ArrowLeft')$('#prev').click()});
+
+function tab(p){$('#ex').hidden=p;$('#pr').hidden=!p;$('#tabE').toggleAttribute('aria-current',!p);$('#tabP').toggleAttribute('aria-current',p);if(!p)$('#tabE').setAttribute('aria-current','page');else $('#tabP').setAttribute('aria-current','page');if(!p)drawGraph()}
+const route=()=>tab(location.hash==='#practice');addEventListener('hashchange',route);
+
+let pr,level=1,streak=0,solved=0,done=false;
+function gen(){let a=1,b,c=rint(-9,9);
+  if(level===1){do b=2*rint(-5,5);while(!b)}
+  else if(level===2)b=2*rint(-5,4)+1;
+  else{a=[2,3,-1,-2,-3][rint(0,4)];let m;do m=rint(-6,6);while(!m);b=a*m}
+  return{a:F(a),b:F(b),c:F(c)}}
+const inp=k=>`<input class="bl" data-k="${k}" autocomplete="off" spellcheck="false" aria-label="빈칸">`;
+const HINT={
+  K:'x²의 계수를 1로 만들려면 x항의 계수 b를 무엇으로 나누어야 할까요?',
+  h:'(x + □)²을 펼치면 x의 계수는 □의 몇 배가 될까요? 거꾸로 거슬러 올라가 보세요.',
+  s:'괄호 안에서 뺀 수가 괄호 밖으로 나올 때 무엇을 곱해야 할까요? 앞에서 비슷한 문제를 풀 때는 어떻게 했나요?',
+  v:'y = a(x − p)² + q의 꼭짓점은 (p, q)예요. 지금 식의 괄호 안 부호는 + 인가요, − 인가요?'
+};
+function newProb(){
+  pr=gen();done=false;const{a,b,c}=pr,{K,k,k2,q,p}=parts(a,b,c),ap=aPre(a),C=term(c,'',false);
+  pr.ans={K,k,k2,s:k,q,px:p,py:q};
+  const rows=[];
+  if(!isOne(a))rows.push(['묶기',`y = ${ap}(${X2} ${inp('K')}${X})${C}`,'K']);
+  rows.push(['절반과 제곱',`${isOne(a)?'':'괄호 안 '}${X}의 계수의 절반 = ${inp('k')} , 그 제곱 = ${inp('k2')}`,'h']);
+  rows.push(['표준형',`y = ${ap}(${X} ${inp('s')})<sup>2</sup> ${inp('q')}`,'s']);
+  rows.push(['꼭짓점',`( ${inp('px')} , ${inp('py')} )`,'v']);
+  $('#prob').innerHTML=`y = ${poly(a,b,c)}`;
+  $('#rows').innerHTML=rows.map(([t,h,hk],i)=>`<div class="row"><div class="rh"><span class="st">${'①②③④'[i]} ${t}</span><button class="qb" data-h="${hk}">생각할 질문</button></div><div class="ex">${h}</div></div>`).join('');
+  $('#fb').textContent='';$('#fb').className='fb';$('#chk').innerHTML='';score();
+  $('#rows').querySelector('input').focus({preventScroll:true});
+}
+function parse(s){s=s.replace(/[−–]/g,'-').replace(/\s/g,'');let m;
+  if(m=s.match(/^([+-]?\d+)\/(\d+)$/))return+m[2]?F(+m[1],+m[2]):null;
+  if(/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)){const dec=(s.split('.')[1]||'').length,dd=10**dec;return F(Math.round(parseFloat(s)*dd),dd)}
+  return null}
+function score(){$('#score').textContent=`맞힌 문제 ${solved} · 연속 ${streak}`}
+$('#rows').addEventListener('click',e=>{const b=e.target.closest('.qb');if(!b)return;const row=b.closest('.row'),h=row.querySelector('.hint');if(h)h.remove();else row.insertAdjacentHTML('beforeend',`<p class="hint">${HINT[b.dataset.h]}</p>`)});
+$('#rows').addEventListener('keydown',e=>{if(e.key==='Enter')$('#check').click()});
+$('#check').onclick=()=>{
+  let wrong=0,empty=0;
+  document.querySelectorAll('#rows .bl').forEach(el=>{el.classList.remove('ok','bad');void el.offsetWidth;
+    if(!el.value.trim()){empty++;return}const v=parse(el.value);const ok=v&&eq(v,pr.ans[el.dataset.k]);el.classList.add(ok?'ok':'bad');if(!ok)wrong++});
+  const fb=$('#fb');
+  if(!wrong&&!empty){
+    fb.className='fb ok';fb.textContent='모두 맞았어요! 펼쳐서 처음 식과 같은지 확인해 볼까요?';
+    const{a,b,c}=pr,{k,k2,q}=parts(a,b,c);
+    $('#chk').innerHTML=`검산: ${aPre(a)}(${X2}${term(mul(F(2),k),X,false)}${term(k2,'',false)})${term(q,'',false)} = ${poly(a,b,c)} ✓`;
+    if(!done){done=true;solved++;streak++;score()}
+  }else{fb.className='fb bad';fb.textContent=empty&&!wrong?`빈칸 ${empty}개가 남았어요.`:`${wrong}개를 다시 살펴보세요${empty?`, 빈칸 ${empty}개`:''}. 막히면 '생각할 질문'을 눌러 보세요.`;$('#chk').innerHTML='';if(wrong){streak=0;score()}}
+};
+$('#newp').onclick=newProb;
+$('#lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;level=+b.dataset.l;$('#lv').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));newProb()});
+$('#show').onclick=()=>{location.hash='explore';tab(false);setCo(pr.a.n,pr.b.n,pr.c.n);window.scrollTo({top:0,behavior:'smooth'})};
+
+renderEx();newProb();route();
+}
+</script>
+</body></html>

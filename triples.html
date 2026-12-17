@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>피타고라스 수가 만들어지는 원리</title>
+<meta name="claude:search" content="피타고라스 수(a² + b² = c²을 만족하는 자연수 세 쌍)가 만들어지는 원리를 시각적으로 탐구하는 수학 웹 앱. 조약돌 정사각형에 ㄱ자 모양 그노몬을 더하고 그 돌을 다시 정사각형으로 모으는 애니메이션, m과 n을 골라 유클리드 공식으로 직각삼각형과 세 변 위 정사각형을 그려 보는 화면, 피타고라스 수를 좌표평면에 찍은 지도를 담았다. 연한 베이지 종이 위 흰 카드에 a는 파랑, b는 보라, c는 산호색으로 색을 맞춘 작도 노트 모양.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600&display=swap">
+<style>
+/* VOICE: 차분한 수학 공책, 설명은 짧고 그림은 크게
+   IDEA: 연한 베이지 종이 위 흰 카드에 자와 색연필로 그린 작도 노트
+   PICTURE: 조약돌 정사각형과 ㄱ자, 세 변 위 정사각형(칸이 보임), 점 지도
+   COLOUR+TYPE: 베이지 바탕 + 흰 카드 + 남색 잉크, a 파랑 · b 보라 · c 산호 · 성립 청록 / Noto Serif KR + Noto Sans KR
+   LAYOUT: 제목과 바로가기, 세 실험 구역 (그림 카드 + 계산 카드) */
+:root{color-scheme:light dark;--bg:light-dark(#f6f0e4,#1a1712);--paper:light-dark(#fffdf8,#24201a);--ink:light-dark(#14213d,#e6ecf6);--mute:light-dark(#5a6680,#9aa8c0);--line:light-dark(#d5deeb,#2a3650);--a:light-dark(#2f6fd6,#6fa3f5);--b:light-dark(#7a4fd0,#ad8cf0);--c:light-dark(#e2553a,#ff8a6e);--ok:light-dark(#0f7a5c,#4fd1a5);--okbg:light-dark(#e3f5ee,#123328)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(16px,2.4vw,28px) max(4vw,16px) 32px;max-width:1320px;margin:0 auto}
+h1,h2{font-family:"Noto Serif KR",serif;font-weight:600;line-height:1.12;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:clamp(22px,3vw,30px)}
+p{max-width:68ch;margin:.3em 0 1em}.mute{color:var(--mute)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.5vw,28px)}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:stretch}
+button{font:inherit;font-size:16px;min-height:44px;min-width:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);border-color:var(--ink);color:var(--paper);font-weight:700;padding:0 18px}
+button.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--ink);height:44px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.eq{display:grid;gap:8px;margin:14px 0}
+.eq div{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:9px 12px;border-radius:10px;background:color-mix(in srgb,var(--k) 10%,var(--paper))}
+.eq span{color:var(--mute);font-size:15px}
+.eq strong{font-size:24px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.eq strong:first-child{font-size:18px;color:var(--k)}
+.check{padding:12px 14px;border-radius:10px;background:var(--okbg);color:var(--ok);font-weight:500;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tag{display:inline-block;margin-top:10px;font-size:14px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.tag.on{color:var(--ok);border-color:var(--ok)}
+.k{font-size:14px;color:var(--mute)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 상단 메뉴와 화면 전환 */
+.tb{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:8px 14px;padding:8px max(3vw,12px);background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);min-height:62px}
+.tb .home{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap}
+.tb .ttl{flex:0 1 auto;font-family:"Noto Serif KR",serif;font-weight:700;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb nav{display:flex;gap:6px;overflow-x:auto;flex:1 1 auto;justify-content:flex-end;scrollbar-width:thin}
+.tb nav a{flex:none;min-height:44px;display:flex;align-items:center;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;white-space:nowrap}
+.tb nav a:hover{border-color:var(--ink)}
+.tb nav a[aria-current=page]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.tb a:focus-visible{outline:3px solid var(--a,#2f6fd6);outline-offset:2px}
+.view{display:none}.view.on{display:block}
+html{scroll-padding-top:72px}
+@media(max-width:760px){.tb{flex-wrap:wrap}.tb .ttl{flex:1 1 0;font-size:17px}.tb nav{justify-content:flex-start;flex-basis:100%}}
+@media(min-width:861px){.view .two>.card:last-child{max-height:calc(100dvh - 230px);overflow:auto}}
+</style>
+</head>
+<body>
+<header class="tb"><a class="home" href="index.html" title="동적 수학 실험실로 돌아가기">← 실험실</a><span class="ttl">피타고라스 수가 만들어지는 원리</span><nav aria-label="실험 메뉴"><a href="#gnomon">1. ㄱ자 조약돌</a><a href="#euclid">2. 유클리드 공식</a><a href="#map">3. 피타고라스 수 지도</a></nav></header>
+
+
+<section class="band view" id="gnomon">
+<style>
+#gsv{display:block;width:100%;height:auto;max-height:calc(100dvh - 300px)}
+.fr{fill:none;stroke-width:1.6px;vector-effect:non-scaling-stroke}
+.pb{fill:var(--a);fill-opacity:.75}
+.gn{fill:var(--b);transition:transform .8s cubic-bezier(.5,0,.2,1)}
+.lg{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:12px;font-size:14px;color:var(--mute)}
+.lg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.tri{display:block;width:100%;max-width:300px;height:auto;margin-top:8px}
+</style>
+<h2>1. 정사각형에 ㄱ자를 더하면</h2>
+<p class="mute">n × n개로 늘어놓은 조약돌에 ㄱ자 모양으로 2n + 1개를 더하면 (n + 1) × (n + 1) 정사각형이 됩니다. 그런데 더한 2n + 1개가 마침 제곱수라면, 정사각형 두 개의 합이 정사각형이 됩니다.</p>
+<div class="two">
+<div class="card">
+<svg id="gsv" role="img" aria-label="조약돌 정사각형과 ㄱ자 그노몬"></svg>
+<div class="lg"><span><i style="background:var(--a)"></i><span id="lgA"></span></span><span><i style="background:var(--b)"></i><span id="lgB"></span></span><span><i style="background:none;border:2px solid var(--c);border-radius:2px"></i><span id="lgC"></span></span></div>
+</div>
+<div class="card">
+<div class="k">홀수 m을 고르세요 (ㄱ자 돌의 수 = m²)</div>
+<div class="row" id="gC" style="margin:6px 0 14px"></div>
+<button class="pri" id="gBtn">ㄱ자 돌을 정사각형으로 모으기</button>
+<div class="eq" id="geq"></div>
+<div class="check" id="gchk"></div>
+<p id="gTx" style="margin:12px 0 0"></p>
+<svg class="tri" id="gTri" viewBox="0 0 300 150" role="img" aria-label="직각삼각형"></svg>
+<p class="k" style="margin:8px 0 0">홀수 m에 대해 n = (m² − 1)/2로 두면 (m, n, n + 1)은 언제나 피타고라스 수입니다. 피타고라스가 썼다고 전해지는 방법이에요.</p>
+</div>
+</div>
+</section>
+
+<section class="band view" id="euclid">
+<style>
+.efig{position:relative;height:clamp(340px,calc(100dvh - 250px),640px);padding:0}
+.efig>svg{position:absolute;inset:0;width:100%;height:100%}
+.ctl{display:grid;grid-template-columns:2.2em minmax(0,1fr) 44px 44px 2.4em;gap:8px;align-items:center;margin-bottom:6px}
+.ctl b{font-size:20px;font-family:"Noto Serif KR",serif}
+.ctl output{font-size:22px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.whyd{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:4px 14px}.whyd summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}.whyc{padding:6px 0 10px}.whyc+.whyc{border-top:1px solid var(--line)}
+.why{margin-top:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.why code{font-family:inherit;font-weight:700;white-space:nowrap}
+.whyd ol,.why ol{margin:.4em 0 0;padding-left:1.3em}.why li{margin:.35em 0}
+@media(max-width:860px){.efig{min-height:340px}}
+</style>
+<h2>2. 유클리드 공식으로 모든 피타고라스 수 만들기</h2>
+<p class="mute">두 자연수 m > n을 고르면 a = m² − n², b = 2mn, c = m² + n²은 언제나 a² + b² = c²을 만족합니다. 세 변 위 정사각형의 칸 수를 비교해 보세요.</p>
+<div class="two">
+<div class="card efig"><svg id="esv" preserveAspectRatio="xMidYMid meet" role="img" aria-label="직각삼각형과 세 변 위의 정사각형"></svg></div>
+<div class="card">
+ <div class="ctl"><b>m</b><input type="range" id="mR" min="2" max="12" step="1" value="2" aria-label="m"><button data-s="m" data-d="-1" aria-label="m 줄이기">−</button><button data-s="m" data-d="1" aria-label="m 늘리기">+</button><output id="mo">2</output></div>
+ <div class="ctl"><b>n</b><input type="range" id="nR" min="1" max="1" step="1" value="1" aria-label="n"><button data-s="n" data-d="-1" aria-label="n 줄이기">−</button><button data-s="n" data-d="1" aria-label="n 늘리기">+</button><output id="no">1</output></div>
+ <div class="eq" id="eq"></div>
+ <div class="check" id="chk"></div>
+ <span class="tag" id="prim"></span>
+ <p class="k" id="primTx" style="margin:8px 0 0"></p>
+ <details class="whyd"><summary>왜 항상 성립할까? · 원시 피타고라스 수의 조건</summary>
+ <div class="whyc"><b>왜 항상 성립할까?</b><ol>
+  <li>c² = (m² + n²)² = <code>m⁴ + 2m²n² + n⁴</code></li>
+  <li>a² = (m² − n²)² = <code>m⁴ − 2m²n² + n⁴</code></li>
+  <li>둘을 빼면 <code>c² − a² = 4m²n² = (2mn)²</code></li>
+  <li>그래서 <code>a² + b² = c²</code> (b = 2mn)</li>
+ </ol></div>
+ <div class="whyc"><p style="margin-top:0">m과 n이 서로소이고 둘 중 하나만 홀수이면 공약수가 없는 <b>원시 피타고라스 수</b>가 나옵니다. 모든 원시 피타고라스 수는 이렇게 단 한 쌍의 (m, n)으로 만들어집니다.</p><p class="mute" style="margin-bottom:0">조건을 어기면 원시 피타고라스 수의 배수가 나옵니다. 예: m = 3, n = 1 → (8, 6, 10) = 2 × (4, 3, 5)</p></div>
+</details>
+</div>
+</div>
+</section>
+
+<section class="band view" id="map">
+<style>
+.mfig{position:relative;width:100%;max-width:min(620px,calc(100dvh - 250px));aspect-ratio:1/1;padding:0;cursor:crosshair;justify-self:center}
+.mfig>svg{position:absolute;inset:0;width:100%;height:100%}
+#cap{font-weight:500}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:12px}
+.stats b{display:block;font-family:"Noto Serif KR",serif;font-size:38px;line-height:1.1;font-variant-numeric:tabular-nums}
+.ml{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);margin-bottom:12px}
+.ml i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+</style>
+<h2>3. 피타고라스 수 지도</h2>
+<p class="mute">c ≤ 150인 피타고라스 수 (a, b, c)를 점 (a, b)로 찍었습니다. 점을 누르면 어떤 m, n에서 나왔는지 알려 주고, 2번 화면(유클리드 공식)의 그림도 그 수로 바뀝니다.</p>
+<div class="two">
+<div class="card mfig" id="mfig"><svg id="msv" role="img" aria-label="피타고라스 수 점 지도"></svg></div>
+<div class="card">
+<div class="stats"><div><span class="k">c ≤ 150인 피타고라스 수</span><b id="sAll"></b></div><div><span class="k">그중 원시 피타고라스 수</span><b id="sPrim"></b></div></div>
+<div class="ml"><span><i style="background:var(--ink)"></i>원시 피타고라스 수</span><span><i style="background:var(--mute);opacity:.5"></i>배수</span><span><i style="background:var(--c)"></i>2번에서 고른 수와 그 배수</span></div>
+<div class="check" id="cap" aria-live="polite">점을 눌러 보세요.</div>
+<a id="toE" href="#euclid" style="display:inline-flex;align-items:center;min-height:44px;margin-top:8px;font-weight:700;color:var(--a)">2. 유클리드 공식 화면에서 그림으로 보기 →</a>
+<p style="margin:14px 0 0">산호색 점선은 2번에서 고른 피타고라스 수를 지나는, 원점에서 출발한 직선입니다. 그 배수 (ka, kb, kc)는 모두 이 직선 위에 놓여요. 점들이 이루는 곡선 모양의 줄은 n을 고정하고 m을 바꾼 피타고라스 수들입니다.</p>
+</div>
+</div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const gcd=(a,b)=>{while(b)[a,b]=[b,a%b];return a};
+const rowsHTML=rs=>rs.map(r=>`<div style="--k:${r[0]}"><strong>${r[1]}</strong><span>${r[2]}</span><strong>${r[3]}</strong></div>`).join('');
+
+/* ---------- 1. ㄱ자 조약돌 ---------- */
+const gsv=$('gsv');let gm=3,gath=false,G=[];
+$('gC').innerHTML=[3,5,7,9].map(m=>`<button data-m="${m}">m = ${m}</button>`).join('');
+function drawG(){
+ const m=gm,n=(m*m-1)/2,N=n+1,ox=N+1.5,W=ox+m;
+ gsv.setAttribute('viewBox',`-.4 -.4 ${W+.8} ${N+.8}`);
+ let s=`<rect class="fr" x="0" y="0" width="${N}" height="${N}" stroke="var(--c)"/><rect class="fr" x="${ox}" y="0" width="${m}" height="${m}" stroke="var(--b)" stroke-dasharray="4 4"/>`;
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++)s+=`<circle class="pb" cx="${i+.5}" cy="${j+.5}" r=".38"/>`;
+ const L=[];for(let j=0;j<=n;j++)L.push([n,j]);for(let i=n-1;i>=0;i--)L.push([i,n]);
+ G=L.map((p,k)=>({x:p[0]+.5,y:p[1]+.5,tx:ox+(k%m)+.5,ty:Math.floor(k/m)+.5}));
+ s+=G.map((g,k)=>`<circle class="gn" r=".38" style="transform:translate(${g.x}px,${g.y}px);transition-delay:${Math.min(k*Math.max(4,900/G.length),900)|0}ms"/>`).join('');
+ gsv.innerHTML=s;gath=false;readG();
+}
+function setGath(v){
+ gath=v;gsv.querySelectorAll('.gn').forEach((c,k)=>{const g=G[k];c.style.transform=`translate(${v?g.tx:g.x}px,${v?g.ty:g.y}px)`});
+ readG();
+}
+function readG(){
+ const m=gm,n=(m*m-1)/2,N=n+1;
+ document.querySelectorAll('#gC button').forEach(c=>c.classList.toggle('on',+c.dataset.m===m));
+ $('gBtn').textContent=gath?'ㄱ자로 되돌리기':'ㄱ자 돌을 정사각형으로 모으기';
+ $('lgA').textContent=`n × n = ${n*n}개`;$('lgB').textContent=`ㄱ자 2n + 1 = ${2*n+1}개`;$('lgC').textContent=`합친 정사각형 ${N} × ${N}`;
+ $('geq').innerHTML=rowsHTML([
+  ['var(--a)','n²',`${n} × ${n} 정사각형`,n*n],
+  ['var(--b)','2n+1',gath?`ㄱ자 = ${m} × ${m} = ${m}²`:'ㄱ자 띠',2*n+1],
+  ['var(--c)','(n+1)²',`${N} × ${N} 정사각형`,N*N]]);
+ $('gchk').innerHTML=`<span style="font-size:clamp(22px,3vw,28px);font-weight:700">(${m}, ${n}, ${N})</span><br>${m}² + ${n}² = ${m*m} + ${n*n} = ${N*N} = ${N}²`;
+ $('gTx').textContent=gath
+  ?`ㄱ자에 있던 ${2*n+1}개가 ${m} × ${m} 정사각형이 되었어요. 정사각형 둘(${m}², ${n}²)을 합하면 정사각형(${N}²)이 됩니다.`
+  :`ㄱ자의 ${2*n+1}개를 정사각형으로 모을 수 있을까요? 버튼을 눌러 보세요.`;
+ const sc=Math.min(230/n,110/m),w=n*sc,h=m*sc,x0=36,y0=130,ra=Math.min(10,h*.4);
+ $('gTri').innerHTML=`<path d="M${x0} ${y0}H${x0+w}L${x0} ${y0-h}Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>
+ <path d="M${x0} ${y0}H${x0+w}" stroke="var(--a)" stroke-width="4"/><path d="M${x0} ${y0}V${y0-h}" stroke="var(--b)" stroke-width="4"/><path d="M${x0+w} ${y0}L${x0} ${y0-h}" stroke="var(--c)" stroke-width="4"/>
+ <path d="M${x0} ${y0-ra}h${ra}v${ra}" fill="none" stroke="var(--ink)"/>
+ <text x="${x0-8}" y="${y0-h/2}" text-anchor="end" dominant-baseline="central" font-size="16" font-weight="700" fill="var(--b)">${m}</text>
+ <text x="${x0+w/2}" y="${y0+17}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--a)">${n}</text>
+ <text x="${x0+w/2+8}" y="${y0-h/2-8}" font-size="16" font-weight="700" fill="var(--c)">${N}</text>`;
+}
+$('gC').addEventListener('click',e=>{const c=e.target.closest('button');if(!c)return;gm=+c.dataset.m;drawG()});
+$('gBtn').addEventListener('click',()=>setGath(!gath));
+
+/* ---------- 2. 유클리드 공식 ---------- */
+let em=2,en=1;const efig=document.querySelector('.efig'),esv=$('esv');
+const tri=()=>({a:em*em-en*en,b:2*em*en,c:em*em+en*en});
+function gridLines(o,u,v,cnt,col){
+ if(cnt>60)return'';let s='';
+ for(let i=1;i<cnt;i++){const t=i/cnt,p1=[o[0]+u[0]*t,o[1]+u[1]*t],p2=[p1[0]+v[0],p1[1]+v[1]],q1=[o[0]+v[0]*t,o[1]+v[1]*t],q2=[q1[0]+u[0],q1[1]+u[1]];
+  s+=`<line x1="${p1[0]}" y1="${-p1[1]}" x2="${p2[0]}" y2="${-p2[1]}"/><line x1="${q1[0]}" y1="${-q1[1]}" x2="${q2[0]}" y2="${-q2[1]}"/>`}
+ return`<g stroke="${col}" stroke-opacity=".35" stroke-width=".8" vector-effect="non-scaling-stroke">${s}</g>`;
+}
+const poly=(pts,col,op)=>`<polygon points="${pts.map(p=>p[0]+','+(-p[1])).join(' ')}" fill="${col}" fill-opacity="${op}" stroke="${col}" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+function drawE(){
+ const{a,b,c}=tri(),W=efig.clientWidth,H=efig.clientHeight;if(!W)return;
+ const p=(a+b)*.08,vx=-b-p,vy=-(a+b)-p,vw=a+2*b+2*p,vh=2*a+b+2*p;
+ esv.setAttribute('viewBox',`${vx} ${vy} ${vw} ${vh}`);
+ const u=Math.max(vw/W,vh/H),fs=16*u;
+ const A=[[0,0],[a,0],[a,-a],[0,-a]],B=[[0,0],[0,b],[-b,b],[-b,0]],C=[[a,0],[0,b],[b,a+b],[a+b,a]];
+ let s=poly(A,'var(--a)',.14)+gridLines([0,0],[a,0],[0,-a],a,'var(--a)');
+ s+=poly(B,'var(--b)',.14)+gridLines([0,0],[0,b],[-b,0],b,'var(--b)');
+ s+=poly(C,'var(--c)',.12)+gridLines([a,0],[-a,b],[b,a],c,'var(--c)');
+ s+=poly([[0,0],[a,0],[0,b]],'var(--ink)',.08);
+ const r=Math.min(a,b)*.15;
+ s+=`<polyline points="${r},0 ${r},${-r} 0,${-r}" fill="none" stroke="var(--ink)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`;
+ const lab=(side,cx,cy,nm,col,out)=>{
+  const t=`${nm}² = ${side*side}`,tw=t.length*fs*.6;let x=cx,y=cy,anc='middle';
+  if(tw>side*.95){if(out==='down'){y=-side-fs*1.1}else{x=-side-fs*.5;anc='end'}}
+  return`<text x="${x}" y="${-y}" fill="${col}" font-size="${fs}" font-weight="700" text-anchor="${anc}" dominant-baseline="central" paint-order="stroke" stroke="var(--paper)" stroke-width="${fs*.25}">${t}</text>`;
+ };
+ s+=lab(a,a/2,-a/2,'a','var(--a)','down')+lab(b,-b/2,b/2,'b','var(--b)','left')+lab(c,(a+b)/2,(a+b)/2,'c','var(--c)','');
+ esv.innerHTML=s;
+}
+function readE(){
+ const{a,b,c}=tri(),g=gcd(a,b);
+ $('mR').value=em;$('nR').max=em-1;$('nR').value=en;$('mo').textContent=em;$('no').textContent=en;
+ $('eq').innerHTML=rowsHTML([
+  ['var(--a)','a',`m² − n² = ${em*em} − ${en*en}`,a],
+  ['var(--b)','b',`2mn = 2 × ${em} × ${en}`,b],
+  ['var(--c)','c',`m² + n² = ${em*em} + ${en*en}`,c]]);
+ $('chk').textContent=`${a}² + ${b}² = ${a*a} + ${b*b} = ${c*c} = ${c}²`;
+ $('prim').className='tag'+(g===1?' on':'');
+ $('prim').textContent=g===1?'원시 피타고라스 수 (공약수 없음)':`원시 피타고라스 수 (${a/g}, ${b/g}, ${c/g})의 ${g}배`;
+ $('primTx').textContent=g===1?'m과 n이 서로소이고 하나는 홀수, 하나는 짝수예요.':`${gcd(em,en)>1?`m과 n의 최대공약수가 ${gcd(em,en)}이라서`:'m과 n이 둘 다 홀수라서'} 세 수에 공약수 ${g}가 생겼어요.`;
+}
+function setE(m,n){em=Math.max(2,Math.min(12,m));en=Math.max(1,Math.min(em-1,n));drawE();readE();drawM()}
+$('mR').addEventListener('input',e=>setE(+e.target.value,en));
+$('nR').addEventListener('input',e=>setE(em,+e.target.value));
+document.querySelectorAll('[data-s]').forEach(bt=>bt.addEventListener('click',()=>{const d=+bt.dataset.d;bt.dataset.s==='m'?setE(em+d,en):setE(em,en+d)}));
+const roE=new ResizeObserver(()=>drawE());roE.observe(efig);
+
+/* ---------- 3. 지도 ---------- */
+const LIM=150,R=155,T=[];
+for(let m=2;m<13;m++)for(let n=1;n<m;n++){
+ if(gcd(m,n)!==1||(m-n)%2===0)continue;
+ const a=m*m-n*n,b=2*m*n,c=m*m+n*n;
+ for(let k=1;k*c<=LIM;k++)T.push({a:k*a,b:k*b,c:k*c,m,n,k});
+}
+$('sAll').textContent=T.length+'개';$('sPrim').textContent=T.filter(t=>t.k===1).length+'개';
+const mfig=$('mfig'),msv=$('msv');let sel=null,MP={};
+function drawM(){
+ const W=mfig.clientWidth,H=mfig.clientHeight;if(!W)return;
+ const l=42,r=16,t=16,bt=36,X=v=>l+v/R*(W-l-r),Y=v=>H-bt-v/R*(H-t-bt);MP={X,Y};
+ const{a,b,c}=tri(),g=gcd(a,b),pa=a/g,pb=b/g;
+ let s=`<g fill="var(--mute)" font-size="13">`;
+ [0,50,100,150].forEach(v=>{s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${Y(0)}" y2="${Y(R)}" stroke="var(--line)"/><line x1="${X(0)}" x2="${X(R)}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${X(v)}" y="${H-12}" text-anchor="middle">${v}</text><text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`});
+ s+=`<text x="${X(R)}" y="${Y(0)-8}" text-anchor="end" fill="var(--a)" font-weight="700">a</text><text x="${X(0)+8}" y="${Y(R)+12}" fill="var(--b)" font-weight="700">b</text></g>`;
+ [[pa,pb],[pb,pa]].forEach(([x,y])=>{const f=R/Math.max(x,y);s+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(x*f)}" y2="${Y(y*f)}" stroke="var(--c)" stroke-width="1.5" stroke-dasharray="6 5"/>`});
+ T.forEach(q=>{[[q.a,q.b],[q.b,q.a]].forEach(([x,y])=>{
+  const on=q.a*pb===q.b*pa||q.b*pb===q.a*pa;
+  s+=`<circle cx="${X(x)}" cy="${Y(y)}" r="${q.k===1?4:3}" fill="${on?'var(--c)':q.k===1?'var(--ink)':'var(--mute)'}" fill-opacity="${on||q.k===1?.85:.45}"><title>(${q.a}, ${q.b}, ${q.c})</title></circle>`})});
+ if(c<=R)[[a,b],[b,a]].forEach(([x,y])=>{s+=`<circle cx="${X(x)}" cy="${Y(y)}" r="8" fill="none" stroke="var(--c)" stroke-width="2.5"/>`});
+ if(sel)s+=`<circle cx="${X(sel.x)}" cy="${Y(sel.y)}" r="12" fill="none" stroke="var(--ok)" stroke-width="2.5"/>`;
+ msv.innerHTML=s;
+}
+msv.addEventListener('click',e=>{
+ const rc=msv.getBoundingClientRect(),px=e.clientX-rc.left,py=e.clientY-rc.top;let best=null,bd=18;
+ T.forEach(q=>[[q.a,q.b],[q.b,q.a]].forEach(([x,y])=>{const d=Math.hypot(MP.X(x)-px,MP.Y(y)-py);if(d<bd){bd=d;best={q,x,y}}}));
+ if(!best)return;
+ const q=best.q;sel={x:best.x,y:best.y};
+ $('cap').textContent=`(${q.a}, ${q.b}, ${q.c})`+(q.k>1?` = ${q.k} × (${q.a/q.k}, ${q.b/q.k}, ${q.c/q.k})`:' — 원시 피타고라스 수')+` · m = ${q.m}, n = ${q.n}에서 나왔어요.`;
+ setE(q.m,q.n);
+});
+const roM=new ResizeObserver(()=>drawM());roM.observe(mfig);
+
+drawG();readE();
+}
+</script>
+<script>
+{
+const V=[...document.querySelectorAll('.view')],L=[...document.querySelectorAll('.tb nav a')];
+function route(){
+ const h=location.hash.slice(1),v=V.find(x=>x.id===h)||V[0];
+ V.forEach(x=>x.classList.toggle('on',x===v));
+ L.forEach(a=>{if(a.getAttribute('href')==='#'+v.id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ const cur=L.find(a=>a.getAttribute('href')==='#'+v.id);if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'});
+ window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>

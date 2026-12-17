@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>직선과 한 점에서 같은 거리에 있는 점의 자취</title>
+<meta name="claude:search" content="한 직선과 직선 밖의 한 점에서 같은 거리에 있는 점 P의 자취가 포물선이 되는 것을 직접 움직이며 확인하는 기하 웹 앱. PF와 P에서 직선까지의 거리 PH를 같게 유지하며 P를 끌거나 자동으로 움직이면 자취가 남고, 초점 F와 준선을 끌어 옮기거나 돌려 볼 수 있다. 대칭축, 꼭짓점, 포물선의 방정식도 보여 주는 모눈 작도판, 연한 베이지 종이 위 흰 카드 모양.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600&display=swap">
+<style>
+/* VOICE: 차분한 수학 공책, 설명은 짧고 그림은 크게
+   IDEA: 모눈 작도판 위 곧은 자(준선)와 핀(초점) 사이에서 실을 같은 길이로 당기며 연필 자국을 남기는 실험
+   PICTURE: 남색 준선과 초점, 산호색 점 P와 자취, 파랑 PF · 보라 PH 선분
+   COLOUR+TYPE: 베이지 바탕 + 흰 카드 + 남색 잉크, 파랑·보라·산호·청록 / Noto Serif KR + Noto Sans KR
+   LAYOUT: 제목, 넓은 작도판 + 오른쪽 조작·수치 카드 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f0e4,#1a1712);--paper:light-dark(#fffdf8,#24201a);--ink:light-dark(#14213d,#e6ecf6);--mute:light-dark(#5a6680,#9aa8c0);--line:light-dark(#d5deeb,#2a3650);--grid:light-dark(#eef1f6,#2a2620);--a:light-dark(#2f6fd6,#6fa3f5);--b:light-dark(#7a4fd0,#ad8cf0);--c:light-dark(#e2553a,#ff8a6e);--ok:light-dark(#0f7a5c,#4fd1a5);--okbg:light-dark(#e3f5ee,#123328)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(14px,2.2vw,24px) max(3vw,14px) 28px;max-width:1360px;margin:0 auto}
+h1,h2{font-family:"Noto Serif KR",serif;font-weight:600;line-height:1.12;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(28px,4.6vw,44px)}h2{font-size:clamp(21px,2.6vw,27px)}
+p{max-width:68ch;margin:.3em 0 1em}.mute{color:var(--mute)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.5vw,26px)}
+button{font:inherit;font-size:16px;min-height:44px;min-width:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;padding:0 14px}
+button.pri{background:var(--ink);border-color:var(--ink);color:var(--paper);font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 상단 메뉴와 화면 전환 */
+.tb{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:8px 14px;padding:8px max(3vw,12px);background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);min-height:62px}
+.tb .home{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap}
+.tb .ttl{flex:0 1 auto;font-family:"Noto Serif KR",serif;font-weight:700;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb nav{display:flex;gap:6px;overflow-x:auto;flex:1 1 auto;justify-content:flex-end;scrollbar-width:thin}
+.tb nav a{flex:none;min-height:44px;display:flex;align-items:center;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;white-space:nowrap}
+.tb nav a:hover{border-color:var(--ink)}
+.tb nav a[aria-current=page]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.tb a:focus-visible{outline:3px solid var(--a,#2f6fd6);outline-offset:2px}
+.view{display:none}.view.on{display:block}
+html{scroll-padding-top:72px}
+@media(max-width:760px){.tb{flex-wrap:wrap}.tb .ttl{flex:1 1 0;font-size:17px}.tb nav{justify-content:flex-start;flex-basis:100%}}
+@media(min-width:901px){.two>.card:last-child{max-height:calc(100dvh - 170px);overflow:auto}}
+</style>
+</head>
+<body>
+<header class="tb"><a class="home" href="index.html" title="동적 수학 실험실로 돌아가기">← 실험실</a><span class="ttl">한 직선과 한 점에서 같은 거리에 있는 점의 자취</span><nav></nav></header>
+
+<main class="band">
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+.fig{position:relative;height:clamp(380px,calc(100dvh - 170px),740px);padding:0;overflow:hidden;touch-action:none;cursor:crosshair}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mute);pointer-events:none;background:color-mix(in srgb,var(--paper) 85%,transparent);padding:2px 8px;border-radius:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.eq{display:grid;gap:8px;margin:14px 0}
+.eq div{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:9px 12px;border-radius:10px;background:color-mix(in srgb,var(--k) 10%,var(--paper))}
+.eq span{color:var(--mute);font-size:15px}
+.eq strong{font-size:24px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.eq strong:first-child{font-size:18px;color:var(--k)}
+.check{padding:12px 14px;border-radius:10px;background:var(--okbg);color:var(--ok);font-weight:500}
+.check.wait{background:color-mix(in srgb,var(--c) 10%,var(--paper));color:var(--ink)}
+.big{font-size:clamp(19px,2.4vw,23px);font-weight:700;display:block;margin-bottom:2px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin-top:8px}
+.opts label{display:flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}
+.opts input{width:19px;height:19px;accent-color:var(--ink)}
+.prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;width:0;background:var(--c)}
+.formula{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font-variant-numeric:tabular-nums}
+.formula b{font-family:"Noto Serif KR",serif;font-size:20px;display:block;margin-top:2px;overflow-wrap:anywhere}
+.terms{font-size:14px;margin:12px 0 0}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}.fig{height:clamp(380px,95vw,540px)}}
+@media(max-width:420px){.opts{grid-template-columns:1fr}}
+</style>
+<p class="mute" style="font-size:15px;margin:0 0 12px;max-width:none">점 F와 직선 l에서 같은 거리에 있는 점 P를 움직여 자취를 남겨 보세요. P에서 직선까지의 거리는 수선의 발 H까지의 길이 PH입니다. 점 F를 끌어 옮기고, 직선 위의 네모 손잡이로 직선을 옮기거나 동그라미 손잡이로 직선을 돌려 볼 수 있어요.</p>
+<div class="two">
+<div class="card fig" id="fig"><svg id="sv" role="img" aria-label="포물선 자취 작도판"></svg><div class="hint" id="hint"></div></div>
+<div class="card">
+ <div class="row"><button class="pri" id="play">▶ P 자동으로 움직이기</button><button id="clr">자취 지우기</button></div>
+ <div class="opts">
+  <label><input type="checkbox" id="oFree"> P를 자유롭게 움직이기</label>
+  <label><input type="checkbox" id="oAxis"> 대칭축과 꼭짓점</label>
+ </div>
+ <div class="eq" id="eq"></div>
+ <div class="check" id="chk"></div>
+ <div class="formula" id="fml"></div>
+ <p class="mute terms">이 점 F를 포물선의 <b>초점</b>, 직선 l을 <b>준선</b>이라고 합니다. 초점을 지나고 준선에 수직인 직선이 대칭축, 대칭축과 포물선이 만나는 점이 꼭짓점이에요. 꼭짓점은 초점과 준선의 한가운데에 있습니다.</p>
+</div>
+</div>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fig=$('fig'),sv=$('sv');
+let L0={x:0,y:-2},al=0,F={x:0,y:1},u=1.8,s=1,free=false,showAx=false,FP={x:2,y:2};
+let trace=[],playing=false,raf=0,dir=1,drag=null,W=0,H=0,U=40;
+const sub=(p,q)=>({x:p.x-q.x,y:p.y-q.y}),dist=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y),dot=(p,q)=>p.x*q.x+p.y*q.y;
+const E=()=>({x:Math.cos(al),y:Math.sin(al)}),N=()=>({x:-Math.sin(al),y:Math.cos(al)});
+const toW=(uu,vv)=>{const e=E(),n=N();return{x:L0.x+uu*e.x+vv*n.x,y:L0.y+uu*e.y+vv*n.y}};
+const toL=w=>{const d=sub(w,L0);return{u:dot(d,E()),v:dot(d,N())}};
+const X=x=>W/2+x*U,Y=y=>H/2-y*U,inv=(px,py)=>({x:(px-W/2)/U,y:(H/2-py)/U});
+const fl=()=>toL(F),degen=()=>Math.abs(fl().v)<.08;
+function P(){
+ if(free)return FP;
+ const f=fl();
+ if(degen())return toW(f.u,s);
+ return toW(u,((u-f.u)**2+f.v**2)/(2*f.v));
+}
+const foot=p=>toW(toL(p).u,0);
+const pdist=p=>Math.abs(toL(p).v);
+function addTrace(){
+ const p=P();if(free&&Math.abs(dist(p,F)-pdist(p))>.05)return;
+ const l=trace[trace.length-1];if(!l||dist(l,p)>.05)trace.push(p);
+}
+const clearTrace=()=>{trace=[]};
+
+/* ---------- 그리기 ---------- */
+const lab=(x,y,t,col,fs=15)=>`<text x="${x}" y="${y}" fill="${col}" font-size="${fs}" font-weight="700" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="var(--paper)" stroke-width="5" stroke-linejoin="round">${t}</text>`;
+const seg=(p,q,col,w=2.5,dash='')=>`<line x1="${X(p.x)}" y1="${Y(p.y)}" x2="${X(q.x)}" y2="${Y(q.y)}" stroke="${col}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''} stroke-linecap="round"/>`;
+function segLab(p,q,t,col,side=1){const m={x:(p.x+q.x)/2,y:(p.y+q.y)/2},v=sub(q,p),L=Math.hypot(v.x,v.y)||1,o=side*16/U;return lab(X(m.x-v.y/L*o),Y(m.y+v.x/L*o),t,col,14)}
+const pt=(p,name,col,big)=>`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${big?9:7}" fill="${col}" stroke="var(--paper)" stroke-width="2.5"/>`+lab(X(p.x)+15,Y(p.y)-16,name,col,17);
+const f2=v=>v.toFixed(2);
+const rotH=()=>toW(3.2,0);
+function draw(){
+ W=fig.clientWidth;H=fig.clientHeight;if(!W)return;U=Math.max(28,Math.min(W,H)/12);
+ let o='';const gx=Math.ceil(W/2/U),gy=Math.ceil(H/2/U);
+ for(let i=-gx;i<=gx;i++)o+=`<line x1="${X(i)}" x2="${X(i)}" y1="0" y2="${H}" stroke="var(--grid)" stroke-width="${i?1:1.6}"/>`;
+ for(let j=-gy;j<=gy;j++)o+=`<line y1="${Y(j)}" y2="${Y(j)}" x1="0" x2="${W}" stroke="var(--grid)" stroke-width="${j?1:1.6}"/>`;
+ const f=fl();
+ o+=seg(toW(-80,0),toW(80,0),'var(--ink)',2.4);
+ const lp=toW(-(W/U)*.42,0);o+=lab(X(lp.x),Y(lp.y)-14,'l','var(--ink)',17);
+ if(showAx&&!degen()){const n=N();o+=seg({x:F.x-60*n.x,y:F.y-60*n.y},{x:F.x+60*n.x,y:F.y+60*n.y},'var(--ok)',1.6,'8 6');const V=toW(f.u,f.v/2);o+=`<circle cx="${X(V.x)}" cy="${Y(V.y)}" r="6" fill="var(--ok)"/>`+lab(X(V.x)-16,Y(V.y)+2,'V','var(--ok)',15)}
+ const p=P(),Hf=foot(p),pf=dist(p,F),ph=pdist(p),ok=Math.abs(pf-ph)<=.05;
+ o+=trace.map(q=>`<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="3" fill="${free?'var(--ok)':'var(--c)'}" fill-opacity=".75"/>`).join('');
+ // 직각 표시
+ const e=E(),n=N(),sg=Math.sign(toL(p).v)||1,k=10/U;
+ const a1={x:Hf.x+e.x*k,y:Hf.y+e.y*k},a2={x:a1.x+n.x*k*sg,y:a1.y+n.y*k*sg},a3={x:Hf.x+n.x*k*sg,y:Hf.y+n.y*k*sg};
+ if(ph>.3)o+=`<polyline points="${X(a1.x)},${Y(a1.y)} ${X(a2.x)},${Y(a2.y)} ${X(a3.x)},${Y(a3.y)}" fill="none" stroke="var(--mute)" stroke-width="1.5"/>`;
+ o+=seg(p,F,'var(--a)',2.8)+seg(p,Hf,'var(--b)',2.8);
+ o+=segLab(p,F,'PF = '+f2(pf),'var(--a)')+segLab(Hf,p,'PH = '+f2(ph),'var(--b)');
+ o+=`<circle cx="${X(Hf.x)}" cy="${Y(Hf.y)}" r="5" fill="var(--b)"/>`+lab(X(Hf.x)-14,Y(Hf.y)+16,'H','var(--b)',15);
+ // 손잡이
+ const R=rotH();
+ o+=`<rect x="${X(L0.x)-8}" y="${Y(L0.y)-8}" width="16" height="16" rx="3" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4"/>`;
+ o+=`<circle cx="${X(R.x)}" cy="${Y(R.y)}" r="8" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4"/><path d="M${X(R.x)-3.5} ${Y(R.y)-1}a3.5 3.5 0 1 1 3.5 4.5" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`;
+ o+=pt(F,'F','var(--ink)')+pt(p,'P',free?(ok?'var(--ok)':'var(--c)'):'var(--c)',true);
+ sv.innerHTML=o;read();
+}
+
+/* ---------- 패널 ---------- */
+const rowsHTML=rs=>rs.map(q=>`<div style="--k:${q[0]}"><strong>${q[1]}</strong><span>${q[2]}</span><strong>${q[3]}</strong></div>`).join('');
+const num=v=>{const r=Math.round(v*100)/100;return(Math.abs(r)<1e-9?0:r).toString()};
+const sh=(name,c)=>Math.abs(c)<1e-9?name:`(${name} ${c>0?'−':'+'} ${num(Math.abs(c))})`;
+function read(){
+ const p=P(),pf=dist(p,F),ph=pdist(p),ok=Math.abs(pf-ph)<=.05,f=fl(),chk=$('chk');
+ $('eq').innerHTML=rowsHTML([['var(--a)','PF','P에서 점 F까지',f2(pf)],['var(--b)','PH','P에서 직선 l까지',f2(ph)]]);
+ if(degen()){
+  chk.className='check';chk.innerHTML='<span class="big">점 F가 직선 위에 있어요</span>이때는 같은 거리에 있는 점의 자취가 F를 지나고 직선 l에 수직인 직선이 됩니다. F를 직선 밖으로 옮겨 보세요.';
+ }else if(free){
+  chk.className='check'+(ok?'':' wait');
+  chk.innerHTML=ok?'<span class="big">PF = PH!</span>이 자리에 초록 자국이 남았어요. 자국들이 어떤 모양으로 놓이는지 살펴보세요.':`<span class="big">PF ≠ PH</span>차이 ${f2(Math.abs(pf-ph))} — 두 거리가 같아지는 자리를 찾아 보세요.`;
+ }else{
+  const L=trace.filter(q=>toL(q).u<f.u-1).length,Rn=trace.filter(q=>toL(q).u>f.u+1).length,prog=Math.min(1,(Math.min(L,15)+Math.min(Rn,15))/30);
+  chk.className='check'+(prog<1?' wait':'');
+  chk.innerHTML=prog<1?`<span class="big">PF = PH = ${f2(pf)}</span>P를 꼭짓점 양쪽으로 길게 움직여 자취를 남겨 보세요.<div class="prog"><i style="width:${prog*100}%"></i></div>`
+   :'<span class="big">자취는 포물선</span>한 점 F와 그 점을 지나지 않는 직선 l에서 같은 거리에 있는 점의 자취는 F를 초점, l을 준선으로 하는 포물선입니다.';
+ }
+ // 방정식
+ const deg=((al*180/Math.PI)%180+180)%180,fm=$('fml');
+ if(degen()){fm.innerHTML='<span class="mute">점 F가 직선 위에 있으면 포물선이 생기지 않아요.</span>'}
+ else if(deg<.01||deg>179.99){const k=L0.y,a=F.x,b=F.y;fm.innerHTML=`<span class="k mute" style="font-size:14px">준선 y = ${num(k)}, 초점 F(${num(a)}, ${num(b)})일 때</span><b>${sh('x',a)}² = ${num(2*(b-k))}${sh('y',(b+k)/2)}</b><span class="mute" style="font-size:14px">꼭짓점 (${num(a)}, ${num((b+k)/2)}) · 초점과 준선 사이 거리 ${num(Math.abs(b-k))}</span>`}
+ else if(Math.abs(deg-90)<.01){const k=L0.x,a=F.x,b=F.y;fm.innerHTML=`<span class="k mute" style="font-size:14px">준선 x = ${num(k)}, 초점 F(${num(a)}, ${num(b)})일 때</span><b>${sh('y',b)}² = ${num(2*(a-k))}${sh('x',(a+k)/2)}</b><span class="mute" style="font-size:14px">꼭짓점 (${num((a+k)/2)}, ${num(b)}) · 초점과 준선 사이 거리 ${num(Math.abs(a-k))}</span>`}
+ else fm.innerHTML='<span class="mute">직선을 수평이나 수직으로 돌리면 포물선의 방정식도 볼 수 있어요.</span>';
+}
+function setupPanel(){
+ $('play').textContent=playing?'❚❚ 멈춤':'▶ P 자동으로 움직이기';$('play').disabled=free;
+ $('hint').textContent=free?'P를 끌어 PF = PH인 자리를 찾아보세요':'작도판을 끌어 P를 움직이세요 · F와 직선 손잡이도 끌 수 있어요';
+}
+
+/* ---------- 움직이기 ---------- */
+const snap=v=>{const g=v*2/1;return Math.abs(g-Math.round(g))<.12?Math.round(g)/2:v};
+function moveP(w){
+ if(free)FP=w;else{const q=toL(w);if(degen())s=q.v;else u=q.u}
+ addTrace();draw();
+}
+fig.addEventListener('pointerdown',e=>{
+ const rc=fig.getBoundingClientRect(),px=e.clientX-rc.left,py=e.clientY-rc.top,w=inv(px,py);
+ stop();fig.setPointerCapture(e.pointerId);
+ const near=q=>Math.hypot(X(q.x)-px,Y(q.y)-py)<22,p=P();
+ if(near(p))drag='P';else if(near(F))drag='F';else if(near(L0))drag='L';else if(near(rotH()))drag='R';
+ else{drag='P';moveP(w)}
+});
+fig.addEventListener('pointermove',e=>{
+ if(!drag)return;const rc=fig.getBoundingClientRect(),w=inv(e.clientX-rc.left,e.clientY-rc.top);
+ if(drag==='P'){moveP(w);return}
+ if(drag==='F'){F={x:snap(w.x),y:snap(w.y)}}
+ else if(drag==='L'){L0={x:snap(w.x),y:snap(w.y)}}
+ else{let a=Math.atan2(w.y-L0.y,w.x-L0.x),d=a*180/Math.PI;const q=Math.round(d/90)*90;if(Math.abs(d-q)<5)a=q*Math.PI/180;al=a}
+ clearTrace();const f=fl();if(!free&&!degen())u=f.u+1.8;addTrace();draw();
+});
+fig.addEventListener('pointerup',()=>{drag=null});fig.addEventListener('pointercancel',()=>{drag=null});
+
+const lim=()=>{const f=fl(),R=Math.max(W,H)/U*.55;return Math.sqrt(Math.max(1,2*Math.abs(f.v)*R-f.v*f.v))};
+function stop(){playing=false;cancelAnimationFrame(raf);setupPanel()}
+function step(){
+ if(!playing)return;const f=fl();
+ if(degen()){s+=dir*.04;if(Math.abs(s)>Math.max(W,H)/U*.6)dir=-dir}
+ else{u+=dir*.035;if(Math.abs(u-f.u)>lim())dir=-dir}
+ addTrace();draw();raf=requestAnimationFrame(step);
+}
+$('play').addEventListener('click',()=>{
+ if(playing){stop();return}
+ if(reduce){const f=fl(),m=lim();for(let v=-m;v<=m;v+=.035){u=f.u+v;addTrace()}draw();return}
+ playing=true;setupPanel();raf=requestAnimationFrame(step);
+});
+$('clr').addEventListener('click',()=>{clearTrace();draw()});
+$('oFree').addEventListener('change',e=>{free=e.target.checked;stop();if(free)FP=P();else{const q=toL(FP);u=q.u}clearTrace();setupPanel();draw()});
+$('oAxis').addEventListener('change',e=>{showAx=e.target.checked;draw()});
+const ro=new ResizeObserver(()=>draw());ro.observe(fig);
+setupPanel();addTrace();draw();
+}
+</script>
+</body>
+</html>

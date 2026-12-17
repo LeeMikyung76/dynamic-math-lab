@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>같은 거리에 있는 점의 자취</title>
+<meta name="claude:search" content="한 점, 두 점, 세 점에서 같은 거리에 있는 점 P의 자취를 직접 움직이며 확인하는 기하 웹 앱. 거리를 일정하게 유지한 채 점 P를 끌거나 자동으로 움직이면 자취가 남아 원이 나타나고, 두 점에서 같은 거리를 유지하며 움직이면 수직이등분선이, 세 점에서는 외심 한 점이 나타난다. 점 A, B, C도 끌어 옮길 수 있는 모눈 작도판, 연한 베이지 종이 위 흰 카드 모양.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600&display=swap">
+<style>
+/* VOICE: 차분한 수학 공책, 설명은 짧고 그림은 크게
+   IDEA: 모눈 작도판 위에서 실에 묶인 점을 끌며 연필 자국(자취)을 남기는 실험
+   PICTURE: 남색 고정점, 산호색 점 P와 그 자취, 파랑·보라·청록 거리 선분
+   COLOUR+TYPE: 베이지 바탕 + 흰 카드 + 남색 잉크, 파랑·보라·산호·청록 / Noto Serif KR + Noto Sans KR
+   LAYOUT: 제목, 모드 탭, 넓은 작도판 + 오른쪽 조작·수치 카드 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f0e4,#1a1712);--paper:light-dark(#fffdf8,#24201a);--ink:light-dark(#14213d,#e6ecf6);--mute:light-dark(#5a6680,#9aa8c0);--line:light-dark(#d5deeb,#2a3650);--grid:light-dark(#eef1f6,#2a2620);--a:light-dark(#2f6fd6,#6fa3f5);--b:light-dark(#7a4fd0,#ad8cf0);--c:light-dark(#e2553a,#ff8a6e);--ok:light-dark(#0f7a5c,#4fd1a5);--okbg:light-dark(#e3f5ee,#123328)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(14px,2.2vw,24px) max(3vw,14px) 28px;max-width:1360px;margin:0 auto}
+h1,h2{font-family:"Noto Serif KR",serif;font-weight:600;line-height:1.12;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:clamp(21px,2.6vw,27px)}
+p{max-width:68ch;margin:.3em 0 1em}.mute{color:var(--mute)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.5vw,26px)}
+button{font:inherit;font-size:16px;min-height:44px;min-width:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;padding:0 14px}
+button.pri{background:var(--ink);border-color:var(--ink);color:var(--paper);font-weight:700}
+button.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--ink);height:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 상단 메뉴와 화면 전환 */
+.tb{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:8px 14px;padding:8px max(3vw,12px);background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);min-height:62px}
+.tb .home{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap}
+.tb .ttl{flex:0 1 auto;font-family:"Noto Serif KR",serif;font-weight:700;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb nav{display:flex;gap:6px;overflow-x:auto;flex:1 1 auto;justify-content:flex-end;scrollbar-width:thin}
+.tb nav a{flex:none;min-height:44px;display:flex;align-items:center;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;white-space:nowrap}
+.tb nav a:hover{border-color:var(--ink)}
+.tb nav a[aria-current=page]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.tb a:focus-visible{outline:3px solid var(--a,#2f6fd6);outline-offset:2px}
+.view{display:none}.view.on{display:block}
+html{scroll-padding-top:72px}
+@media(max-width:760px){.tb{flex-wrap:wrap}.tb .ttl{flex:1 1 0;font-size:17px}.tb nav{justify-content:flex-start;flex-basis:100%}}
+@media(min-width:901px){.two>.card:last-child{max-height:calc(100dvh - 110px);overflow:auto}}
+</style>
+</head>
+<body>
+<header class="tb"><a class="home" href="index.html" title="동적 수학 실험실로 돌아가기">← 실험실</a><span class="ttl">같은 거리에 있는 점의 자취</span><nav aria-label="실험 메뉴"><a href="#one">한 점에서</a><a href="#two">두 점에서</a><a href="#three">세 점에서</a></nav></header>
+
+<main class="band">
+<style>
+.tabs{display:none!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:5px;margin:6px 0 16px}
+.tabs button{border:0;min-height:52px;line-height:1.25;font-weight:700;padding:4px 8px}
+.tabs small{display:block;font-weight:400;font-size:13px;opacity:.8}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+.fig{position:relative;height:clamp(380px,calc(100dvh - 110px),760px);padding:0;overflow:hidden;touch-action:none;cursor:crosshair}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mute);pointer-events:none;background:color-mix(in srgb,var(--paper) 85%,transparent);padding:2px 8px;border-radius:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.ctl{display:grid;grid-template-columns:3.4em minmax(0,1fr) 3.4em;gap:8px;align-items:center}
+.ctl output{font-size:20px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.eq{display:grid;gap:8px;margin:14px 0}
+.eq div{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:9px 12px;border-radius:10px;background:color-mix(in srgb,var(--k) 10%,var(--paper))}
+.eq span{color:var(--mute);font-size:15px}
+.eq strong{font-size:24px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.eq strong:first-child{font-size:18px;color:var(--k)}
+.check{padding:12px 14px;border-radius:10px;background:var(--okbg);color:var(--ok);font-weight:500}
+.check.wait{background:color-mix(in srgb,var(--c) 10%,var(--paper));color:var(--ink)}
+.big{font-size:clamp(19px,2.4vw,23px);font-weight:700;display:block;margin-bottom:2px}
+.opts label{display:flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}
+.opts input{width:19px;height:19px;accent-color:var(--ink)}
+.prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;width:0;background:var(--c)}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}.fig{height:clamp(360px,90vw,520px)}}
+@media(max-width:520px){.tabs small{display:none}}
+</style>
+<div class="tabs" role="tablist">
+ <button role="tab" data-m="1">한 점에서<small>거리가 r로 일정</small></button>
+ <button role="tab" data-m="2">두 점에서<small>PA = PB</small></button>
+ <button role="tab" data-m="3">세 점에서<small>PA = PB = PC</small></button>
+</div>
+<div class="two">
+<div class="card fig" id="fig"><svg id="sv" role="img" aria-label="자취 작도판"></svg><div class="hint" id="hint"></div></div>
+<div class="card">
+ <h2 id="tt"></h2>
+ <p id="dd" style="margin:0 0 12px"></p>
+ <div id="rbox" class="ctl" style="margin-bottom:8px"><b>거리 r</b><input type="range" id="rr" min="1" max="5" step=".1" value="3" aria-label="거리 r"><output id="ro">3.0</output></div>
+ <div class="row"><button class="pri" id="play">▶ P 자동으로 움직이기</button><button id="clr">자취 지우기</button></div>
+ <div class="opts" id="opts" style="margin-top:8px"></div>
+ <div class="eq" id="eq"></div>
+ <div class="check" id="chk"></div>
+ <p class="mute" id="space" style="font-size:14px;margin:12px 0 0"></p>
+</div>
+</div>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fig=$('fig'),sv=$('sv');
+let mode=1,A={x:-2.2,y:.6},B={x:2.2,y:-.8},C={x:.8,y:2.8},r=3,th=.7,t=1.4,t3=-2.5,free=false,showBC=false,showCA=false,showCirc=false;
+let trace=[],playing=false,raf=0,dir=1,drag=null,W=0,H=0,U=40,swept=0;
+const sub=(p,q)=>({x:p.x-q.x,y:p.y-q.y}),len=v=>Math.hypot(v.x,v.y),dist=(p,q)=>len(sub(p,q)),dot=(p,q)=>p.x*q.x+p.y*q.y;
+function bis(p,q){const M={x:(p.x+q.x)/2,y:(p.y+q.y)/2},v=sub(q,p),L=len(v)||1;return{M,d:{x:-v.y/L,y:v.x/L}}}
+function inter(b1,b2){const cr=b1.d.x*b2.d.y-b1.d.y*b2.d.x;if(Math.abs(cr)<1e-6)return null;const w=sub(b2.M,b1.M),s=(w.x*b2.d.y-w.y*b2.d.x)/cr;return{x:b1.M.x+s*b1.d.x,y:b1.M.y+s*b1.d.y}}
+const X=x=>W/2+x*U,Y=y=>H/2-y*U,inv=(px,py)=>({x:(px-W/2)/U,y:(H/2-py)/U});
+
+function P(){
+ if(mode===1)return{x:A.x+r*Math.cos(th),y:A.y+r*Math.sin(th)};
+ if(mode===2){if(free)return FP;const b=bis(A,B);return{x:b.M.x+t*b.d.x,y:b.M.y+t*b.d.y}}
+ const b=bis(A,B);return{x:b.M.x+t3*b.d.x,y:b.M.y+t3*b.d.y};
+}
+let FP={x:1,y:2};
+function addTrace(){
+ const p=P();
+ if(mode===2&&free){if(Math.abs(dist(p,A)-dist(p,B))>.05)return}
+ const l=trace[trace.length-1];if(!l||dist(l,p)>.05)trace.push(p);
+}
+function clearTrace(){trace=[];swept=0}
+
+/* ---------- 그리기 ---------- */
+const lab=(x,y,txt,col,fs=15)=>`<text x="${x}" y="${y}" fill="${col}" font-size="${fs}" font-weight="700" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="var(--paper)" stroke-width="5" stroke-linejoin="round">${txt}</text>`;
+const seg=(p,q,col,w=2.5,dash='')=>`<line x1="${X(p.x)}" y1="${Y(p.y)}" x2="${X(q.x)}" y2="${Y(q.y)}" stroke="${col}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''} stroke-linecap="round"/>`;
+function segLab(p,q,txt,col){const m={x:(p.x+q.x)/2,y:(p.y+q.y)/2},v=sub(q,p),L=len(v)||1,o=16/U;return lab(X(m.x-v.y/L*o),Y(m.y+v.x/L*o),txt,col,14)}
+const pt=(p,name,col,big)=>`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${big?9:7}" fill="${col}" stroke="var(--paper)" stroke-width="2.5"/>`+lab(X(p.x)+(big?-16:15),Y(p.y)-16,name,col,17);
+const fullLine=(b,col,dash)=>{const L=60;return seg({x:b.M.x-L*b.d.x,y:b.M.y-L*b.d.y},{x:b.M.x+L*b.d.x,y:b.M.y+L*b.d.y},col,1.8,dash)};
+function rightMark(b,p,q){const v=sub(q,p),L=len(v)||1,u={x:v.x/L,y:v.y/L},s=12/U,M=b.M;
+ const a={x:M.x+u.x*s,y:M.y+u.y*s},c={x:a.x+b.d.x*s,y:a.y+b.d.y*s},e={x:M.x+b.d.x*s,y:M.y+b.d.y*s};
+ return`<polyline points="${X(a.x)},${Y(a.y)} ${X(c.x)},${Y(c.y)} ${X(e.x)},${Y(e.y)}" fill="none" stroke="var(--mute)" stroke-width="1.5"/>`}
+const f2=v=>v.toFixed(2);
+
+function draw(){
+ W=fig.clientWidth;H=fig.clientHeight;if(!W)return;U=Math.max(28,Math.min(W,H)/12);
+ let s='';
+ const gx=Math.ceil(W/2/U),gy=Math.ceil(H/2/U);
+ for(let i=-gx;i<=gx;i++)s+=`<line x1="${X(i)}" x2="${X(i)}" y1="0" y2="${H}" stroke="var(--grid)" stroke-width="${i?1:1.6}"/>`;
+ for(let j=-gy;j<=gy;j++)s+=`<line y1="${Y(j)}" y2="${Y(j)}" x1="0" x2="${W}" stroke="var(--grid)" stroke-width="${j?1:1.6}"/>`;
+ const p=P(),tc=mode===2&&free?'var(--ok)':'var(--c)';
+ s+=trace.map(q=>`<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="3" fill="${tc}" fill-opacity=".75"/>`).join('');
+ const pa=dist(p,A),pb=dist(p,B),pc=dist(p,C);
+ if(mode===1){
+  s+=seg(A,p,'var(--a)',2.8)+segLab(A,p,'r = '+r.toFixed(1),'var(--a)')+pt(A,'A','var(--ink)')+pt(p,'P','var(--c)',true);
+ }else if(mode===2){
+  const b=bis(A,B);
+  s+=seg(A,B,'var(--mute)',1.5,'4 5')+`<circle cx="${X(b.M.x)}" cy="${Y(b.M.y)}" r="4" fill="var(--mute)"/>`+rightMark(b,A,B)+lab(X(b.M.x)+14,Y(b.M.y)+16,'M','var(--mute)',14);
+  s+=seg(p,A,'var(--a)',2.6)+seg(p,B,'var(--b)',2.6)+segLab(A,p,f2(pa),'var(--a)')+segLab(p,B,f2(pb),'var(--b)');
+  s+=pt(A,'A','var(--ink)')+pt(B,'B','var(--ink)')+pt(p,'P',free&&Math.abs(pa-pb)<=.05?'var(--ok)':'var(--c)',true);
+ }else{
+  const bAB=bis(A,B),bBC=bis(B,C),bCA=bis(C,A),O=inter(bAB,bBC);
+  s+=`<polygon points="${[A,B,C].map(q=>X(q.x)+','+Y(q.y)).join(' ')}" fill="var(--ink)" fill-opacity=".04" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="4 5"/>`;
+  if(showBC)s+=fullLine(bBC,'var(--b)','8 6');
+  if(showCA)s+=fullLine(bCA,'var(--ok)','8 6');
+  if(O&&showCirc)s+=`<circle cx="${X(O.x)}" cy="${Y(O.y)}" r="${dist(O,A)*U}" fill="none" stroke="var(--ok)" stroke-width="2"/>`;
+  if(O&&(showBC||showCA))s+=`<circle cx="${X(O.x)}" cy="${Y(O.y)}" r="5" fill="var(--ok)"/>`+lab(X(O.x)+16,Y(O.y)+16,'O','var(--ok)',16);
+  s+=seg(p,A,'var(--a)',2.6)+seg(p,B,'var(--b)',2.6)+seg(p,C,'var(--ok)',2.6);
+  s+=segLab(A,p,f2(pa),'var(--a)')+segLab(p,B,f2(pb),'var(--b)')+segLab(p,C,f2(pc),'var(--ok)');
+  const eqAll=O&&dist(p,O)<.02;
+  s+=pt(A,'A','var(--ink)')+pt(B,'B','var(--ink)')+pt(C,'C','var(--ink)')+pt(p,'P',eqAll?'var(--ok)':'var(--c)',true);
+ }
+ sv.innerHTML=s;read();
+}
+
+/* ---------- 패널 ---------- */
+const rowsHTML=rs=>rs.map(q=>`<div style="--k:${q[0]}"><strong>${q[1]}</strong><span>${q[2]}</span><strong>${q[3]}</strong></div>`).join('');
+function coverage(){const bins=new Set();trace.forEach(q=>{const a=Math.atan2(q.y-A.y,q.x-A.x);bins.add(Math.floor((a+Math.PI)/(2*Math.PI)*72)%72)});return bins.size/72}
+function setupPanel(){
+ document.querySelectorAll('.tabs button').forEach(b=>{const on=+b.dataset.m===mode;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+ $('rbox').hidden=mode!==1;
+ const T={1:['한 점에서 같은 거리에 있는 점','점 A에서 거리가 r로 일정한 점 P를 움직여 보세요. 작도판 어디를 끌어도 P는 거리 r을 지키며 따라옵니다.'],
+  2:['두 점에서 같은 거리에 있는 점','PA = PB를 지키며 점 P를 움직여 보세요. 작도판을 끌면 P는 거리가 같은 자리에서만 움직입니다.'],
+  3:['세 점에서 같은 거리에 있는 점','먼저 PA = PB를 지키며 P를 움직여 보세요. 그중에서 PC까지 같아지는 점은 어디일까요?']}[mode];
+ $('tt').textContent=T[0];$('dd').textContent=T[1];
+ $('opts').innerHTML=mode===2?`<label><input type="checkbox" id="oFree"${free?' checked':''}> P를 자유롭게 움직이기 (PA = PB일 때만 자국)</label>`
+  :mode===3?`<label><input type="checkbox" id="oBC"${showBC?' checked':''}> 선분 BC의 수직이등분선</label><label><input type="checkbox" id="oCA"${showCA?' checked':''}> 선분 CA의 수직이등분선</label><label><input type="checkbox" id="oCirc"${showCirc?' checked':''}> O를 중심으로 하는 원 (외접원)</label><button id="goO" style="margin-top:6px">P를 세 거리가 같은 점으로</button>`:'';
+ $('space').textContent={1:'공간에서는 한 점에서 같은 거리에 있는 점의 자취가 구가 됩니다.',2:'공간에서는 두 점에서 같은 거리에 있는 점의 자취가 선분 AB의 수직이등분면(평면)이 됩니다.',3:'공간에서는 세 점에서 같은 거리에 있는 점의 자취가 외심을 지나고 세 점이 있는 평면에 수직인 직선이 됩니다.'}[mode];
+ $('hint').textContent=mode===2&&free?'P를 끌어 PA = PB인 자리를 찾아보세요':'작도판을 끌어 P를 움직이세요 · A, B, C도 끌 수 있어요';
+ const pl=$('play');pl.textContent=playing?'❚❚ 멈춤':'▶ P 자동으로 움직이기';pl.disabled=mode===2&&free;
+}
+function read(){
+ const p=P(),pa=dist(p,A),pb=dist(p,B),pc=dist(p,C),chk=$('chk');
+ if(mode===1){
+  const cv=coverage();
+  $('eq').innerHTML=rowsHTML([['var(--a)','PA',`항상 r = ${r.toFixed(1)}`,f2(pa)]]);
+  chk.className='check'+(cv<.97?' wait':'');
+  chk.innerHTML=cv<.97?`<span class="big">자취 ${Math.round(cv*100)}% 그림</span>P를 한 바퀴 돌려 자취를 완성해 보세요.<div class="prog"><i style="width:${cv*100}%"></i></div>`
+   :`<span class="big">자취는 원</span>점 A에서 거리가 r로 같은 점의 자취는 A를 중심으로 하고 반지름이 r = ${r.toFixed(1)}인 원입니다.`;
+ }else if(mode===2){
+  $('eq').innerHTML=rowsHTML([['var(--a)','PA','P에서 A까지',f2(pa)],['var(--b)','PB','P에서 B까지',f2(pb)]]);
+  const ok=Math.abs(pa-pb)<=.05;
+  if(free){chk.className='check'+(ok?'':' wait');chk.innerHTML=ok?`<span class="big">PA = PB!</span>이 자리에 초록 자국이 남았어요. 자국들이 어떤 모양으로 놓이나요?`:`<span class="big">PA ≠ PB</span>차이 ${f2(Math.abs(pa-pb))} — 두 거리가 같아지는 자리를 찾아 보세요.`}
+  else{chk.className='check'+(trace.length<25?' wait':'');chk.innerHTML=trace.length<25?`<span class="big">PA = PB = ${f2(pa)}</span>P를 길게 움직여 자취를 남겨 보세요.`:`<span class="big">자취는 수직이등분선</span>두 점 A, B에서 같은 거리에 있는 점의 자취는 선분 AB의 중점 M을 지나고 AB에 수직인 직선, 곧 선분 AB의 수직이등분선입니다.`}
+ }else{
+  const O=inter(bis(A,B),bis(B,C)),at=O&&dist(p,O)<.02;
+  $('eq').innerHTML=rowsHTML([['var(--a)','PA','',f2(pa)],['var(--b)','PB','PA와 늘 같음',f2(pb)],['var(--ok)','PC',at?'세 거리가 모두 같음':'',f2(pc)]]);
+  if(!O){chk.className='check wait';chk.innerHTML='<span class="big">같은 거리에 있는 점이 없어요</span>세 점이 한 직선 위에 있으면 수직이등분선들이 평행해서 만나지 않습니다.'}
+  else if(at){chk.className='check';chk.innerHTML=`<span class="big">PA = PB = PC = ${f2(pa)}</span>세 점에서 같은 거리에 있는 점은 세 변의 수직이등분선이 만나는 한 점, 삼각형 ABC의 외심 O뿐입니다. 자취는 점 하나예요.`}
+  else{chk.className='check wait';chk.innerHTML=`<span class="big">PA = PB, 하지만 PC는 달라요</span>PC와의 차이 ${f2(Math.abs(pc-pa))}. 선분 AB의 수직이등분선 위에서 PC까지 같아지는 자리를 찾아 보세요.`}
+ }
+}
+
+/* ---------- 움직이기 ---------- */
+function snapT3(v){const b=bis(A,B),O=inter(b,bis(B,C));if(O){const tO=dot(sub(O,b.M),b.d);if(Math.abs(v-tO)*U<12)return tO}return v}
+function moveP(w){
+ if(mode===1)th=Math.atan2(w.y-A.y,w.x-A.x);
+ else if(mode===2){if(free)FP=w;else{const b=bis(A,B);t=dot(sub(w,b.M),b.d)}}
+ else{const b=bis(A,B);t3=snapT3(dot(sub(w,b.M),b.d))}
+ addTrace();draw();
+}
+fig.addEventListener('pointerdown',e=>{
+ const rc=fig.getBoundingClientRect(),px=e.clientX-rc.left,py=e.clientY-rc.top,w=inv(px,py);
+ stop();fig.setPointerCapture(e.pointerId);
+ const pts=mode===1?{A}:mode===2?{A,B}:{A,B,C},p=P();
+ if(Math.hypot(X(p.x)-px,Y(p.y)-py)<22){drag='P';return}
+ for(const k in pts)if(Math.hypot(X(pts[k].x)-px,Y(pts[k].y)-py)<22){drag=k;return}
+ drag='P';moveP(w);
+});
+fig.addEventListener('pointermove',e=>{
+ if(!drag)return;const rc=fig.getBoundingClientRect(),w=inv(e.clientX-rc.left,e.clientY-rc.top);
+ if(drag==='P')moveP(w);
+ else{const o={A,B,C}[drag];o.x=w.x;o.y=w.y;clearTrace();draw()}
+});
+fig.addEventListener('pointerup',()=>{drag=null});fig.addEventListener('pointercancel',()=>{drag=null});
+
+function stop(){playing=false;cancelAnimationFrame(raf);setupPanel()}
+function step(){
+ if(!playing)return;
+ if(mode===1){th+=.025;swept+=.025;addTrace();if(swept>=2*Math.PI+.05){addTrace();draw();stop();return}}
+ else{const lim=Math.max(W,H)/U/1.6;if(mode===2){t+=dir*.04;if(Math.abs(t)>lim)dir=-dir}else{t3+=dir*.035;if(Math.abs(t3)>lim)dir=-dir}addTrace()}
+ draw();raf=requestAnimationFrame(step);
+}
+$('play').addEventListener('click',()=>{
+ if(playing){stop();return}
+ playing=true;swept=0;setupPanel();
+ if(reduce){if(mode===1){for(let i=0;i<260;i++){th+=.025;addTrace()}}else{const lim=Math.max(W,H)/U/1.6;for(let v=-lim;v<=lim;v+=.04){mode===2?t=v:t3=v;addTrace()}}playing=false;setupPanel();draw();return}
+ raf=requestAnimationFrame(step);
+});
+$('clr').addEventListener('click',()=>{clearTrace();draw()});
+$('rr').addEventListener('input',e=>{r=+e.target.value;$('ro').textContent=r.toFixed(1);clearTrace();addTrace();draw()});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stop();mode=+b.dataset.m;clearTrace();setupPanel();addTrace();draw()});
+$('opts').addEventListener('change',e=>{
+ const id=e.target.id;
+ if(id==='oFree'){free=e.target.checked;if(free){FP=P()}else{const b=bis(A,B);t=dot(sub(FP,b.M),b.d)}clearTrace();stop()}
+ if(id==='oBC')showBC=e.target.checked;if(id==='oCA')showCA=e.target.checked;if(id==='oCirc')showCirc=e.target.checked;
+ setupPanel();draw();
+});
+$('opts').addEventListener('click',e=>{if(e.target.id!=='goO')return;const b=bis(A,B),O=inter(b,bis(B,C));if(!O)return;stop();t3=dot(sub(O,b.M),b.d);addTrace();draw()});
+const ro=new ResizeObserver(()=>draw());ro.observe(fig);
+setupPanel();addTrace();draw();
+}
+</script>
+<script>
+{
+const MAP={one:'1',two:'2',three:'3'},L=[...document.querySelectorAll('.tb nav a')];
+function route(){
+ let h=location.hash.slice(1);if(!(h in MAP))h=Object.keys(MAP)[0];
+ const b=document.querySelector(`.tabs button[data-m="${MAP[h]}"]`);if(b&&!b.classList.contains('on'))b.click();
+ L.forEach(a=>{if(a.getAttribute('href')==='#'+h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+}
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CT 원리 체험 격자 퍼즐</title>
+<meta name="claude:search" content="동적 수학 실험실의 한 앱. 3×3 격자의 각 칸 값을 가로·세로·대각선 광선의 합만 보고 복원하는 CT 원리 체험 학생용 활동 앱입니다. 학생은 칸을 눌러 0~3 값을 넣고, 측정 광선을 늘려 가며 같은 측정값을 주는 영상이 몇 개인지 확인합니다. 어두운 스캐너 화면 위의 회색조 격자와 하늘색 광선으로 되어 있습니다. 연립일차방정식과 해의 유일성을 탐구하는 단층촬영 재구성 퍼즐입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f0e4,#1a1712);--panel:light-dark(#fffdf8,#24201a);--paper:var(--panel);--ink:light-dark(#14213d,#e6ecf6);--dim:light-dark(#5a6680,#9aa8c0);--line:light-dark(#d5deeb,#2a3650);--ray:light-dark(#2f6fd6,#6fa3f5);--ok:light-dark(#0f7a5c,#4fd1a5);--bad:light-dark(#c8402a,#ff8a6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;padding-bottom:48px}
+h1,h2,h3{line-height:1.15;margin:0;font-family:"Noto Serif KR",serif}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--ray)}button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--ray);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700}
+html{scroll-padding-top:72px}
+.tb{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:8px 14px;padding:8px max(3vw,12px);background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);min-height:62px}
+.tb .home{flex:none;display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap}
+.tb .ttl{flex:0 1 auto;font-family:"Noto Serif KR",serif;font-weight:700;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb nav{display:flex;gap:6px;overflow-x:auto;flex:1 1 auto;justify-content:flex-end}
+.tb nav a{flex:none;min-height:44px;display:flex;align-items:center;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;white-space:nowrap}
+.tb nav a:hover{border-color:var(--ink)}.tb nav a[aria-current=page]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.tb a:focus-visible{outline:3px solid var(--ray);outline-offset:2px}
+@media(max-width:760px){.tb{flex-wrap:wrap}.tb .ttl{flex:1 1 0;font-size:17px}.tb nav{justify-content:flex-start;flex-basis:100%}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="tb"><a class="home" href="index.html" title="동적 수학 실험실로 돌아가기">← 실험실</a><span class="ttl">CT 원리 체험 격자 퍼즐</span><nav aria-label="측정 단계" id="lvls"><a href="#lv1">1. 가로·세로</a><a href="#lv2">2. + 큰 대각선</a><a href="#lv3">3. 모든 대각선</a></nav></header>
+
+<style>
+.intro{padding-top:20px}
+.intro p{color:var(--dim);max-width:72ch;margin:0}
+</style>
+<div class="wrap intro"><p>CT는 몸을 지나간 X선이 얼마나 흡수됐는지, 즉 <b>광선이 지나간 칸들의 합</b>만 잽니다. 3×3 "환자 영상"의 각 칸(0~3)을 측정값만 보고 알아내 보세요. 칸을 누르면 값이 바뀌고, 위쪽 메뉴로 측정 광선을 늘릴 수 있어요.</p></div>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;padding:18px 0 10px}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+.scan{background:#060a0f;border:1px solid var(--line);border-radius:18px;padding:10px}
+#svg{width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none}
+#svg .cell{cursor:pointer}
+.side{display:flex;flex-direction:column;gap:14px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.box h3{font-size:15px;color:var(--dim);font-weight:600;margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
+.stats b{display:block;font-size:30px;line-height:1.1}
+.stats span{font-size:13px;color:var(--dim)}
+#nsol{color:var(--ray)}
+#msg{min-height:3.2em;margin:0;font-size:15px}
+#msg.ok{color:var(--ok)}#msg.bad{color:var(--bad)}
+.hint{font-size:13px;color:var(--dim);margin:8px 0 0}
+</style>
+<section class="wrap main">
+  <div class="scan">
+    <svg id="svg" viewBox="0 -15 480 480" role="application" aria-label="CT 격자. 칸을 누르거나 포커스 후 0~3을 입력"></svg>
+  </div>
+  <div class="side">
+    <div class="box">
+      <div class="stats">
+        <div><b>9</b><span>미지수</span></div>
+        <div><b id="neq">6</b><span>측정(식)</span></div>
+        <div><b id="rank">5</b><span>독립인 식</span></div>
+        <div><b id="nsol">–</b><span>가능한 영상</span></div>
+      </div>
+      <p class="hint">칸 값이 0~3 정수일 때, 지금 측정값을 모두 만족하는 영상의 개수입니다.</p>
+    </div>
+    <div class="box">
+      <div class="row">
+        <button id="check">확인하기</button>
+        <button id="all">가능한 영상 모두 보기</button>
+        <button id="reveal" aria-pressed="false">실제 영상 보기</button>
+        <button id="clear">모두 지우기</button>
+        <button id="pA">환자 A</button>
+        <button id="rand">새 문제</button>
+      </div>
+      <p id="msg" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<style>
+.eqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:12px}
+.eq{display:flex;justify-content:space-between;gap:8px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px}
+.eq.ok{border-left-color:var(--ok)}.eq.over{border-left-color:var(--bad)}
+.eq small{color:var(--dim);white-space:nowrap}
+section h2{font-size:clamp(22px,3vw,30px);margin-top:34px}
+section > p{color:var(--dim);margin:6px 0 0;max-width:70ch}
+</style>
+<section class="wrap">
+  <h2>지금 세운 연립방정식</h2>
+  <p>칸에 붙은 글자 a~i가 미지수입니다. 광선 하나가 식 하나입니다.</p>
+  <div class="eqs" id="eqs"></div>
+</section>
+
+<style>
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:10px;margin-top:14px}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:4px;background:#060a0f;border:2px solid var(--line);border-radius:8px;cursor:pointer;aspect-ratio:1}
+.mini.real{border-color:var(--ok)}
+.mini i{border-radius:2px}
+</style>
+<section class="wrap" id="galsec" hidden>
+  <h2 id="galt"></h2>
+  <p>모두 같은 측정값을 내는 서로 다른 영상입니다. 누르면 격자에 옮겨집니다.</p>
+  <div class="gal" id="gal"></div>
+</section>
+
+<script>
+{
+const L='abcdefghi', SH=['#111','#5c5c5c','#a8a8a8','#f2f2f2'];
+const cx=c=>140+80*c, cy=r=>140+80*r;
+const A=[0,3,1,2,2,0,0,3,1];
+let lv=1, hid=A.slice(), cur=Array(9).fill(0), show=false, hover=null;
+
+// rays
+const rays=[];
+for(let r=0;r<3;r++)rays.push({cells:[0,1,2].map(c=>r*3+c),lv:1,lx:50,ly:cy(r),fx:cx(2)+52,fy:cy(r)});
+for(let c=0;c<3;c++)rays.push({cells:[0,1,2].map(r=>r*3+c),lv:1,lx:cx(c),ly:392,fx:cx(c),fy:cy(0)-52});
+for(let k=-2;k<=2;k++){const cs=[];for(let r=0;r<3;r++){const c=r-k;if(c>=0&&c<3)cs.push(r*3+c)}
+  const f=cs[0],l=cs[cs.length-1];rays.push({cells:cs,lv:k==0?2:3,lx:cx(l%3)+108,ly:cy(l/3|0)+108,fx:cx(f%3)-48,fy:cy(f/3|0)-48})}
+for(let s=0;s<=4;s++){const cs=[];for(let r=0;r<3;r++){const c=s-r;if(c>=0&&c<3)cs.push(r*3+c)}
+  const f=cs[0],l=cs[cs.length-1];rays.push({cells:cs,lv:s==2?2:3,lx:cx(f%3)+108,ly:cy(f/3|0)-108,fx:cx(l%3)-48,fy:cy(l/3|0)+48})}
+const act=()=>rays.filter(r=>r.lv<=lv);
+const sum=(g,r)=>r.cells.reduce((a,i)=>a+g[i],0);
+
+const $=id=>document.getElementById(id), svg=$('svg');
+function draw(){
+  const ar=act(), hl=hover!=null?ar[hover]:null;
+  let h='';
+  for(let i=0;i<9;i++){const r=i/3|0,c=i%3,v=cur[i],on=hl&&hl.cells.includes(i);
+    h+=`<g class="cell" data-i="${i}" tabindex="0" role="button" aria-label="${L[i]} 칸, 값 ${v}">
+    <rect x="${cx(c)-38}" y="${cy(r)-38}" width="76" height="76" rx="6" fill="${SH[v]}" stroke="${on?'#3fd0ff':'#22303f'}" stroke-width="${on?4:2}"/>
+    <text x="${cx(c)-30}" y="${cy(r)-22}" font-size="13" fill="${v>1?'#333':'#9ab'}">${L[i]}</text>
+    <text x="${cx(c)}" y="${cy(r)+11}" font-size="30" font-weight="700" text-anchor="middle" fill="${v>1?'#111':'#eee'}">${v}</text></g>`}
+  if(show){h+=`<text x="14" y="0" font-size="13" fill="#57e39a">실제 영상</text>`;
+    for(let i=0;i<9;i++)h+=`<rect x="${14+(i%3)*22}" y="${8+(i/3|0)*22}" width="20" height="20" fill="${SH[hid[i]]}" stroke="#57e39a" stroke-width=".8"/>`}
+  ar.forEach((r,j)=>{const m=sum(hid,r),s=sum(cur,r),st=s==m?'#57e39a':s>m?'#ff6b5b':'#93a4b5',on=j===hover;
+    h+=`<line x1="${r.fx}" y1="${r.fy}" x2="${r.lx}" y2="${r.ly}" stroke="#3fd0ff" stroke-width="${on?3:1.5}" opacity="${on?1:.38}" pointer-events="none"/>
+    <g class="lab" data-j="${j}" style="cursor:help"><title>측정값 ${m}, 지금 합 ${s}</title>
+    <circle cx="${r.lx}" cy="${r.ly}" r="17" fill="#0b1118" stroke="${st}" stroke-width="3"/>
+    <text x="${r.lx}" y="${r.ly+6}" text-anchor="middle" font-size="17" font-weight="700" fill="#e6edf3">${m}</text></g>`});
+  svg.innerHTML=h;
+  eqs(ar);
+}
+function eqs(ar){
+  $('eqs').innerHTML=ar.map(r=>{const m=sum(hid,r),s=sum(cur,r);
+    return `<div class="eq ${s==m?'ok':s>m?'over':''}"><span>${r.cells.map(i=>L[i]).join(' + ')} = ${m}</span><small>지금 ${s}</small></div>`}).join('');
+}
+function rank(ar){
+  const M=ar.map(r=>{const a=Array(9).fill(0);r.cells.forEach(i=>a[i]=1);return a});let k=0;
+  for(let c=0;c<9&&k<M.length;c++){let p=-1;for(let i=k;i<M.length;i++)if(Math.abs(M[i][c])>1e-9){p=i;break}
+    if(p<0)continue;[M[k],M[p]]=[M[p],M[k]];for(let i=0;i<M.length;i++)if(i!=k){const f=M[i][c]/M[k][c];for(let j=c;j<9;j++)M[i][j]-=f*M[k][j]}k++}
+  return k;
+}
+function sols(ar){
+  const t=ar.map(r=>sum(hid,r)),out=[],g=Array(9);
+  for(let n=0;n<262144;n++){let x=n;for(let i=0;i<9;i++){g[i]=x&3;x>>=2}
+    let ok=true;for(let j=0;j<ar.length&&ok;j++)if(sum(g,ar[j])!==t[j])ok=false;
+    if(ok)out.push(g.slice())}
+  return out;
+}
+let S=[];
+function stats(){const ar=act();$('neq').textContent=ar.length;$('rank').textContent=rank(ar);S=sols(ar);$('nsol').textContent=S.length;
+  document.querySelectorAll('#lvls a').forEach((a,k)=>{if(k+1===lv)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  $('reveal').setAttribute('aria-pressed',show);$('reveal').textContent=show?'실제 영상 숨기기':'실제 영상 보기'}
+function msg(t,c=''){const m=$('msg');m.textContent=t;m.className=c}
+function all(){
+  $('galsec').hidden=false;$('galt').textContent=`이 측정값을 만족하는 영상 ${S.length}개`+(S.length>48?' (앞의 48개만 표시)':'');
+  $('gal').innerHTML=S.slice(0,48).map((g,k)=>`<div class="mini${show&&g.join()==hid.join()?' real':''}" data-k="${k}" role="button" tabindex="0" aria-label="후보 ${k+1}">${g.map(v=>`<i style="background:${SH[v]}"></i>`).join('')}</div>`).join('');
+}
+function refresh(){draw();stats();if(!$('galsec').hidden)all();save()}
+function save(){window.claude?.hot?.snapshot?.(()=>({lv,hid,cur,show}))}
+function set(i,v){cur[i]=(v+4)%4;msg('');refresh()}
+
+svg.addEventListener('click',e=>{const g=e.target.closest('.cell');if(g)set(+g.dataset.i,cur[+g.dataset.i]+(e.shiftKey?-1:1))});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.cell');if(!g)return;const i=+g.dataset.i;
+  if(/^[0-3]$/.test(e.key)){set(i,+e.key);e.preventDefault()}else if(e.key==' '||e.key=='Enter'){set(i,cur[i]+1);e.preventDefault()}else return;
+  svg.querySelector(`.cell[data-i="${i}"]`)?.focus()});
+svg.addEventListener('pointerover',e=>{const g=e.target.closest('.lab');const j=g?+g.dataset.j:null;if(j!==hover){hover=j;draw()}});
+svg.addEventListener('pointerleave',()=>{hover=null;draw()});
+function fromHash(){const m=/^#lv([123])$/.exec(location.hash);if(m&&+m[1]!==lv){lv=+m[1];hover=null;msg('');refresh()}}
+addEventListener('hashchange',fromHash);
+$('check').onclick=()=>{const ar=act(),bad=ar.filter(r=>sum(cur,r)!==sum(hid,r)).length;
+  if(bad)msg(`아직 맞지 않는 측정이 ${bad}개 있습니다.`,'bad');
+  else if(cur.join()===hid.join())msg(S.length>1?`측정값을 모두 맞췄고 실제 영상과도 같아요. 하지만 같은 측정값을 내는 영상이 ${S.length}개라서, 맞힌 건 운이 좋았기 때문일 수 있어요.`:'측정값을 모두 맞췄고, 이 측정으로 가능한 영상은 이것 하나뿐이에요. 해가 하나로 정해졌습니다!','ok');
+  else msg(`측정값은 모두 맞는데 실제 영상과는 다릅니다! 이 측정만으로는 영상이 ${S.length}개나 가능해요. 측정을 늘려 보세요.`,'bad')};
+$('all').onclick=()=>{all();$('galsec').scrollIntoView({behavior:'smooth'})};
+$('reveal').onclick=()=>{show=!show;refresh()};
+$('clear').onclick=()=>{cur=Array(9).fill(0);msg('');refresh()};
+$('pA').onclick=()=>{hid=A.slice();cur=Array(9).fill(0);$('galsec').hidden=true;msg('환자 A를 불러왔습니다.');refresh()};
+$('rand').onclick=()=>{let ok=false;while(!ok){hid=Array.from({length:9},()=>Math.random()*4|0);const keep=lv;lv=1;ok=sols(act()).length>=4;lv=keep}
+  cur=Array(9).fill(0);show=false;$('galsec').hidden=true;msg('새 환자 영상을 만들었습니다. 1단계부터 시작해 보세요.');refresh()};
+$('gal').addEventListener('click',e=>{const m=e.target.closest('.mini');if(m){cur=S[+m.dataset.k].slice();msg('후보 영상을 격자에 옮겼습니다.');refresh();$('svg').scrollIntoView({behavior:'smooth',block:'center'})}});
+$('gal').addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.closest('.mini')){e.preventDefault();e.target.click()}});
+
+function start(d){if(d&&Array.isArray(d.hid)){lv=d.lv||1;hid=d.hid;cur=d.cur||cur;show=!!d.show}const m=/^#lv([123])$/.exec(location.hash);if(m)lv=+m[1];refresh()}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

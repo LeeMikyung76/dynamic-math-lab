@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>파스칼의 삼각형 탐구</title>
+<meta name="claude:search" content="파스칼의 삼각형을 한 줄씩 만들며 원리를 탐구하는 수학 웹 앱. 칸을 누르면 위의 두 수를 더해 만들어지는 과정, 조합 C(n, k)와 맨 위에서 내려오는 길의 수, 이항전개 계수를 보여 준다. 행의 합 2ⁿ, 자연수·삼각수·사면체수 대각선, 하키스틱 규칙, 피보나치 수가 숨은 얕은 대각선을 색으로 강조하고, 나머지로 색칠하면 나타나는 시에르핀스키 삼각형을 그린다. 연한 베이지 종이 위 흰 카드 모양.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600&display=swap">
+<style>
+/* VOICE: 차분한 수학 공책, 설명은 짧고 그림은 크게
+   IDEA: 벽돌처럼 엇갈려 쌓은 수 타일 — 위의 두 타일이 아래 한 타일을 받치는 작도 노트
+   PICTURE: 둥근 수 타일 삼각형, 고른 칸은 산호, 받치는 두 칸은 파랑, 규칙마다 색 띠와 선
+   COLOUR+TYPE: 베이지 바탕 + 흰 카드 + 남색 잉크, 파랑·보라·산호·청록 / Noto Serif KR + Noto Sans KR
+   LAYOUT: 제목과 바로가기, 세 구역 (그림 카드 + 설명 카드) */
+:root{color-scheme:light dark;--bg:light-dark(#f6f0e4,#1a1712);--paper:light-dark(#fffdf8,#24201a);--ink:light-dark(#14213d,#e6ecf6);--mute:light-dark(#5a6680,#9aa8c0);--line:light-dark(#d5deeb,#2a3650);--a:light-dark(#2f6fd6,#6fa3f5);--b:light-dark(#7a4fd0,#ad8cf0);--c:light-dark(#e2553a,#ff8a6e);--ok:light-dark(#0f7a5c,#4fd1a5);--okbg:light-dark(#e3f5ee,#123328)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(16px,2.4vw,28px) max(4vw,16px) 32px;max-width:1320px;margin:0 auto}
+h1,h2{font-family:"Noto Serif KR",serif;font-weight:600;line-height:1.12;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:clamp(22px,3vw,30px)}
+p{max-width:68ch;margin:.3em 0 1em}.mute{color:var(--mute)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.5vw,28px)}
+.two{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:start}
+button{font:inherit;font-size:16px;min-height:44px;min-width:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;padding:0 12px}
+button.pri{background:var(--ink);border-color:var(--ink);color:var(--paper);font-weight:700;padding:0 18px}
+button.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--ink);height:44px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.ctl{display:grid;grid-template-columns:4.2em minmax(0,1fr) 44px 44px 2.4em;gap:8px;align-items:center;margin-bottom:10px}
+.ctl b{font-size:15px}
+.ctl output{font-size:22px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.ctl button{padding:0}
+.eq{display:grid;gap:8px;margin:14px 0}
+.eq div{display:grid;grid-template-columns:5.6em minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:9px 12px;border-radius:10px;background:color-mix(in srgb,var(--k) 10%,var(--paper))}
+.eq span{color:var(--mute);font-size:15px}
+.eq strong{font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.eq strong:first-child{font-size:16px;color:var(--k)}
+.check{padding:12px 14px;border-radius:10px;background:var(--okbg);color:var(--ok);font-weight:500;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.big{font-size:clamp(22px,3vw,28px);font-weight:700}
+.note{font-size:15px;margin:12px 0 0}
+.tfig svg{display:block;width:100%;height:auto;max-height:calc(100dvh - 300px)}
+#pattern .tfig svg{max-height:calc(100dvh - 360px)}
+.cell{cursor:pointer}
+.cell rect{fill:var(--paper);stroke:var(--line);stroke-width:1.2px;vector-effect:non-scaling-stroke}
+.cell text{fill:var(--ink);font-weight:700;text-anchor:middle;dominant-baseline:central;font-variant-numeric:tabular-nums;pointer-events:none}
+.cell:hover rect{stroke:var(--ink)}
+.cell.p rect{fill:color-mix(in srgb,var(--a) 22%,var(--paper));stroke:var(--a)}
+.cell.s rect,.cell.tg rect{fill:var(--c);stroke:var(--c)}.cell.s text,.cell.tg text{fill:#fff}
+.cell.pa rect{stroke:var(--c);stroke-width:2.6px}
+.cell.d0 rect{fill:color-mix(in srgb,var(--ink) 9%,var(--paper))}
+.cell.d1 rect{fill:color-mix(in srgb,var(--a) 26%,var(--paper));stroke:var(--a)}
+.cell.d2 rect{fill:color-mix(in srgb,var(--b) 26%,var(--paper));stroke:var(--b)}
+.cell.d3 rect{fill:color-mix(in srgb,var(--c) 24%,var(--paper));stroke:var(--c)}
+.cell.r1 rect{fill:color-mix(in srgb,var(--a) 12%,var(--paper))}
+.cell.st rect{fill:color-mix(in srgb,var(--a) 28%,var(--paper));stroke:var(--a)}
+.cell.f rect{fill:color-mix(in srgb,var(--ok) 26%,var(--paper));stroke:var(--ok)}
+.cell.dim{opacity:.45}
+.new{animation:pp .45s ease-out both}
+@keyframes pp{from{opacity:0}}
+.ln{fill:none;stroke-width:3px;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:dr 1.2s ease-out forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 상단 메뉴와 화면 전환 */
+.tb{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:8px 14px;padding:8px max(3vw,12px);background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);min-height:62px}
+.tb .home{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap}
+.tb .ttl{flex:0 1 auto;font-family:"Noto Serif KR",serif;font-weight:700;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb nav{display:flex;gap:6px;overflow-x:auto;flex:1 1 auto;justify-content:flex-end;scrollbar-width:thin}
+.tb nav a{flex:none;min-height:44px;display:flex;align-items:center;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;white-space:nowrap}
+.tb nav a:hover{border-color:var(--ink)}
+.tb nav a[aria-current=page]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.tb a:focus-visible{outline:3px solid var(--a,#2f6fd6);outline-offset:2px}
+.view{display:none}.view.on{display:block}
+html{scroll-padding-top:72px}
+@media(max-width:760px){.tb{flex-wrap:wrap}.tb .ttl{flex:1 1 0;font-size:17px}.tb nav{justify-content:flex-start;flex-basis:100%}}
+@media(min-width:901px){.view .two>.card:last-child{max-height:calc(100dvh - 230px);overflow:auto}}
+</style>
+</head>
+<body>
+<header class="tb"><a class="home" href="index.html" title="동적 수학 실험실로 돌아가기">← 실험실</a><span class="ttl">파스칼의 삼각형 탐구</span><nav aria-label="실험 메뉴"><a href="#build">1. 만드는 규칙</a><a href="#pattern">2. 숨은 규칙 찾기</a><a href="#fractal">3. 나머지로 색칠하기</a></nav></header>
+
+
+<section class="band view" id="build">
+<h2>1. 위의 두 수를 더해 만들기</h2>
+<p class="mute">맨 위에 1을 놓고, 아래 줄의 각 칸에는 바로 위 두 칸의 합을 씁니다(가장자리는 늘 1). 칸을 누르면 그 수를 만든 두 칸이 파랗게 표시돼요. 줄 번호와 칸 번호는 0부터 셉니다.</p>
+<div class="two">
+<div class="card tfig"><svg id="t1" role="img" aria-label="파스칼의 삼각형"></svg></div>
+<div class="card">
+ <div class="ctl"><b>줄 수</b><input type="range" id="N1" min="2" max="16" value="8" aria-label="줄 수"><button data-t="N1" data-d="-1" aria-label="줄 줄이기">−</button><button data-t="N1" data-d="1" aria-label="줄 늘리기">+</button><output id="N1o">8</output></div>
+ <button class="pri" id="build1">▶ 한 줄씩 만들어 보기</button>
+ <div style="margin-top:16px"><div class="k mute" id="selK" style="font-size:14px"></div><div class="big" id="selV"></div></div>
+ <div class="eq" id="eq1"></div>
+ <div class="check" id="chk1"></div>
+ <p class="note"><b>길의 수로 보기</b> — 맨 위에서 출발해 한 줄 내려갈 때마다 왼쪽 아래나 오른쪽 아래로 갑니다. <span id="pathTx"></span></p>
+ <button id="pathBtn" style="margin-top:8px">길 하나 그려 보기</button>
+ <p class="note"><b>이항전개로 보기</b> — <span id="binTx"></span></p>
+</div>
+</div>
+</section>
+
+<section class="band view" id="pattern">
+<h2>2. 숨은 규칙 찾기</h2>
+<p class="mute">규칙을 하나 고르면 해당하는 칸에 색이 칠해집니다.</p>
+<div class="row" id="pats" style="margin-bottom:14px"></div>
+<div class="two">
+<div class="card tfig"><svg id="t2" role="img" aria-label="규칙을 표시한 파스칼의 삼각형"></svg></div>
+<div class="card">
+ <div class="ctl"><b>줄 수</b><input type="range" id="N2" min="5" max="16" value="11" aria-label="줄 수"><button data-t="N2" data-d="-1" aria-label="줄 줄이기">−</button><button data-t="N2" data-d="1" aria-label="줄 늘리기">+</button><output id="N2o">11</output></div>
+ <h3 id="pT" style="margin:12px 0 4px;font-family:'Noto Serif KR',serif;font-size:21px"></h3>
+ <p id="pD" style="margin:0"></p>
+ <div class="row" id="pCtl" style="margin-top:12px"></div>
+ <div class="eq" id="eq2"></div>
+ <div class="check" id="chk2"></div>
+</div>
+</div>
+</section>
+
+<section class="band view" id="fractal">
+<style>
+.sfig{position:relative;width:100%;max-width:calc((100dvh - 300px)/.866);margin:0 auto;aspect-ratio:1/.866}
+.sfig canvas{position:absolute;inset:0;width:100%;height:100%}
+.sw{position:absolute;width:0;height:0;overflow:hidden}
+</style>
+<h2>3. 나머지로 색칠하면 나타나는 무늬</h2>
+<p class="mute">수가 너무 커지면 쓰기 어려우니, 각 수를 m으로 나눈 나머지만 보고 색칠해 봅니다. 나머지가 0인 칸은 비워 둡니다.</p>
+<div class="two">
+<div class="card"><div class="sfig" id="sfig"><canvas id="cv" role="img" aria-label="나머지로 색칠한 파스칼의 삼각형"></canvas></div></div>
+<div class="card">
+ <div class="k mute" style="font-size:14px">나누는 수 m</div>
+ <div class="row" id="mods" style="margin:6px 0 14px"></div>
+ <div class="k mute" style="font-size:14px">줄 수</div>
+ <div class="row" id="rows3" style="margin:6px 0 14px"></div>
+ <div class="check" id="chk3"></div>
+ <p class="note" id="fTx"></p>
+</div>
+</div>
+<div class="sw"><i id="cA" style="color:var(--a)"></i><i id="cB" style="color:var(--b)"></i><i id="cC" style="color:var(--c)"></i><i id="cO" style="color:var(--ok)"></i><i id="cP" style="color:var(--line)"></i></div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const MAXN=16,C=[];
+for(let n=0;n<MAXN;n++){C[n]=[];for(let k=0;k<=n;k++)C[n][k]=k===0||k===n?1:C[n-1][k-1]+C[n-1][k]}
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹',sup=x=>String(x).split('').map(c=>SUP[c]).join('');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rowsHTML=rs=>rs.map(r=>`<div style="--k:${r[0]}"><strong>${r[1]}</strong><span>${r[2]}</span><strong>${r[3]}</strong></div>`).join('');
+const W=2,H=1.72;
+const pos=(n,k,N)=>[(N-1-n)*W/2+k*W+1,n*H+.95];
+
+function tri(svg,N,o){
+ const VW=N*W+(o.right||0),VH=(N-1)*H+1.9;
+ svg.setAttribute('viewBox',`-.2 -.2 ${VW+.4} ${VH+.4}`);
+ let s=o.under||'';
+ const rows=o.rows??N;
+ for(let n=0;n<rows;n++)for(let k=0;k<=n;k++){
+  const[x,y]=pos(n,k,N),v=C[n][k],d=String(v).length,fs=Math.min(.82,1.6/(d*.62));
+  s+=`<g class="cell ${o.cls?o.cls(n,k):''}${o.newRow===n?' new':''}" data-n="${n}" data-k="${k}"><rect x="${x-.92}" y="${y-.74}" width="1.84" height="1.48" rx=".42"/><text x="${x}" y="${y+.02}" font-size="${fs}">${v}</text></g>`;
+ }
+ s+=o.over||'';svg.innerHTML=s;
+}
+const line=(pts,N,col,anim)=>`<polyline class="ln${anim&&!reduce?' draw':''}"${anim&&!reduce?' pathLength="1"':''} stroke="${col}" points="${pts.map(([n,k])=>pos(n,k,N).join(',')).join(' ')}"/>`;
+function binom(n,hk){
+ const t=[];for(let j=0;j<=n;j++){const c=C[n][j],pa=n-j,pb=j;
+  let s=(c===1&&(pa||pb)?'':c)+(pa?'a'+(pa>1?sup(pa):''):'')+(pb?'b'+(pb>1?sup(pb):''):'');
+  t.push(j===hk?`<b style="color:var(--c)">${s}</b>`:s)}
+ return`(a + b)${n>1?sup(n):''} = ${t.join(' + ')}`;
+}
+
+/* ---------- 1. 만드는 규칙 ---------- */
+let N1=8,sel={n:5,k:2},vis=8,newRow=-1,path=null,bt=0;
+function draw1(){
+ const par=sel.k>0&&sel.k<sel.n?[[sel.n-1,sel.k-1],[sel.n-1,sel.k]]:[];
+ const inP=(n,k)=>path&&path.some(p=>p[0]===n&&p[1]===k);
+ let over='';
+ if(path)over+=line(path,N1,'var(--c)',true);
+ else if(sel.n<vis)par.forEach(([n,k])=>{const a=pos(n,k,N1),b=pos(sel.n,sel.k,N1);over+=`<line x1="${a[0]}" y1="${a[1]+.74}" x2="${b[0]}" y2="${b[1]-.74}" stroke="var(--a)" stroke-width="2.4" vector-effect="non-scaling-stroke"/>`});
+ tri($('t1'),N1,{rows:vis,newRow,over,cls:(n,k)=>n===sel.n&&k===sel.k?'s':par.some(p=>p[0]===n&&p[1]===k)?'p':inP(n,k)?'pa':''});
+ read1();
+}
+function read1(){
+ const{n,k}=sel,v=C[n][k];
+ $('selK').textContent=`${n}번째 줄의 ${k}번째 칸 (0부터 셈)`;
+ $('selV').textContent=`C(${n}, ${k}) = ${v}`;
+ if(k===0||k===n){
+  $('eq1').innerHTML=rowsHTML([['var(--c)','가장자리',n===0?'맨 위 꼭대기':'위에 한 칸뿐',1]]);
+  $('chk1').textContent='가장자리는 위에 이웃이 하나뿐이라 언제나 1입니다.';
+ }else{
+  const x=C[n-1][k-1],y=C[n-1][k];
+  $('eq1').innerHTML=rowsHTML([['var(--a)','왼쪽 위',`C(${n-1}, ${k-1})`,x],['var(--a)','오른쪽 위',`C(${n-1}, ${k})`,y],['var(--c)','합',`C(${n}, ${k})`,v]]);
+  $('chk1').innerHTML=`<span class="big">${x} + ${y} = ${v}</span><br>C(n−1, k−1) + C(n−1, k) = C(n, k)`;
+ }
+ $('pathTx').textContent=`이 칸에 닿으려면 ${n}번 내려가는 동안 오른쪽으로 꼭 ${k}번 가야 해요. ${n}번 중 ${k}번을 고르는 방법의 수 C(${n}, ${k}) = ${v}가지가 그대로 이 칸의 수입니다.`;
+ $('binTx').innerHTML=`${n}번째 줄의 수는 (a + b)${n>1?sup(n):''}을 전개한 계수입니다. ${binom(n,k)}`;
+}
+function setN1(v){N1=Math.max(2,Math.min(16,v));vis=N1;newRow=-1;path=null;if(sel.n>=N1)sel={n:N1-1,k:Math.min(sel.k,N1-1)};$('N1').value=N1;$('N1o').textContent=N1;draw1()}
+$('t1').addEventListener('click',e=>{const g=e.target.closest('.cell');if(!g)return;sel={n:+g.dataset.n,k:+g.dataset.k};path=null;newRow=-1;draw1()});
+$('pathBtn').addEventListener('click',()=>{
+ const{n,k}=sel,steps=Array(n).fill(0);for(let i=0;i<k;i++)steps[i]=1;
+ for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[steps[i],steps[j]]=[steps[j],steps[i]]}
+ path=[[0,0]];let c=0;steps.forEach((s,i)=>{c+=s;path.push([i+1,c])});newRow=-1;vis=N1;draw1();
+});
+$('build1').addEventListener('click',()=>{
+ clearInterval(bt);path=null;vis=1;newRow=0;sel={n:0,k:0};draw1();
+ bt=setInterval(()=>{if(vis>=N1){clearInterval(bt);newRow=-1;return}vis++;newRow=vis-1;sel={n:vis-1,k:Math.floor((vis-1)/2)};draw1()},800);
+});
+
+/* ---------- 2. 숨은 규칙 ---------- */
+const PATS=[['sum','행의 합'],['diag','대각선의 수'],['hock','하키스틱'],['fib','피보나치 수']];
+let N2=11,pat='sum',hk={n:6,k:3},fd=6;
+$('pats').innerHTML=PATS.map(p=>`<button data-p="${p[0]}">${p[1]}</button>`).join('');
+const F=[0,1];while(F.length<40)F.push(F[F.length-1]+F[F.length-2]);
+function draw2(){
+ document.querySelectorAll('#pats button').forEach(b=>b.classList.toggle('on',b.dataset.p===pat));
+ const svg=$('t2');let o={},T='',D='',eq=[],chk='',ctl='';
+ if(pat==='sum'){
+  let over='';for(let n=0;n<N2;n++){const y=pos(n,0,N2)[1];over+=`<text x="${N2*W+.6}" y="${y}" font-size=".78" font-weight="700" fill="var(--a)" dominant-baseline="central">= ${2**n}</text>`}
+  o={right:5.2,over,cls:n=>n%2?'r1':''};
+  T='각 줄의 합은 2의 거듭제곱';
+  D='0번째 줄부터 합이 1, 2, 4, 8, 16…으로 두 배씩 커집니다. 아래 줄의 수를 만들 때 위 줄의 수가 모두 두 번씩(왼쪽 아래, 오른쪽 아래로) 쓰이기 때문이에요.';
+  const n=N2-1;eq=[['var(--a)',`${n}번째 줄`,C[n].length>6?C[n].slice(0,3).join(' + ')+' + … + 1':C[n].join(' + '),2**n]];
+  chk=`C(n, 0) + C(n, 1) + … + C(n, n) = 2ⁿ<br>n개 중에서 몇 개를 고르는 방법을 모두 합하면, 각각 고를지 말지 정하는 2ⁿ가지와 같아요.`;
+ }else if(pat==='diag'){
+  o={cls:(n,k)=>{const d=Math.min(k,n-k);return d<=3?'d'+d:''}};
+  T='대각선을 따라 읽으면';
+  D='비스듬한 줄을 따라 읽으면 1만 있는 줄, 자연수, 삼각수, 사면체수(삼각수를 차례로 쌓은 수)가 차례로 나옵니다. 삼각형이 좌우 대칭이라 양쪽에 같은 수가 있어요.';
+  const seq=k=>Array.from({length:Math.min(7,N2-k)},(_,i)=>C[i+k][k]).join(', ')+', …';
+  eq=[['var(--mute)','0번째',seq(0),''],['var(--a)','1번째 자연수',seq(1),''],['var(--b)','2번째 삼각수',seq(2),''],['var(--c)','3번째 사면체수',seq(3),'']];
+  chk='삼각수 탐구에서 본 1, 3, 6, 10, 15…가 바로 2번째 대각선이에요. 3번째 대각선의 수는 삼각수를 차례로 더한 값(1, 1+3, 1+3+6…)입니다.';
+ }else if(pat==='hock'){
+  if(hk.n>=N2)hk={n:N2-1,k:Math.min(hk.k,N2-2)};
+  const{n,k}=hk,cells=[];for(let i=k-1;i<n;i++)cells.push([i,k-1]);
+  o={cls:(a,b)=>a===n&&b===k?'tg':cells.some(c=>c[0]===a&&c[1]===b)?'st':'',over:line([...cells,[n,k]],N2,'var(--a)',false)};
+  T='하키스틱 규칙';
+  D='한 대각선을 따라 위에서부터 수를 더하면, 그 합이 끝 칸의 바로 아래 옆 칸(산호색)에 있습니다. 모양이 하키 스틱 같아서 붙은 이름이에요. 끝이 될 칸을 눌러 바꿔 보세요.';
+  const vals=cells.map(c=>C[c[0]][c[1]]);
+  eq=[['var(--a)','파랑 칸의 합',vals.join(' + '),vals.reduce((x,y)=>x+y,0)],['var(--c)','산호 칸',`C(${n}, ${k})`,C[n][k]]];
+  chk=`<span class="big">${vals.join(' + ')} = ${C[n][k]}</span><br>C(${k-1}, ${k-1}) + C(${k}, ${k-1}) + … + C(${n-1}, ${k-1}) = C(${n}, ${k})`;
+ }else{
+  fd=Math.min(fd,N2-1);
+  const cells=[];for(let k=0;k<=fd/2;k++)if(fd-k<N2)cells.push([fd-k,k]);
+  o={cls:(a,b)=>cells.some(c=>c[0]===a&&c[1]===b)?'f':'',over:cells.length>1?line(cells,N2,'var(--ok)',false):''};
+  T='얕은 대각선의 합은 피보나치 수';
+  D='왼쪽 가장자리에서 출발해 한 줄 올라가며 한 칸씩 오른쪽으로 가는 얕은 대각선의 수를 더하면 1, 1, 2, 3, 5, 8, 13…이 나옵니다. 칸을 누르거나 −, +로 대각선을 바꿔 보세요.';
+  const vals=cells.map(c=>C[c[0]][c[1]]),sums=Array.from({length:N2},(_,d)=>F[d+1]);
+  ctl=`<button data-f="-1" aria-label="이전 대각선">−</button><button data-f="1" aria-label="다음 대각선">+</button>`;
+  eq=[['var(--ok)',`${fd}번째 대각선`,vals.join(' + '),F[fd+1]]];
+  chk=`<span class="big">${vals.join(' + ')} = ${F[fd+1]}</span><br>대각선 합: ${sums.map((s,i)=>i===fd?`<b>${s}</b>`:s).join(', ')}`;
+ }
+ tri(svg,N2,o);
+ $('pT').textContent=T;$('pD').textContent=D;$('pCtl').innerHTML=ctl;$('eq2').innerHTML=rowsHTML(eq);$('chk2').innerHTML=chk;
+}
+$('pats').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pat=b.dataset.p;draw2()}});
+$('pCtl').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){fd=Math.max(0,Math.min(N2-1,fd+ +b.dataset.f));draw2()}});
+$('t2').addEventListener('click',e=>{
+ const g=e.target.closest('.cell');if(!g)return;const n=+g.dataset.n,k=+g.dataset.k;
+ if(pat==='hock'){if(k>=1&&k<n){hk={n,k};draw2()}else if(k>=1&&k===n){hk={n,k};draw2()}}
+ else if(pat==='fib'){fd=n+k;if(fd<N2)draw2();else fd=Math.min(fd,N2-1),draw2()}
+});
+function setN2(v){N2=Math.max(5,Math.min(16,v));$('N2').value=N2;$('N2o').textContent=N2;draw2()}
+
+/* 줄 수 조절 공통 */
+$('N1').addEventListener('input',e=>setN1(+e.target.value));
+$('N2').addEventListener('input',e=>setN2(+e.target.value));
+document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{const d=+b.dataset.d;b.dataset.t==='N1'?setN1(N1+d):setN2(N2+d)}));
+
+/* ---------- 3. 나머지로 색칠 ---------- */
+let M=2,RW=64;
+$('mods').innerHTML=[2,3,4,5,7].map(m=>`<button data-m="${m}">${m}</button>`).join('');
+$('rows3').innerHTML=[16,32,64,128].map(r=>`<button data-r="${r}">${r}줄</button>`).join('');
+const cv=$('cv'),sfig=$('sfig');
+const col=id=>getComputedStyle($(id)).color;
+function draw3(){
+ document.querySelectorAll('#mods button').forEach(b=>b.classList.toggle('on',+b.dataset.m===M));
+ document.querySelectorAll('#rows3 button').forEach(b=>b.classList.toggle('on',+b.dataset.r===RW));
+ const Wd=sfig.clientWidth,Ht=sfig.clientHeight;if(!Wd)return;
+ const dpr=window.devicePixelRatio||1;cv.width=Wd*dpr;cv.height=Ht*dpr;
+ const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,Wd,Ht);
+ const pal=[col('cA'),col('cB'),col('cC'),col('cO')],cw=Wd/RW,ch=Ht/RW,gap=RW<=32?Math.max(1,cw*.08):0;
+ let row=[1],nz=0,tot=0;
+ for(let n=0;n<RW;n++){
+  for(let k=0;k<=n;k++){const r=row[k];tot++;
+   if(r){nz++;g.fillStyle=M===2?pal[0]:pal[(r-1)%4];g.fillRect((RW-1-n)*cw/2+k*cw+gap/2,n*ch+gap/2,cw-gap,ch-gap)}}
+  const nx=[1];for(let k=1;k<=n;k++)nx.push((row[k-1]+row[k])%M);nx.push(1);row=nx;
+ }
+ $('chk3').innerHTML=`<span class="big">${nz} / ${tot}칸</span><br>${RW}줄 가운데 ${M}로 나누어떨어지지 않는 수가 있는 칸 (${(nz/tot*100).toFixed(1)}%)`;
+ $('fTx').innerHTML=M===2
+  ?'홀수만 색칠하면 큰 삼각형 안에 작은 삼각형이 끝없이 되풀이되는 <b>시에르핀스키 삼각형</b>이 나타납니다. 줄 수를 늘릴수록 색칠된 칸의 비율은 점점 0에 가까워져요. 2ⁿ번째 줄 바로 위(1, 3, 7, 15번째…)는 모두 홀수입니다.'
+  :`${M}로 나눈 나머지 1, 2, 3…을 서로 다른 색으로 칠했습니다. ${M===4?'4는 소수가 아니라서 무늬가 조금 덜 규칙적이에요.':`m이 소수이면 m × m 크기의 삼각형 무늬가 되풀이됩니다. ${M}ⁿ줄마다 큰 무늬가 다시 나타나요.`}`;
+}
+$('mods').addEventListener('click',e=>{const b=e.target.closest('button');if(b){M=+b.dataset.m;draw3()}});
+$('rows3').addEventListener('click',e=>{const b=e.target.closest('button');if(b){RW=+b.dataset.r;draw3()}});
+const ro=new ResizeObserver(()=>draw3());ro.observe(sfig);
+const mo=new MutationObserver(()=>draw3());mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw3);
+
+setN1(8);sel={n:5,k:2};draw1();draw2();
+}
+</script>
+<script>
+{
+const V=[...document.querySelectorAll('.view')],L=[...document.querySelectorAll('.tb nav a')];
+function route(){
+ const h=location.hash.slice(1),v=V.find(x=>x.id===h)||V[0];
+ V.forEach(x=>x.classList.toggle('on',x===v));
+ L.forEach(a=>{if(a.getAttribute('href')==='#'+v.id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ const cur=L.find(a=>a.getAttribute('href')==='#'+v.id);if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'});
+ window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>

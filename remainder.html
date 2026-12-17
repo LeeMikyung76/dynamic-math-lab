@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>나머지 정리 실험실</title>
+<meta name="claude:search" content="다항식 f(x)를 x−a로 나눈 나머지가 f(a)와 같다는 나머지 정리를 조립제법 단계별 보기와 그래프로 탐구하는 수업용 도구. a를 슬라이더로 움직이면 그래프 위의 점 (a, f(a))와 나머지가 함께 바뀌고, f(x)−R 그래프를 겹쳐 인수정리로 이어진다. 연습 모드에서 대입으로 나머지를 예측하고 조립제법 빈칸을 채우며, 인수정리로 미지수를 구한다. 조립제법, 인수정리, 다항식의 나눗셈 연습장.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 차분하고 또렷한 수업 도구 — 동적 수학 실험실의 한 앱
+   IDEA: 모눈종이 위의 조립제법 표와 그래프
+   PICTURE: 한 칸씩 채워지는 조립제법 표 + 점 (a, f(a))가 움직이는 그래프
+   COLOUR/TYPE: 실험실 베이지 바탕 + 흰 카드, 파랑(f), 산호(a와 나머지), 노랑 강조, Noto Sans KR + STIX 수식
+   LAYOUT: 왼쪽 식·조립제법, 오른쪽(좁으면 아래) 그래프 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f0e4,#1a1712);--grid:light-dark(#ece4d4,#221e18);--card:light-dark(#fffdf8,#24201a);--ink:light-dark(#14213d,#e6ecf6);--mute:light-dark(#5a6680,#9aa8c0);--line:light-dark(#d5deeb,#2a3650);--sq:light-dark(#2f6fd6,#6fa3f5);--x:light-dark(#e2553a,#ff8a6e);--gold:light-dark(#f2b632,#e3b51f);--ok:light-dark(#0f7a5c,#4fd1a5);--bad:light-dark(#c4352a,#ff7b6f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,14px);max-width:1240px;margin:0 auto}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sq);outline-offset:2px}
+.pri{background:var(--sq);border-color:var(--sq);color:#fff}
+i{font-family:"STIX Two Text",serif;font-style:italic}
+mark{background:color-mix(in srgb,var(--gold) 70%,transparent);color:inherit;border-radius:4px;padding:0 .15em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.tb{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:8px 14px;padding:8px max(3vw,12px);background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);min-height:62px}
+.tb .home{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap}
+.tb .ttl{flex:0 1 auto;font-family:"Noto Serif KR",serif;font-weight:700;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb nav{display:flex;gap:6px;overflow-x:auto;flex:1 1 auto;justify-content:flex-end;scrollbar-width:thin}
+.tb nav a{flex:none;min-height:44px;display:flex;align-items:center;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;white-space:nowrap}
+.tb nav a:hover{border-color:var(--ink)}
+.tb nav a[aria-current=page]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.tb a:focus-visible{outline:3px solid var(--sq);outline-offset:2px}
+.lead{margin:0;color:var(--mute);font-family:"STIX Two Text",serif;font-size:19px}
+html{scroll-padding-top:72px}
+@media(max-width:760px){.tb{flex-wrap:wrap}.tb .ttl{flex:1 1 0;font-size:17px}.tb nav{justify-content:flex-start;flex-basis:100%}}
+</style>
+<header class="tb"><a class="home" href="index.html" title="동적 수학 실험실로 돌아가기">← 실험실</a><span class="ttl">나머지 정리 실험실</span><nav aria-label="실험 메뉴"><a href="#explore" id="tabE">1. 단계별 탐구</a><a href="#practice" id="tabP">2. 연습하기</a></nav></header>
+<div class="band" style="padding-bottom:14px"><p class="lead"><i>f</i>(<i>x</i>) = (<i>x</i> − a)<i>Q</i>(<i>x</i>) + <i>R</i> &nbsp;⇒&nbsp; <i>R</i> = <i>f</i>(a)</p></div>
+
+<style>
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:clamp(14px,2.4vw,22px)}
+.h2{margin:0 0 8px;font-size:17px}
+.coef{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-family:"STIX Two Text",serif;font-size:20px}
+.coef label{display:flex;align-items:center;gap:4px}
+.num{width:64px;height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);text-align:center;font-size:18px;font-family:"Noto Sans KR",sans-serif}
+.dv{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px;font-family:"STIX Two Text",serif;font-size:20px}
+input[type=range]{width:180px;accent-color:var(--x);height:44px}
+.err{color:var(--bad);font-size:14px;min-height:1.2em;margin:6px 0 0}
+.ex{font-family:"STIX Two Text",serif;font-size:clamp(20px,3vw,26px);line-height:1.6;overflow-wrap:anywhere}
+.note{margin:6px 0 0;font-size:15px;color:var(--mute);min-height:1.6em}
+.syn{display:grid;gap:0;margin:14px 0 4px;font-family:"STIX Two Text",serif;font-size:clamp(20px,3vw,26px);max-width:520px}
+.syn>div{height:52px;display:flex;align-items:center;justify-content:center;border-radius:8px;transition:background .3s}
+.syn .av{color:var(--x);font-weight:600;border-right:2px solid var(--ink);border-radius:0}
+.syn .ln{border-top:2px solid var(--ink);border-radius:0}
+.syn .hl{background:color-mix(in srgb,var(--gold) 55%,transparent)}
+.syn .rr{outline:2.5px solid var(--x);outline-offset:-6px;color:var(--x);font-weight:600}
+.syn .pv{color:var(--mute)}
+.syn .nw{animation:pop .45s}
+@keyframes pop{from{opacity:0;transform:translateY(-10px)}}
+.nav{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.dots{display:flex;gap:5px;margin-left:auto;flex-wrap:wrap}.dots span{width:9px;height:9px;border-radius:50%;background:var(--line)}.dots span.on{background:var(--sq)}
+.res{margin-top:14px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--sq) 6%,transparent);border:1.5px solid color-mix(in srgb,var(--sq) 35%,transparent)}
+.res[hidden]{display:none}
+.res .ex{font-size:clamp(18px,2.6vw,22px)}
+.res .st{font-size:14px;color:var(--mute);font-weight:600;margin-top:6px}
+.fig{position:relative;min-height:320px;border-radius:12px;overflow:hidden;background:var(--bg)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.gl{stroke:var(--grid);stroke-width:1}.ax{stroke:var(--mute);stroke-width:1.3}
+.tk{font:12px "Noto Sans KR",sans-serif;fill:var(--mute)}
+.lab{font:600 14px "Noto Sans KR",sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:5px}
+.live{font-family:"STIX Two Text",serif;font-size:clamp(22px,3.4vw,30px);margin:12px 0 2px}
+.live b{color:var(--x)}
+.tg{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:15px}
+.tg input{width:20px;height:20px;accent-color:var(--x)}
+</style>
+<main class="band" id="ex" style="padding-top:0">
+<div class="grid">
+  <section class="card">
+    <h2 class="h2">나눠지는 식 f(x)의 계수</h2>
+    <div class="coef">
+      <label><input class="num" id="c3" type="number" value="1"><i>x</i><sup>3</sup></label>
+      <label>+ <input class="num" id="c2" type="number" value="-2"><i>x</i><sup>2</sup></label>
+      <label>+ <input class="num" id="c1" type="number" value="3"><i>x</i></label>
+      <label>+ <input class="num" id="c0" type="number" value="-4"></label>
+      <button id="rnd" style="font-size:16px">무작위</button>
+    </div>
+    <div class="dv"><span>나누는 식 <i>x</i> − a, a =</span><input class="num" id="ta" type="number" value="2"><input type="range" id="ra" min="-5" max="5" step="1" value="2" aria-label="a 값"></div>
+    <p class="err" id="err"></p>
+    <div class="ex" id="frm"></div>
+    <div class="syn" id="syn"></div>
+    <p class="note" id="note"></p>
+    <div class="nav"><button id="prev">← 이전</button><button id="next" class="pri">다음 단계 →</button><button id="first">↺ 처음으로</button><button id="all">끝까지</button><div class="dots" id="dots"></div></div>
+    <div class="res" id="res" hidden></div>
+  </section>
+  <section class="card">
+    <h2 class="h2">그래프로 보기 — a를 움직여 보세요</h2>
+    <div class="fig"><svg id="graph" role="img" aria-label="f(x)의 그래프와 점 (a, f(a))"></svg></div>
+    <p class="live" id="live"></p>
+    <label class="tg"><input type="checkbox" id="ov"> y = f(x) − R 겹쳐 보기 (그래프를 R만큼 내리면?)</label>
+    <p class="note" id="gnote"></p>
+  </section>
+</div>
+</main>
+
+<style>
+#pr[hidden]{display:none}
+.lv{display:flex;gap:6px;flex-wrap:wrap}.lv button[aria-pressed=true]{border-color:var(--sq);color:var(--sq)}
+.rh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.prob{font-family:"STIX Two Text",serif;font-size:clamp(22px,3.8vw,32px);margin:16px 0 6px;overflow-wrap:anywhere}
+.rows{display:grid;gap:12px;margin-top:12px}
+.row{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+.st{font-size:14px;color:var(--mute);font-weight:600}
+.bl{width:4.4em;height:44px;font-size:18px;text-align:center;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-family:"Noto Sans KR",sans-serif;vertical-align:middle}
+.syn .bl{width:100%;max-width:4.2em}
+.bl.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}
+.bl.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--bg));animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.qb{min-height:36px;padding:0 12px;font-size:14px;color:var(--sq)}
+.hint{margin:8px 0 0;padding:8px 12px;border-left:3px solid var(--gold);font-size:15px;background:color-mix(in srgb,var(--gold) 12%,transparent);border-radius:0 8px 8px 0}
+.fb{margin:14px 0 0;font-weight:600;min-height:1.5em}.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.chk{font-family:"STIX Two Text",serif;font-size:19px;color:var(--mute);margin:4px 0 0;overflow-wrap:anywhere}
+.score{color:var(--mute);font-size:15px}
+</style>
+<main class="band" id="pr" hidden style="padding-top:0">
+<section class="card" style="max-width:860px">
+  <div class="rh"><div class="lv" id="lv"><button data-l="1" aria-pressed="true">1단계 · 이차식</button><button data-l="2" aria-pressed="false">2단계 · 삼차식</button><button data-l="3" aria-pressed="false">3단계 · 인수정리</button></div><span class="score" id="score"></span></div>
+  <div class="prob" id="prob"></div>
+  <p class="note">음수는 -3처럼 입력하세요. Enter를 눌러도 채점돼요.</p>
+  <div class="rows" id="rows"></div>
+  <p class="fb" id="fb"></p><p class="chk" id="chk"></p>
+  <div class="nav"><button id="check" class="pri">채점하기</button><button id="newp">새 문제</button><button id="show">이 문제 단계별로 보기</button></div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const M='−',X='<i>x</i>';
+const nm=n=>n<0?M+(-n):String(n);
+const pw=k=>k===0?'':k===1?X:`${X}<sup>${k}</sup>`;
+const tm=(c,k,first)=>{if(!c)return'';const m=(k&&Math.abs(c)===1)?'':Math.abs(c);return first?(c<0?M:'')+m+pw(k):` ${c<0?M:'+'} ${m}${pw(k)}`};
+const poly=cs=>{const d=cs.length-1;let s='';cs.forEach((c,i)=>{s+=tm(c,d-i,!s)});return s||'0'};
+const dvs=a=>a===0?X:`${X} ${a>0?M:'+'} ${Math.abs(a)}`;
+const ev=(cs,x)=>cs.reduce((s,c)=>s*x+c,0);
+function synth(cs,a){const p=[0],r=[cs[0]];for(let j=1;j<cs.length;j++){p[j]=r[j-1]*a;r[j]=cs[j]+p[j]}return{p,r,Q:r.slice(0,-1),R:r[r.length-1]}}
+function subst(cs,a){const d=cs.length-1,pa=a<0?`(${nm(a)})`:String(a);let s='',v='';
+  cs.forEach((c,i)=>{if(!c)return;const k=d-i,m=Math.abs(c),body=k===0?m:`${m===1?'':m+'·'}${pa}${k>1?`<sup>${k}</sup>`:''}`,val=c*a**k;
+    s+=s?` ${c<0?M:'+'} ${body}`:(c<0?M:'')+body;v+=v?` ${val<0?M:'+'} ${Math.abs(val)}`:nm(val)});
+  return`<i>f</i>(${nm(a)}) = ${s||'0'} = ${v||'0'} = ${nm(ev(cs,a))}`}
+const fx='<i>f</i>(<i>x</i>)';
+
+let cs=[1,-2,3,-4],A=2,s=0;
+const nSteps=()=>2*cs.length-1;
+function synHTML(cs,a,s,inputs){
+  const n=cs.length,{p,r}=synth(cs,a),c=[];
+  const hl=new Set();
+  if(!inputs&&s>=1){if(s===1)hl.add('c0').add('r0');else if(s%2===0){const j=s/2;hl.add('r'+(j-1)).add('a').add('p'+j)}else{const j=(s-1)/2;hl.add('c'+j).add('p'+j).add('r'+j)}}
+  const cl=(k,extra='')=>`${extra}${hl.has(k)?' hl':''}`;
+  c.push(`<div class="av${cl('a')}">${nm(a)}</div>`);
+  cs.forEach((v,j)=>c.push(`<div class="${cl('c'+j)}">${nm(v)}</div>`));
+  c.push('<div class="av"></div>');
+  cs.forEach((_,j)=>{if(j===0)return c.push('<div></div>');const on=s>=2*j;c.push(`<div class="pv${cl('p'+j)}${!inputs&&s===2*j?' nw':''}">${inputs?`<input class="bl" data-k="p${j}" aria-label="곱한 값 ${j}" autocomplete="off">`:on?nm(p[j]):''}</div>`)});
+  c.push('<div class="ln"></div>');
+  cs.forEach((_,j)=>{const on=s>=2*j+1,last=j===n-1;c.push(`<div class="ln${cl('r'+j)}${last&&(inputs||on)?' rr':''}${!inputs&&s===2*j+1?' nw':''}">${inputs?`<input class="bl" data-k="r${j}" aria-label="더한 값 ${j}" autocomplete="off">`:on?nm(r[j]):''}</div>`)});
+  return{html:c.join(''),cols:`minmax(44px,.8fr) repeat(${n},minmax(44px,1fr))`};
+}
+function renderEx(){
+  const n=cs.length,{p,r,Q,R}=synth(cs,A),N=nSteps();s=Math.min(s,N);
+  $('#frm').innerHTML=`${fx} = ${poly(cs)} 을(를) ${dvs(A)} 로 나누면?`;
+  const t=synHTML(cs,A,s,false);$('#syn').style.gridTemplateColumns=t.cols;$('#syn').innerHTML=t.html;
+  let nt;
+  if(s===0)nt=`계수를 차수 순서대로 쓰고, 왼쪽에 ${dvs(A)} = 0 이 되는 값 ${nm(A)}을(를) 써요. 빠진 차수는 0으로 채워요.`;
+  else if(s===1)nt=`내리기: 첫 계수 ${nm(cs[0])}을(를) 그대로 아래로 내려요.`;
+  else if(s%2===0){const j=s/2;nt=`곱하기: ${nm(r[j-1])} × ${A<0?`(${nm(A)})`:A} = ${nm(p[j])} 을(를) 다음 칸 아래에 써요.`}
+  else{const j=(s-1)/2;nt=`더하기: ${nm(cs[j])} + ${p[j]<0?`(${nm(p[j])})`:p[j]} = ${nm(r[j])}`+(j===n-1?' — 마지막 수가 나머지예요.':'')}
+  $('#note').textContent=nt;
+  $('#dots').innerHTML=Array.from({length:N+1},(_,i)=>`<span class="${i<=s?'on':''}"></span>`).join('');
+  $('#prev').disabled=$('#first').disabled=s===0;$('#next').disabled=$('#all').disabled=s===N;
+  const res=$('#res');res.hidden=s!==N;
+  if(s===N)res.innerHTML=`<div class="st">조립제법 결과</div><div class="ex">몫 <i>Q</i>(<i>x</i>) = ${poly(Q)}, &nbsp;나머지 <i>R</i> = <mark>${nm(R)}</mark></div><div class="ex">${fx} = (${dvs(A)})(${poly(Q)})${tm(R,0,false)}</div><div class="st">x = ${nm(A)}을(를) 직접 대입하면</div><div class="ex">${subst(cs,A).replace(/= ([^=]+)$/,'= <mark>$1</mark>')}</div><div class="st">두 값이 같아요. 왜 그럴까요? x = ${nm(A)}일 때 (${dvs(A)})<i>Q</i>(<i>x</i>)는 얼마일까요?</div>`;
+  drawG();
+}
+const gs=$('#graph');
+function drawG(){
+  const W=gs.clientWidth,H=gs.clientHeight;if(!W||!H)return;
+  const R=synth(cs,A).R,fa=ev(cs,A),ov=$('#ov').checked,f=x=>ev(cs,x),g=x=>f(x)-R;
+  const x0=Math.min(-6,A-2),x1=Math.max(6,A+2);let lo=Infinity,hi=-Infinity;
+  for(let i=0;i<=200;i++){const x=x0+(x1-x0)*i/200,v=f(x);lo=Math.min(lo,v,ov?g(x):v);hi=Math.max(hi,v,ov?g(x):v)}
+  lo=Math.max(lo,fa-30,-60);hi=Math.min(hi,fa+30,60);lo=Math.min(lo,0,fa-2);hi=Math.max(hi,0,fa+2);const pd=(hi-lo)*.06;lo-=pd;hi+=pd;
+  const P=10,px=x=>P+(x-x0)/(x1-x0)*(W-2*P),py=y=>H-P-(y-lo)/(hi-lo)*(H-2*P);
+  const ys=[1,2,5,10,20].find(t=>(H-2*P)/(hi-lo)*t>=24)||50,xs=W<420?2:1;let o='';
+  for(let x=Math.ceil(x0);x<=x1;x++)o+=`<line class="gl" x1="${px(x)}" x2="${px(x)}" y1="0" y2="${H}"/>`;
+  for(let y=Math.ceil(lo/ys)*ys;y<=hi;y+=ys)o+=`<line class="gl" y1="${py(y)}" y2="${py(y)}" x1="0" x2="${W}"/>`;
+  o+=`<line class="ax" x1="0" x2="${W}" y1="${py(0)}" y2="${py(0)}"/>`;
+  for(let x=Math.ceil(x0);x<=x1;x++)if(x&&x%xs===0)o+=`<text class="tk" x="${px(x)}" y="${py(0)+15}" text-anchor="middle">${nm(x)}</text>`;
+  if(x0<0&&x1>0){o+=`<line class="ax" y1="0" y2="${H}" x1="${px(0)}" x2="${px(0)}"/>`;for(let y=Math.ceil(lo/ys)*ys;y<=hi;y+=ys)if(y)o+=`<text class="tk" x="${px(0)-5}" y="${py(y)+4}" text-anchor="end">${nm(y)}</text>`}
+  const path=fn=>{let d='';for(let i=0;i<=240;i++){const x=x0+(x1-x0)*i/240;d+=(i?'L':'M')+px(x).toFixed(1)+' '+py(Math.max(lo-50,Math.min(hi+50,fn(x)))).toFixed(1)}return d};
+  if(ov)o+=`<path d="${path(g)}" fill="none" stroke="var(--x)" stroke-width="2.5" stroke-dasharray="7 5"/><circle cx="${px(A)}" cy="${py(0)}" r="6" fill="var(--bg)" stroke="var(--x)" stroke-width="3"/>`;
+  o+=`<path d="${path(f)}" fill="none" stroke="var(--sq)" stroke-width="3"/>`;
+  o+=`<line x1="${px(A)}" x2="${px(A)}" y1="${py(0)}" y2="${py(fa)}" stroke="var(--x)" stroke-width="2.5"/><line x1="0" x2="${px(A)}" y1="${py(fa)}" y2="${py(fa)}" stroke="var(--x)" stroke-width="1.2" stroke-dasharray="4 4"/><circle cx="${px(A)}" cy="${py(fa)}" r="7" fill="var(--x)"/>`;
+  const lx=Math.min(Math.max(px(A)+10,8),W-150),ly=Math.min(Math.max(py(fa)+(fa>=0?-14:22),16),H-10);
+  o+=`<text class="lab" x="${lx}" y="${ly}" fill="var(--x)">(${nm(A)}, ${nm(fa)})</text>`;
+  gs.innerHTML=o;
+  $('#live').innerHTML=`<i>f</i>(${nm(A)}) = <b>${nm(fa)}</b> &nbsp;=&nbsp; ${dvs(A)}로 나눈 나머지`;
+  $('#gnote').textContent=ov?(R===0?`R = 0이라 두 그래프가 같아요. f(${nm(A)}) = 0, 곧 ${dvs(A).replace(/<[^>]+>/g,'')}은(는) f(x)의 인수예요.`:`f(x)를 ${nm(R)}만큼 ${R>0?'내리면':'올리면'} x = ${nm(A)}에서 x축과 만나요. f(x) − R = (${dvs(A).replace(/<[^>]+>/g,'')})Q(x)이니까요.`):'세로 막대의 길이(점의 높이)가 곧 나머지예요. 그래프가 x축과 만나는 곳에 a를 두면 나머지는 몇일까요?';
+}
+const ro=new ResizeObserver(drawG);ro.observe(gs);
+
+function read(){
+  const v=['#c3','#c2','#c1','#c0'].map(q=>Number($(q).value)),a=Number($('#ta').value),err=$('#err');
+  if(v.concat(a).some(x=>!Number.isInteger(x)||Math.abs(x)>20)){err.textContent='−20부터 20까지의 정수를 넣어 주세요.';return}
+  let k=0;while(k<3&&v[k]===0)k++;
+  if(k===3){err.textContent='f(x)는 일차 이상이어야 해요. x의 계수 중 하나는 0이 아니게 해 주세요.';return}
+  err.textContent='';cs=v.slice(k);A=a;if(Math.abs(a)<=5)$('#ra').value=a;renderEx();
+}
+['#c3','#c2','#c1','#c0','#ta'].forEach(q=>$(q).addEventListener('input',read));
+$('#ra').addEventListener('input',()=>{$('#ta').value=$('#ra').value;read()});
+$('#ov').addEventListener('change',drawG);
+const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function setF(c,a){const f=[0,0,0,0].concat(c).slice(-4);['#c3','#c2','#c1','#c0'].forEach((q,i)=>$(q).value=f[i]);$('#ta').value=a;s=0;read()}
+$('#rnd').onclick=()=>{const c=[rint(1,2)*(Math.random()<.8?1:-1),rint(-5,5),rint(-6,6),rint(-9,9)];let a;do a=rint(-3,3);while(!a);setF(c,a)};
+$('#next').onclick=()=>{if(s<nSteps()){s++;renderEx()}};
+$('#prev').onclick=()=>{if(s>0){s--;renderEx()}};
+$('#first').onclick=()=>{s=0;renderEx()};
+$('#all').onclick=()=>{s=nSteps();renderEx()};
+document.addEventListener('keydown',e=>{if($('#ex').hidden||e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')$('#next').click();if(e.key==='ArrowLeft')$('#prev').click()});
+function tab(p){$('#ex').hidden=p;$('#pr').hidden=!p;$('#tabE').removeAttribute('aria-current');$('#tabP').removeAttribute('aria-current');$(p?'#tabP':'#tabE').setAttribute('aria-current','page');if(!p)drawG()}
+const route=()=>tab(location.hash==='#practice');addEventListener('hashchange',route);
+
+let pr,level=1,streak=0,solved=0,done=false;
+const HINT={
+  f:'x = a를 넣으면 (x − a)Q(x)는 얼마가 될까요? 그러면 f(a)에는 무엇만 남을까요?',
+  s:'처음 계수는 그대로 내려요. 그다음부터는 "아래 수 × a를 다음 칸 아래에 쓰고, 위아래를 더하기"를 되풀이해요. 마지막 칸은 무엇과 같아야 할까요?',
+  m:'k는 그대로 두고, 나머지 항에 x = a를 넣어 먼저 계산해 보세요.',
+  k:'x − a로 나누어떨어진다는 것은 나머지가 얼마라는 뜻일까요? 그러면 f(a)는?'
+};
+const inp=(k,l)=>`<input class="bl" data-k="${k}" aria-label="${l}" autocomplete="off">`;
+function gen(){let a;do a=rint(-3,3);while(!a);
+  if(level===1)return{cs:[Math.random()<.75?1:2,rint(-6,6),rint(-9,9)],a};
+  if(level===2)return{cs:[Math.random()<.75?1:2,rint(-5,5),rint(-6,6),rint(-9,9)],a};
+  const c=[1,rint(-4,4),rint(-6,6)];return{cs:c,a,k:-ev(c.concat(0),a)};
+}
+function newProb(){
+  pr=gen();done=false;const rows=[];
+  if(level<3){
+    const{cs:c,a}=pr,{p,r,R}=synth(c,a);pr.ans={f:R};p.forEach((v,j)=>{if(j)pr.ans['p'+j]=v});r.forEach((v,j)=>pr.ans['r'+j]=v);
+    $('#prob').innerHTML=`${fx} = ${poly(c)} 을(를) ${dvs(a)} 로 나눈 나머지는?`;
+    rows.push(['① 대입으로 나머지 예측하기',`<i>f</i>(${nm(a)}) = ${inp('f','f(a) 값')}`,'f']);
+    const t=synHTML(c,a,0,true);
+    rows.push(['② 조립제법으로 확인하기',`<div class="syn" style="grid-template-columns:${t.cols}">${t.html}</div>`,'s']);
+  }else{
+    const{cs:c,a}=pr,full=c.concat(0);pr.ans={m:ev(full,a),k:pr.k};
+    $('#prob').innerHTML=`${fx} = ${poly(c.concat(0))} + <i>k</i> 가 ${dvs(a)} 로 나누어떨어질 때, 상수 <i>k</i>는?`;
+    rows.push(['① f(a)를 k로 나타내기',`<i>f</i>(${nm(a)}) = ${inp('m','k를 뺀 나머지 항의 값')} + <i>k</i>`,'m']);
+    rows.push(['② 나누어떨어질 조건 쓰기',`<i>f</i>(${nm(a)}) = 0 이므로 &nbsp;<i>k</i> = ${inp('k','k 값')}`,'k']);
+  }
+  $('#rows').innerHTML=rows.map(([t,h,hk])=>`<div class="row"><div class="rh"><span class="st">${t}</span><button class="qb" data-h="${hk}">생각할 질문</button></div><div class="ex">${h}</div></div>`).join('');
+  $('#fb').textContent='';$('#fb').className='fb';$('#chk').innerHTML='';score();
+}
+function score(){$('#score').textContent=`맞힌 문제 ${solved} · 연속 ${streak}`}
+const parse=v=>{v=v.replace(/[−–]/g,'-').replace(/\s/g,'');return/^[+-]?\d+$/.test(v)?parseInt(v,10):null};
+$('#rows').addEventListener('click',e=>{const b=e.target.closest('.qb');if(!b)return;const row=b.closest('.row'),h=row.querySelector('.hint');if(h)h.remove();else row.insertAdjacentHTML('beforeend',`<p class="hint">${HINT[b.dataset.h]}</p>`)});
+$('#rows').addEventListener('keydown',e=>{if(e.key==='Enter')$('#check').click()});
+$('#check').onclick=()=>{
+  let wrong=0,empty=0;
+  document.querySelectorAll('#rows .bl').forEach(el=>{el.classList.remove('ok','bad');void el.offsetWidth;
+    if(!el.value.trim()){empty++;return}const ok=parse(el.value)===pr.ans[el.dataset.k];el.classList.add(ok?'ok':'bad');if(!ok)wrong++});
+  const fb=$('#fb');
+  if(!wrong&&!empty){
+    fb.className='fb ok';
+    if(level<3){const{cs:c,a}=pr,{Q,R}=synth(c,a);fb.textContent='모두 맞았어요! ①에서 대입한 값과 조립제법의 마지막 수를 비교해 보세요.';$('#chk').innerHTML=`${fx} = (${dvs(a)})(${poly(Q)})${tm(R,0,false)} &nbsp;→&nbsp; 나머지 ${nm(R)} = <i>f</i>(${nm(a)}) ✓`}
+    else{const{cs:c,a,k}=pr,full=c.concat(k),{Q}=synth(full,a);fb.textContent='모두 맞았어요! k를 넣고 정말 나누어떨어지는지 확인해 볼까요?';$('#chk').innerHTML=`${poly(full)} = (${dvs(a)})(${poly(Q)}) ✓`}
+    if(!done){done=true;solved++;streak++;score()}
+  }else{fb.className='fb bad';fb.textContent=empty&&!wrong?`빈칸 ${empty}개가 남았어요.`:`${wrong}개를 다시 살펴보세요${empty?`, 빈칸 ${empty}개`:''}. 막히면 '생각할 질문'을 눌러 보세요.`;$('#chk').innerHTML='';if(wrong){streak=0;score()}}
+};
+$('#newp').onclick=newProb;
+$('#lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;level=+b.dataset.l;$('#lv').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));newProb()});
+$('#show').onclick=()=>{location.hash='explore';tab(false);setF(level<3?pr.cs:pr.cs.concat(pr.k),pr.a);window.scrollTo({top:0,behavior:'smooth'})};
+
+renderEx();newProb();route();
+}
+</script>
+</body></html>

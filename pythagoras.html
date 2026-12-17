@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>피타고라스 음계 실험실</title>
+<meta name="claude:search" content="현(모노코드)의 길이 비율을 바꾸며 소리를 직접 들어 보는 피타고라스 음계 실험 앱. 브리지를 끌거나 분수를 입력해 현의 길이를 정하면 진동수와 음 이름이 나오고, 2/3씩 줄이고 4/3씩 늘리는 삼분손익법(5도 쌓기)으로 도레미파솔라시도를 만들어 본다. 나무 모노코드 그림, 음계표, 평균율과의 차이, 피타고라스 콤마 화면을 담은 수학·음악 융합 수업 도구.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 차분한 과학 실험 노트, 교실에서 바로 쓰는 도구
+   IDEA: 고대 그리스의 모노코드(일현금) — 브리지를 옮겨 현을 나누는 실험대
+   PICTURE: 호두나무 띠 위 나무 공명통, 놋쇠 브리지, 떨리는 현과 분수 눈금자
+   COLOUR+TYPE: 호두나무 갈색 + 흰 바탕 + 놋쇠 금빛 + 코발트 / Gowun Batang + IBM Plex Sans KR
+   LAYOUT: 상단 메뉴로 모노코드 · 삼분손익법 · 음계표 세 화면을 오감 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14100d);--ink:light-dark(#1e1611,#f3ebe2);--mut:light-dark(#6b5d52,#b4a596);--line:light-dark(#e7ded4,#392e26);--card:light-dark(#f7f3ef,#1e1813);--acc:light-dark(#1f5fe0,#86adff);--wood:light-dark(#3b2416,#22150c);--brass:#f2b632;--pale:#f6ede3}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Gowun Batang",serif;line-height:1.15;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:clamp(26px,3.4vw,34px)}
+.band{padding:clamp(16px,2.6vw,32px) max(4vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+button,input{font:inherit}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:600}
+.btn:focus-visible,input:focus-visible,tr:focus-visible,.fig:focus-visible,.chip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mut{color:var(--mut)}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+
+/* 상단 메뉴와 화면 전환 */
+.tb{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:8px 14px;padding:8px max(3vw,12px);background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);min-height:62px}
+.tb .home{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap}
+.tb .ttl{flex:0 1 auto;font-family:"Gowun Batang",serif;font-weight:700;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb nav{display:flex;gap:6px;overflow-x:auto;flex:1 1 auto;justify-content:flex-end;scrollbar-width:thin}
+.tb nav a{flex:none;min-height:44px;display:flex;align-items:center;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;white-space:nowrap}
+.tb nav a:hover{border-color:var(--ink)}
+.tb nav a[aria-current=page]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.tb a:focus-visible{outline:3px solid var(--a,#2f6fd6);outline-offset:2px}
+.view{display:none}.view.on{display:block}
+html{scroll-padding-top:72px}
+@media(max-width:760px){.tb{flex-wrap:wrap}.tb .ttl{flex:1 1 0;font-size:17px}.tb nav{justify-content:flex-start;flex-basis:100%}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="tb"><a class="home" href="index.html" title="동적 수학 실험실로 돌아가기">← 실험실</a><span class="ttl">피타고라스 음계 실험실</span><nav aria-label="실험 메뉴"><a href="#mono">1. 모노코드 실험</a><a href="#steps">2. 삼분손익법</a><a href="#table">3. 피타고라스 음계표</a></nav></header>
+
+<section class="band hero view" id="mono">
+<style>
+.hero{background:var(--wood);color:var(--pale);min-height:calc(100dvh - 62px)}
+.hero h1{font-size:clamp(30px,4.4vw,46px);margin:0}
+.hero .sub{color:#d9c7b3;margin:.3em 0 0;max-width:64ch}
+.fig{position:relative;height:clamp(200px,min(30vw,calc(100dvh - 470px)),320px);margin:14px 0 6px;touch-action:none;cursor:ew-resize;border-radius:12px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.read{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:10px 28px;align-items:end;border-top:1px solid #6b4a33;padding-top:18px}
+.note{font-family:"Gowun Batang",serif;font-size:clamp(56px,8vw,88px);line-height:1;color:var(--brass);min-width:1.6em}
+.k{font-size:13px;color:#cdb9a3}
+.v{font-size:clamp(22px,2.6vw,30px);font-weight:600;line-height:1.25}
+.v.s{font-size:clamp(17px,1.8vw,21px)}
+.tag{font-size:14px;color:#e8d8c4}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:18px}
+.hero .btn{background:#4e3221;border-color:#7a5640;color:var(--pale)}
+.hero .btn.pri{background:var(--brass);border-color:var(--brass);color:#2a1a0e}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-width:44px;min-height:44px;padding:0 8px;border-radius:999px;border:1px solid #7a5640;background:transparent;color:var(--pale);font-weight:600;cursor:pointer}
+.chip.on{background:var(--pale);color:#2a1a0e}
+.tog{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--brass)}
+.slide{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px}
+.rg{flex:1 1 260px;display:flex;gap:10px;align-items:center}
+.rg input{width:100%;accent-color:var(--brass);height:44px;margin:0;display:block}
+.rw{flex:1;position:relative;padding-bottom:18px}
+.tk{position:absolute;left:0;right:0;bottom:0;height:16px;pointer-events:none}
+.tk span{position:absolute;transform:translateX(-50%);font-size:12px;color:#cdb9a3;white-space:nowrap}
+.tk span::before{content:"";position:absolute;left:50%;top:-6px;width:1px;height:5px;background:#9c7b60}
+.tk .off{color:#7d6250}
+.frac{display:flex;gap:6px;align-items:center}
+.frac input{width:120px;min-height:44px;border-radius:10px;border:1px solid #7a5640;background:#2c1b10;color:var(--pale);padding:0 12px;font-size:16px}
+#fmsg{min-height:1.4em}
+@media(max-width:760px){.read{grid-template-columns:auto minmax(0,1fr)}.note{grid-row:span 3;align-self:center}}
+</style>
+<div class="wrap">
+<p class="sub">모노코드의 놋쇠 브리지를 좌우로 끌어 소리 나는 현의 길이를 바꿔 보세요. 처음 현 전체(길이 1)를 퉁기면 ‘도’가 납니다.</p>
+<div class="fig" id="fig" tabindex="0" role="slider" aria-label="모노코드 브리지 위치(현의 길이 비율). 화살표로 조절, Enter로 퉁기기" aria-valuemin="0.25" aria-valuemax="1" aria-valuenow="1"><svg id="mc" role="img" aria-label="모노코드 그림"></svg></div>
+<div class="read" aria-live="polite">
+ <div class="note" id="rNote">도</div>
+ <div><div class="k">소리 나는 현의 길이</div><div class="v num" id="rL">1</div><div class="tag num" id="rCm">90.0 cm</div></div>
+ <div><div class="k">진동수</div><div class="v num" id="rF">261.63 Hz</div><div class="tag num" id="rR">도의 1배</div></div>
+ <div><div class="k">어떤 음일까?</div><div class="v s" id="rId">피타고라스 음계의 도</div><div class="tag num" id="rC">평균율 도와 ±0 센트</div></div>
+</div>
+<div class="ctrl">
+ <button class="btn pri" id="pluck">현 퉁기기</button>
+ <label class="tog"><input type="checkbox" id="withC"> 바탕 ‘도’(길이 1)와 함께 울리기</label>
+ <div class="chips" id="chips" aria-label="음계 바로가기"></div>
+</div>
+<div class="slide">
+ <div class="rg"><span class="k">0</span><div class="rw"><input type="range" id="rng" min="0" max="1000" step="1" value="1000" aria-label="현의 길이 비율 (1/4부터 1까지)"><div class="tk" id="tk"></div></div><span class="k">1</span></div>
+ <form class="frac" id="ff"><input id="fin" placeholder="예: 8/9" aria-label="길이 비율 직접 입력" inputmode="text"><button class="btn">적용</button></form>
+ <span class="k" id="fmsg"></span>
+</div>
+</div>
+</section>
+
+<section class="band view" id="steps">
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);max-width:1180px;margin:0 auto}
+.two p{margin:.4em 0 .8em;max-width:62ch}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 10px}
+.ops .btn{text-align:left;padding:8px 14px;line-height:1.35}
+.ops small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.ops .auto{grid-column:1/-1;background:var(--acc);border-color:var(--acc);color:#fff}
+.ops .auto small{color:#e3ebff}
+#omsg{min-height:1.5em;font-size:14px;color:var(--acc)}
+.lh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+ol.log{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid var(--line);max-height:430px;overflow:auto}
+.log button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:10px;padding:9px 6px;border-bottom:1px solid var(--line);align-items:center;cursor:pointer}
+.log button:hover{background:var(--card)}.log button:focus-visible{outline:3px solid var(--acc)}
+.log .i{color:var(--mut);font-size:13px}.log .f{font-weight:600}
+.log .e{display:block;color:var(--mut);font-size:13px}
+.log .n{font-family:"Gowun Batang",serif;font-size:22px;color:var(--acc)}
+.comma{margin-top:14px;padding:16px 18px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.comma b{color:var(--acc)}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+</style>
+<div class="two">
+<div>
+<h2>삼분손익법으로 음 만들기</h2>
+<p>현을 셋으로 나눠 한 토막을 <b>덜어내면</b>(삼분손일, 길이 ×2/3) 진동수는 3/2배가 되어 <b>완전5도 높은 음</b>이 납니다. 한 토막을 <b>더하면</b>(삼분익일, 길이 ×4/3) <b>완전4도 낮은 음</b>이 됩니다. 길이를 반으로 줄이면 한 옥타브 위, 두 배로 늘리면 한 옥타브 아래예요.</p>
+<p class="mut">‘5도 한 번 쌓기’를 거듭 눌러 보세요. 도 → 솔 → 레 → 라 → 미 → 시 순서로 음이 생깁니다. 파는 어디서 올까요?</p>
+<div class="ops">
+ <button class="btn auto" data-op="auto">5도 한 번 쌓기<small>×2/3, 1/2보다 짧아지면 ×2로 옥타브 내림</small></button>
+ <button class="btn" data-op="23">×2/3 삼분손일<small>완전5도 위</small></button>
+ <button class="btn" data-op="43">×4/3 삼분익일<small>완전4도 아래</small></button>
+ <button class="btn" data-op="12">×1/2<small>한 옥타브 위</small></button>
+ <button class="btn" data-op="21">×2<small>한 옥타브 아래</small></button>
+</div>
+<div id="omsg" aria-live="polite"></div>
+<div class="comma" id="comma" hidden>
+ <b>피타고라스 콤마를 찾았어요!</b> 5도를 12번 쌓으면 길이가 2¹⁹/3¹² = 524288/531441 ≈ 0.9865가 되어 처음 도(1)와 아주 조금 어긋납니다. 2의 거듭제곱과 3의 거듭제곱은 결코 같아질 수 없기 때문이에요(2ᵐ ≠ 3ⁿ). 이 차이, 진동수 비 531441/524288(약 23.5센트)을 <b>피타고라스 콤마</b>라고 합니다. ‘도와 함께 울리기’를 켜고 들어 보면 맥놀이가 느껴져요.
+</div>
+</div>
+<div>
+<div class="lh"><h2 style="font-size:22px;margin:0">실험 기록</h2><button class="btn" id="clr">처음 도로 돌아가기</button></div>
+<ol class="log" id="log"></ol>
+<p class="mut" style="font-size:14px">기록을 누르면 그 길이로 돌아가 다시 소리를 들을 수 있어요. 오른쪽 숫자 표기는 길이를 2와 3의 거듭제곱으로 나타낸 것입니다.</p>
+</div>
+</div>
+</section>
+
+<section class="band view" id="table" style="background:var(--card);min-height:calc(100dvh - 62px)">
+<style>
+.tw{max-width:1180px;margin:0 auto}
+.th{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;margin-top:14px;background:var(--bg);border-radius:12px;overflow:hidden}
+th,td{padding:7px 14px;border-bottom:1px solid var(--line);text-align:right}
+th{font-size:13px;color:var(--mut);font-weight:600;background:var(--bg)}
+th:first-child,td:first-child{text-align:left}
+td:first-child{font-family:"Gowun Batang",serif;font-size:21px}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--card)}
+tr.on td{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.ws{color:var(--acc);font-weight:600}
+.sum{margin:14px 0 0;max-width:72ch}
+</style>
+<div class="tw">
+<div class="th"><div><h2>피타고라스 음계표</h2><p class="mut" style="margin:0">줄을 누르면 그 음이 울립니다. 온음은 모두 9/8, 반음은 256/243으로 크기가 일정해요.</p></div><button class="btn" id="play">음계 차례로 들려주기</button></div>
+<div class="scroll"><table class="stack"><thead><tr><th>음</th><th>현의 길이</th><th>2·3의 거듭제곱</th><th>진동수 비</th><th>진동수</th><th>앞 음과의 비</th><th>평균율과 차이</th></tr></thead><tbody id="tb"></tbody></table></div>
+<style>.foot{margin-top:20px;font-size:14px;color:var(--mut);max-width:80ch}</style>
+<p class="sum">온음 9/8 다섯 번과 반음 256/243 두 번을 곱하면 (9/8)⁵ × (256/243)² = 2, 정확히 한 옥타브가 됩니다. 평균율은 옥타브를 12개의 같은 비 ¹²√2로 나눠서, 5도는 피타고라스 음계보다 약 2센트 좁고 3도(미)는 약 8센트 낮아요. <span class="mut">(1센트 = 반음의 1/100)</span></p>
+<p class="foot">기준 ‘도’는 261.63 Hz(가온 도), 현 전체 길이는 90 cm로 두었습니다. 장력과 굵기가 같은 현에서 진동수는 길이에 반비례한다(f = 261.63 ÷ L)는 메르센 법칙으로 계산해 소리를 냅니다. 소리가 나지 않으면 기기의 무음 모드를 확인해 주세요.</p>
+</div>
+</section>
+
+
+<script>
+{
+const BASE=261.63,CM=90;
+const $=id=>document.getElementById(id);
+const gcd=(a,b)=>{while(b){[a,b]=[b,a%b]}return a};
+const red=(n,d)=>{const g=gcd(n,d);return[n/g,d/g]};
+const fs=fr=>fr[1]===1?String(fr[0]):fr[0]+'/'+fr[1];
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+const sup=k=>k===1?'':String(k).split('').map(c=>SUP[c]).join('');
+const FIFTH={0:'도',1:'솔',2:'레',3:'라',4:'미',5:'시',6:'파♯',7:'도♯',8:'솔♯',9:'레♯',10:'라♯',11:'미♯',12:'시♯','-1':'파','-2':'시♭','-3':'미♭','-4':'라♭','-5':'레♭','-6':'솔♭'};
+const ET=['도','도♯','레','레♯','미','파','파♯','솔','솔♯','라','라♯','시'];
+const OCT=['','′','″'];
+const SCALE=[['도',1,1,0],['레',8,9,2],['미',64,81,4],['파',3,4,5],['솔',2,3,7],['라',16,27,9],['시',128,243,11],['도′',1,2,12]];
+const MARKS=[...SCALE.map(s=>({nm:s[0],n:s[1],d:s[2]})),{nm:'도″',n:1,d:4}].sort((p,q)=>p.n/p.d-q.n/q.d);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let L=1,frac=[1,1],G={},ctx=null,master=null,wave=null,vib=0,t0=0,running=false,timer=0;
+let log=[{lab:'출발',fr:[1,1]}];
+
+function f23(x){let a=0,b=0;while(x%2===0){x/=2;a++}while(x%3===0){x/=3;b++}return[a,b,x]}
+function info(fr){
+ if(!fr)return null;
+ const N=f23(fr[0]),D=f23(fr[1]);
+ if(N[2]!==1||D[2]!==1)return{pyth:false};
+ const i=D[1]-N[1],oct=Math.floor(Math.log2(fr[1]/fr[0])+1e-9);
+ return{pyth:true,i,oct,a:N[0]-D[0],b:N[1]-D[1],name:FIFTH[i]};
+}
+function pow(a,b){
+ const t=[],u=[];
+ if(a>0)t.push('2'+sup(a));if(a<0)u.push('2'+sup(-a));
+ if(b>0)t.push('3'+sup(b));if(b<0)u.push('3'+sup(-b));
+ return(t.join('·')||'1')+(u.length?'/'+u.join('·'):'');
+}
+const cents=x=>Math.abs(x)<.05?'±0':(x>0?'+':'−')+Math.abs(x).toFixed(1);
+const nameOf=fr=>{const f=info(fr);return f&&f.pyth&&f.name?f.name+(OCT[f.oct]||''):''};
+
+/* ---------- 그림 ---------- */
+const fig=$('fig'),svg=$('mc');
+function draw(){
+ const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;
+ const p=Math.max(30,W*.05),x0=p,x1=W-p,sy=H*.3,bt=sy+16,bb=H*.6,ry=H*.72,narrow=W<560;
+ const xb=x0+L*(x1-x0);G={x0,x1,sy,xb};
+ let m='';
+ MARKS.forEach((k,j)=>{const x=x0+k.n/k.d*(x1-x0),y=ry+(j%2?40:20);
+  m+=`<line x1="${x}" x2="${x}" y1="${ry-5}" y2="${ry+5}" stroke="#e9dccb" opacity=".8"/><text x="${x}" y="${y}" text-anchor="middle" font-size="13" fill="#e9dccb">${k.nm}${narrow?'':' '+(k.d===1?'1':k.n+'/'+k.d)}</text>`});
+ const tri=(x,w,top,c)=>`<path d="M${x-w} ${bt+2}L${x} ${top}L${x+w} ${bt+2}Z" fill="${c}"/>`;
+ svg.innerHTML=`<defs><linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d09a62"/><stop offset=".55" stop-color="#a86b38"/><stop offset="1" stop-color="#7d4b25"/></linearGradient><linearGradient id="br" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd76e"/><stop offset="1" stop-color="#c98d1c"/></linearGradient></defs>
+ <rect x="${x0-22}" y="${bb-2}" width="${x1-x0+44}" height="10" rx="5" fill="#000" opacity=".3"/>
+ <rect x="${x0-22}" y="${bt}" width="${x1-x0+44}" height="${bb-bt}" rx="10" fill="url(#wd)"/>
+ <rect x="${x0-22}" y="${bt}" width="${x1-x0+44}" height="4" rx="2" fill="#f0c48f" opacity=".7"/>
+ ${[.3,.55,.8].map(f=>`<path d="M${x0-10} ${bt+(bb-bt)*f}C${x0+(x1-x0)*.3} ${bt+(bb-bt)*(f-.08)} ${x0+(x1-x0)*.7} ${bt+(bb-bt)*(f+.08)} ${x1+10} ${bt+(bb-bt)*f}" stroke="#6e3f1d" stroke-width="1" fill="none" opacity=".35"/>`).join('')}
+ <ellipse cx="${x0+(x1-x0)*.5}" cy="${(bt+bb)/2+4}" rx="${Math.min(26,(bb-bt)*.28)}" ry="${(bb-bt)*.2}" fill="#3a2010" opacity=".75"/>
+ ${tri(x0,7,sy,'#efe3cf')}${tri(x1,7,sy,'#efe3cf')}
+ <circle cx="${x1+14}" cy="${sy+8}" r="6" fill="#efe3cf"/>
+ <line x1="${xb}" y1="${sy}" x2="${x1}" y2="${sy}" stroke="#cbb89c" stroke-width="1.5" opacity=".45"/>
+ <path id="s1" d="M${x0} ${sy}L${xb} ${sy}" stroke="#fff4d6" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+ ${tri(xb,12,sy-1,'url(#br)')}
+ <line x1="${xb}" y1="${bb}" x2="${xb}" y2="${ry-8}" stroke="${'#f2b632'}" stroke-dasharray="3 4"/>
+ <line x1="${x0}" y1="${ry}" x2="${x1}" y2="${ry}" stroke="#e9dccb" opacity=".6"/>${m}
+ <path d="M${xb-7} ${ry-14}L${xb+7} ${ry-14}L${xb} ${ry-3}Z" fill="#f2b632"/>
+ <text x="${(x0+xb)/2}" y="${sy-18}" text-anchor="middle" font-size="14" font-weight="600" fill="#f2b632">L = ${frac?fs(frac):L.toFixed(3)}</text>`;
+}
+const ro=new ResizeObserver(draw);ro.observe(fig);
+
+function anim(t){
+ const el=(t-t0)/1000,A=vib*Math.exp(-el/1.1),s=$('s1');
+ if(s){const d=A*Math.sin(2*Math.PI*(BASE/L/45)*el);s.setAttribute('d',`M${G.x0} ${G.sy}Q${(G.x0+G.xb)/2} ${G.sy+2*d} ${G.xb} ${G.sy}`)}
+ if(A>.15)requestAnimationFrame(anim);else{running=false;if(s)s.setAttribute('d',`M${G.x0} ${G.sy}L${G.xb} ${G.sy}`)}
+}
+
+/* ---------- 소리 ---------- */
+function audio(){
+ if(!ctx){
+  ctx=new(window.AudioContext||window.webkitAudioContext)();
+  master=ctx.createGain();master.gain.value=.7;
+  const comp=ctx.createDynamicsCompressor();master.connect(comp);comp.connect(ctx.destination);
+  const re=new Float32Array(24),im=new Float32Array(24);
+  for(let n=1;n<24;n++)im[n]=Math.sin(n*Math.PI*.22)/(n*n);
+  wave=ctx.createPeriodicWave(re,im);
+ }
+ if(ctx.state==='suspended')ctx.resume();
+}
+function tone(fq,when,vol){
+ const o=ctx.createOscillator(),g=ctx.createGain();
+ o.setPeriodicWave(wave);o.frequency.value=fq;
+ g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(vol,when+.006);g.gain.exponentialRampToValueAtTime(.0008,when+2.8);
+ o.connect(g);g.connect(master);o.start(when);o.stop(when+2.9);
+}
+function pluck(){
+ try{audio()}catch(e){$('fmsg').textContent='이 브라우저에서는 소리를 낼 수 없어요.';return}
+ const t=ctx.currentTime+.02;
+ tone(BASE/L,t,.3);if($('withC').checked)tone(BASE,t,.22);
+ if(!reduce){vib=4+9*L;t0=performance.now();if(!running){running=true;requestAnimationFrame(anim)}}
+}
+
+/* ---------- 상태 ---------- */
+function update(){
+ const c=1200*Math.log2(1/L),k=Math.round(c/100),off=c-100*k;
+ const etn=ET[((k%12)+12)%12]+(OCT[Math.floor(k/12)]||'');
+ const f=info(frac);
+ $('rL').textContent=frac?fs(frac):L.toFixed(3);
+ $('rCm').textContent=(CM*L).toFixed(1)+' cm  (전체 '+CM+' cm)';
+ $('rF').textContent=(BASE/L).toFixed(2)+' Hz';
+ $('rR').textContent='도의 '+(frac&&frac[0]!==frac[1]&&frac[0]!==1?fs([frac[1],frac[0]])+' = ':'')+Number((1/L).toFixed(4))+'배';
+ let big=etn,id;
+ if(f&&f.pyth&&f.name){
+  big=f.name+(OCT[f.oct]||'');
+  id=f.i>=-1&&f.i<=5?'피타고라스 음계의 '+big:'5도를 '+Math.abs(f.i)+'번 '+(f.i>0?'위로':'아래로')+' 쌓은 음';
+ }else if(f&&f.pyth){id='5도를 '+Math.abs(f.i)+'번 쌓은 음 ('+etn+' 근처)'}
+ else{id=etn+'에 가장 가까운 소리'}
+ $('rNote').textContent=big;$('rId').textContent=id;
+ $('rC').textContent='평균율 '+etn+'보다 '+cents(off)+' 센트';
+ $('rng').value=Math.round(L*1000);fig.setAttribute('aria-valuenow',L.toFixed(3));
+ const same=s=>frac&&frac[0]===s[1]&&frac[1]===s[2];
+ document.querySelectorAll('.chip').forEach((b,j)=>b.classList.toggle('on',same(SCALE[j])));
+ document.querySelectorAll('#tb tr').forEach((r,j)=>r.classList.toggle('on',same(SCALE[j])));
+ $('comma').hidden=!(f&&f.pyth&&Math.abs(f.i)>=12);
+ draw();
+}
+function setFrac(n,d){
+ [n,d]=red(n,d);const v=n/d;
+ if(v>1+1e-12){return'현은 처음 길이(1)보다 길어질 수 없어요.'}
+ if(v<.25-1e-12){return'1/4보다 짧은 현은 이 실험대에서 다루지 않아요.'}
+ frac=[n,d];L=v;$('fmsg').textContent='';update();return'';
+}
+function setFree(v,tol){
+ v=Math.min(1,Math.max(.25,v));
+ const near=MARKS.find(k=>Math.abs(k.n/k.d-v)<tol);
+ if(near){frac=[near.n,near.d];L=near.n/near.d}else{frac=null;L=v}
+ update();
+}
+
+/* ---------- 조작 ---------- */
+let drag=false;
+const pos=e=>{const r=fig.getBoundingClientRect();return(e.clientX-r.left-G.x0)/(G.x1-G.x0)};
+fig.addEventListener('pointerdown',e=>{drag=true;fig.setPointerCapture(e.pointerId);setFree(pos(e),.006)});
+fig.addEventListener('pointermove',e=>{if(drag)setFree(pos(e),.006)});
+fig.addEventListener('pointerup',()=>{if(drag){drag=false;pluck()}});
+fig.addEventListener('pointercancel',()=>{drag=false});
+fig.addEventListener('keydown',e=>{
+ if(e.key==='ArrowLeft'||e.key==='ArrowDown'){e.preventDefault();setFree(L-.005,.002)}
+ else if(e.key==='ArrowRight'||e.key==='ArrowUp'){e.preventDefault();setFree(L+.005,.002)}
+ else if(e.key==='Enter'||e.key===' '){e.preventDefault();pluck()}
+});
+$('rng').addEventListener('input',e=>setFree(e.target.value/1000,.006));
+$('rng').addEventListener('change',pluck);
+$('pluck').addEventListener('click',pluck);
+$('ff').addEventListener('submit',e=>{
+ e.preventDefault();const s=$('fin').value.trim().replace(/\s/g,'');let m;
+ if(m=s.match(/^(\d+)\/(\d+)$/)){const a=+m[1],b=+m[2];if(!a||!b){$('fmsg').textContent='0이 아닌 수를 넣어 주세요.';return}
+  const err=setFrac(a,b);$('fmsg').textContent=err;if(!err)pluck();}
+ else if(/^\d*\.?\d+$/.test(s)){const v=+s;if(v>1||v<.25){$('fmsg').textContent='0.25에서 1 사이의 값을 넣어 주세요.';return}setFree(v,1e-9);pluck()}
+ else $('fmsg').textContent='2/3 또는 0.75처럼 입력해 주세요.';
+});
+$('tk').innerHTML=[[.25,'1/4'],[.5,'1/2'],[2/3,'2/3'],[.75,'3/4'],[8/9,'8/9']].map(([v,t])=>`<span style="left:calc(9px + (100% - 18px) * ${v})">${t}</span>`).join('');
+$('chips').innerHTML=SCALE.map((s,j)=>`<button class="chip" data-j="${j}">${s[0]}</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const s=SCALE[+b.dataset.j];setFrac(s[1],s[2]);pluck()});
+
+/* 삼분손익법 */
+function renderLog(){
+ $('log').innerHTML=log.map((r,j)=>{const f=info(r.fr);return`<li><button data-j="${j}"><span class="i">${j}</span><span><span class="f num">${fs(r.fr)}</span><span class="e">${r.lab} · 길이 = ${f&&f.pyth?pow(f.a,f.b):fs(r.fr)}</span></span><span class="n">${nameOf(r.fr)}</span></button></li>`}).join('');
+ const ol=$('log');ol.scrollTop=ol.scrollHeight;
+}
+document.querySelector('.ops').addEventListener('click',e=>{
+ const b=e.target.closest('[data-op]');if(!b)return;
+ let note='';
+ if(!frac){frac=[1,1];L=1;note='자유롭게 옮긴 위치는 분수가 아니라서, 도(1)에서 다시 출발했어요. '}
+ const op=b.dataset.op;let n=frac[0],d=frac[1],lab;
+ if(op==='auto'){n*=2;d*=3;lab='×2/3';if(n/d<.5-1e-12){n*=2;lab='×2/3 → 옥타브 내림 ×2'}}
+ else{const mm={'23':[2,3,'×2/3 (5도 위)'],'43':[4,3,'×4/3 (4도 아래)'],'12':[1,2,'×1/2 (옥타브 위)'],'21':[2,1,'×2 (옥타브 아래)']}[op];n*=mm[0];d*=mm[1];lab=mm[2]}
+ const err=setFrac(n,d);
+ if(err){$('omsg').textContent=note+err;return}
+ $('omsg').textContent=note;
+ log.push({lab,fr:frac.slice()});renderLog();pluck();
+});
+$('log').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=log[+b.dataset.j];setFrac(r.fr[0],r.fr[1]);pluck()});
+$('clr').addEventListener('click',()=>{log=[{lab:'출발',fr:[1,1]}];$('omsg').textContent='';setFrac(1,1);renderLog();pluck()});
+
+/* 음계표 */
+$('tb').innerHTML=SCALE.map((s,j)=>{
+ const fr=[s[2],s[1]],f=info([s[1],s[2]]),r=s[2]/s[1];
+ let iv='—';if(j){const p=SCALE[j-1],q=red(p[1]*s[2],p[2]*s[1]);iv=`<span class="${q[0]===9?'':'ws'}">${fs(q)}</span> ${q[0]===9?'온음':'반음'}`}
+ return`<tr tabindex="0" data-j="${j}"><td>${s[0]}</td><td class="num">${fs([s[1],s[2]])}</td><td class="num">${pow(f.a,f.b)}</td><td class="num">${fs(fr)}</td><td class="num">${(BASE*r).toFixed(2)} Hz</td><td class="num">${iv}</td><td class="num">${cents(1200*Math.log2(r)-100*s[3])} 센트</td></tr>`}).join('');
+const pickRow=tr=>{const s=SCALE[+tr.dataset.j];setFrac(s[1],s[2]);pluck()};
+$('tb').addEventListener('click',e=>{const tr=e.target.closest('tr');if(tr)pickRow(tr)});
+$('tb').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const tr=e.target.closest('tr');if(tr){e.preventDefault();pickRow(tr)}}});
+$('play').addEventListener('click',()=>{
+ clearTimeout(timer);let j=0;
+ const step=()=>{const s=SCALE[j];setFrac(s[1],s[2]);pluck();if(++j<SCALE.length)timer=setTimeout(step,520)};
+ step();
+});
+
+renderLog();update();
+}
+</script>
+<script>
+{
+const V=[...document.querySelectorAll('.view')],L=[...document.querySelectorAll('.tb nav a')];
+function route(){
+ const h=location.hash.slice(1),v=V.find(x=>x.id===h)||V[0];
+ V.forEach(x=>x.classList.toggle('on',x===v));
+ L.forEach(a=>{if(a.getAttribute('href')==='#'+v.id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ const cur=L.find(a=>a.getAttribute('href')==='#'+v.id);if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'});
+ window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
