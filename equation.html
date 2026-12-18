@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>같은 방정식을 찾아라 | 동적 수학 실험실</title>
+<meta name="description" content="주어진 일차방정식과 해가 같은 방정식 카드를 모두 찾는 게임입니다. 틀리면 저울이 기울며 이항·분배 실수를 짚어 주고, 이항부터 분수·소수까지 다섯 단계로 연습합니다.">
+<link rel="canonical" href="https://lab.springmk.net/equation.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="동적 수학 실험실">
+<meta property="og:title" content="같은 방정식을 찾아라 | 동적 수학 실험실">
+<meta property="og:description" content="주어진 일차방정식과 해가 같은 방정식 카드를 모두 찾는 게임입니다. 틀리면 저울이 기울며 이항·분배 실수를 짚어 주고, 이항부터 분수·소수까지 다섯 단계로 연습합니다.">
+<meta property="og:url" content="https://lab.springmk.net/equation.html">
+<meta name="claude:search" content="주어진 일차방정식과 해가 같은 방정식 카드를 모두 눌러 찾는 학습 게임. 이항, 양변에 같은 수 곱하기와 나누기, 괄호 풀기, 분수·소수 계수까지 다섯 단계이며 답 카드도 섞여 있다. 맞으면 저울이 수평을 지키고 틀리면 기울며 어디서 실수했는지 알려 준다. 청록색 게임판 위 크림색 카드, 중학교 수학 수업용.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f0e4,#1a1712);--paper:light-dark(#fffdf8,#24201a);--ink:light-dark(#14213d,#e6ecf6);--mute:light-dark(#5a6680,#9aa8c0);--line:light-dark(#d5deeb,#3a3a44);--a:#2f6fd6;--sun:#ffc93a;--board:light-dark(#0f6b66,#0b4d4a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:0 14px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tb{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:8px 14px;padding:8px max(3vw,12px);background:var(--bg);border-bottom:1px solid var(--line);min-height:62px}
+.tb a{flex:none;min-height:44px;display:flex;align-items:center;padding:0 14px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-size:15px;font-weight:700;white-space:nowrap}
+.tb .home{border-radius:10px}.tb b{font:600 19px "Noto Serif KR",serif;white-space:nowrap}.tb nav{display:flex;gap:6px;margin-left:auto;overflow-x:auto;padding:3px}.tb nav a{border-radius:99px}.tb nav a[aria-current]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+main{max-width:1080px;margin:auto;padding:16px max(3vw,12px) 0}
+.board{background:var(--board);color:#fff;border-radius:24px;padding:clamp(14px,2.4vw,26px);box-shadow:0 14px 30px -18px #000}
+.hud{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-weight:700}.hud .dots{display:flex;gap:6px}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid #fff8}.dots .ok{background:var(--sun);border-color:var(--sun)}.dots .now{border-color:var(--sun);border-width:4px}
+.hud .sp{margin-left:auto}.hud output{font:400 24px/1 Jua,sans-serif;color:#ffe066}.hud button{background:#0003;color:#fff;border:1px solid #fff5;font-size:14px}
+/* 저울 */
+.scale{--t:0;--w:min(66vw,560px);position:relative;height:196px;margin:2px auto 0;max-width:760px}
+.post{position:absolute;left:50%;top:34px;width:14px;height:142px;translate:-50% 0;background:#ffe9b0;border-radius:6px}.post::after{content:"";position:absolute;left:50%;bottom:-8px;width:130px;height:16px;translate:-50% 0;background:#ffe9b0;border-radius:99px}
+.beam{position:absolute;left:50%;top:34px;width:var(--w);height:10px;margin-left:calc(var(--w)/-2);background:var(--sun);border-radius:9px;rotate:calc(var(--t)*5deg);transition:rotate .5s cubic-bezier(.3,1.7,.5,1)}
+.hub{position:absolute;left:50%;top:12px;translate:-50% 0;width:54px;height:54px;border-radius:50%;background:#fff;color:#0f5350;display:grid;place-items:center;font:700 32px/1 system-ui;z-index:2}.hub.no{background:#ff8a6e;color:#4a0f00}
+.pan{position:absolute;top:40px;width:calc(var(--w)*.46);text-align:center;transition:translate .5s cubic-bezier(.3,1.7,.5,1)}
+.pan.l{left:calc(50% - var(--w)*.73);translate:0 calc(var(--t)*var(--w)*-.0436)}.pan.r{left:calc(50% + var(--w)*.27);translate:0 calc(var(--t)*var(--w)*.0436)}
+.pan::before{content:"";display:block;width:70%;height:44px;margin:auto;background:linear-gradient(to bottom right,transparent 48.5%,#ffe9b0 49% 51%,transparent 51.5%) left/50% 100% no-repeat,linear-gradient(to bottom left,transparent 48.5%,#ffe9b0 49% 51%,transparent 51.5%) right/50% 100% no-repeat}
+.pan>span{display:grid;place-items:center;min-height:64px;background:#fffdf3;color:#14213d;border-radius:12px 12px 30px 30px;border-bottom:8px solid var(--sun);font:700 clamp(20px,3.6vw,32px)/1.2 "Noto Serif KR","Times New Roman",serif;white-space:nowrap;padding:4px 6px}
+.pan em{font-style:normal;display:inline-block}
+.q{text-align:center;font-size:17px;margin:4px 0 12px}.q b{white-space:nowrap;color:#ffe066}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.eq{position:relative;min-height:112px;border:0;border-radius:16px;background:#fffdf3;color:#14213d;box-shadow:0 6px 0 #c9b98f;padding:10px 6px;display:grid;place-content:center;justify-items:center;gap:4px;transition:translate .12s,background .2s}
+.eq .m{font:700 clamp(19px,2.5vw,25px)/1.25 "Noto Serif KR","Times New Roman",serif;white-space:nowrap}.eq .m{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 .28em;max-width:100%}.eq .m>span{white-space:nowrap}
+.eq small{overflow-wrap:anywhere;font-size:13.5px;line-height:1.35;font-weight:500}
+.eq:not([disabled]):hover{translate:0 -3px}.eq:not([disabled]):active{translate:0 4px;box-shadow:0 2px 0 #c9b98f}.eq[disabled]{cursor:default}
+.eq.ok{background:#c9f2d5;color:#0b4a2c;box-shadow:0 6px 0 #57b37c;animation:pop .4s}.eq.bad{background:#ffd5c9;color:#6e1c08;box-shadow:0 6px 0 #e2876c;animation:shake .4s}.eq.miss{background:#ffe9a8;color:#4d3500;box-shadow:0 6px 0 #d3a52c}.eq.off{opacity:.62}
+.eq.ok::before,.eq.bad::before,.eq.miss::before{position:absolute;right:8px;top:5px;font:700 18px/1 system-ui}.eq.ok::before{content:"✓"}.eq.bad::before{content:"✕"}.eq.miss::before{content:"!"}
+@keyframes pop{40%{scale:1.07}}@keyframes shake{20%,60%{translate:-7px 0}40%,80%{translate:7px 0}}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1.12;font-size:.8em;text-align:center;margin:0 2px}.fr>i{font-style:normal;padding:0 4px}.fr i i{font-style:italic}.fr>i:first-child{border-bottom:2px solid}
+.say{min-height:56px;display:grid;place-items:center;text-align:center;margin-top:14px;font-weight:500}
+.sol{background:#fffdf3;color:#14213d;border-radius:16px;padding:14px 18px;margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 20px;align-items:center}
+.sol h2{font:600 19px/1.3 "Noto Serif KR",serif;margin:0 0 4px}.sol ol{margin:0;padding:0;list-style:none}.sol li{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center}.sol li b{white-space:nowrap;font:700 20px/1.7 "Noto Serif KR","Times New Roman",serif;min-width:9.5em}.sol li>span{font-size:14.5px;color:#4d5870}.sol p{margin:4px 0 0}
+.go{border:0;background:var(--sun);color:#3d1b00;font:400 21px Jua,sans-serif;box-shadow:0 5px 0 #b97900;min-height:56px;padding:0 26px}.go:active{translate:0 4px;box-shadow:0 1px 0 #b97900}
+.end{text-align:center;padding:26px 8px}.end h2{font:400 clamp(30px,5vw,44px)/1.2 Jua,sans-serif;margin:0;color:#ffe066}.end .st{font-size:54px;line-height:1.2;color:var(--sun);letter-spacing:6px}.end .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:16px}.end ul{display:inline-block;text-align:left;margin:8px 0;padding-left:20px}
+.row .sub{background:#0003;color:#fff;border:1px solid #fff7;min-height:56px}
+.guide{max-width:70ch;margin:14px 4px 0;font-size:15px;color:var(--mute)}
+@media(max-width:760px){.tb{position:static;flex-wrap:wrap}.tb b{white-space:normal;flex:1}.tb nav{margin:0;flex-basis:100%}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 10px}.eq{min-height:92px;padding:18px 3px 10px}.eq .m{font-size:clamp(15px,4.5vw,21px)}.eq::before{font-size:15px!important}.scale{height:170px;--w:min(51vw,420px)}.post{height:116px}.pan{width:calc(var(--w)*.62)}.pan.l{left:calc(50% - var(--w)*.81)}.pan.r{left:calc(50% + var(--w)*.19)}.pan::before{height:30px}.pan>span{min-height:54px;font-size:clamp(17px,4.9vw,24px)}.sol{grid-template-columns:1fr}.sol li b{min-width:0;white-space:normal}.hud{gap:6px 12px;font-size:15px}}
+</style>
+</head>
+<body>
+<header class="tb"><a class="home" href="index.html" title="동적 수학 실험실로 돌아가기">← 실험실</a><b>같은 방정식을 찾아라</b><nav id="nav" aria-label="단계"></nav></header>
+<main><div class="board" id="board"></div>
+<p class="guide">해가 같은 방정식은 모두 ‘같은 방정식’으로 봅니다. 양변에 같은 수를 더하거나 빼도, 0이 아닌 같은 수를 곱하거나 나누어도 해는 바뀌지 않아요.</p></main>
+<script>
+{
+const $=id=>document.getElementById(id),R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),one=a=>a[R(0,a.length-1)],mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const nz=(a,b)=>{let v;do v=R(a,b);while(!v);return v};
+/* ---------- 식 쓰기 ---------- */
+const N=v=>(v<0?'−':'')+Math.abs(Math.round(v*100)/100);
+const X=a=>(a<0?'−':'')+(Math.abs(a)===1?'':Math.abs(Math.round(a*100)/100))+'<i>x</i>';
+const pm=v=>v<0?` − ${N(-v)}`:` + ${N(v)}`;
+const lin=(a,b)=>!a?N(b):X(a)+(b?pm(b):'');
+const par=(a,b)=>`${a===-1?'−':N(a)}(<i>x</i>${pm(b)})`;
+const fr=(t,b)=>`<span class="fr"><i>${t}</i><i>${b}</i></span>`;
+/* 카드: [왼쪽 글, 오른쪽 글, 좌변 [x계수,상수], 우변 [x계수,상수], 설명] */
+const C=(l,r,L,Rr,why)=>({l,r,L,R:Rr,why});
+const S=(a,b,c,d,why)=>C(lin(a,b),lin(c,d),[a,b],[c,d],why);
+const root=c=>{const k=c.L[0]-c.R[0];return Math.abs(k)<1e-9?null:(c.R[1]-c.L[1])/k};
+const W={sign:'이항할 때 부호를 바꾸지 않았어요',once:'한쪽 변에만 더했어요',part:'상수항에는 곱하지 않았어요',ans:'이 방정식의 해(답)예요'};
+/* ---------- 다섯 단계 ---------- */
+const LV=[
+{name:'이항',make(){const s=nz(-6,9),a=nz(-9,9),b=s+a,k=R(2,4),m=R(2,5);return{s,t:S(1,a,0,b),
+ ok:[C('<i>x</i>',N(b)+pm(-a),[1,0],[0,s],`${N(a)}을(를) 이항했어요`),S(k,k*a,0,k*b,`양변에 ${k}를 곱했어요`),S(1,a+m,0,b+m,`양변에 ${m}를 더했어요`),S(0,b,1,a,'좌변과 우변을 바꿨어요'),S(-1,-a,0,-b,'양변에 −1을 곱했어요'),S(1,a-b,0,0,'우변을 모두 이항했어요')],
+ no:[C('<i>x</i>',N(b)+pm(a),[1,0],[0,b+a],W.sign),S(k,a,0,k*b,W.part),S(1,a+m,0,b,W.once),S(1,0,0,-s,'답의 부호가 반대예요'),S(-1,a,0,-b,'a'&&'상수항의 부호를 바꾸지 않았어요'),S(1,a+b,0,0,W.sign)],
+ sol:[[S(1,a,0,b),'주어진 방정식'],[C('<i>x</i>',N(b)+pm(-a)),`${N(a)}을(를) 우변으로 이항`]]}}},
+{name:'계수',make(){const s=nz(-6,7),a=one([2,3,4,5,-2,-3]),b=nz(-9,9),c=a*s+b,k=R(2,3),m=R(2,5),e=c-b;return{s,t:S(a,b,0,c),
+ ok:[C(X(a),N(c)+pm(-b),[a,0],[0,e],`${N(b)}을(를) 이항했어요`),S(a,0,0,e,'상수항을 이항해 정리했어요'),S(k*a,k*b,0,k*c,`양변에 ${k}를 곱했어요`),S(a,b-c,0,0,'우변을 모두 이항했어요'),S(a,b+m,0,c+m,`양변에 ${m}를 더했어요`),S(-a,-b,0,-c,'양변에 −1을 곱했어요')],
+ no:[S(a,0,0,c+b,W.sign),S(1,0,0,e-a,'계수로 나눠야 하는데 뺐어요'),S(k*a,b,0,k*c,W.part),S(a+b,0,0,c,'x항과 상수항은 더할 수 없어요'),S(-a,0,0,e,'좌변의 부호만 바꿨어요'),S(a,b+m,0,c,W.once),S(1,0,0,-s,'답의 부호가 반대예요')],
+ sol:[[S(a,b,0,c),'주어진 방정식'],[S(a,0,0,e),`${N(b)}을(를) 이항해 정리`],]}}},
+{name:'양변에 x',make(){const s=nz(-5,6);let a,c;do{a=nz(-4,7);c=nz(-5,5)}while(Math.abs(a-c)<2);const b=nz(-9,9),d=a*s+b-c*s;if(!d)return this.make();const p=a-c,e=d-b;return{s,t:S(a,b,c,d),
+ ok:[S(p,0,0,e,'x항은 좌변, 상수항은 우변으로 모았어요'),C(X(a)+(c<0?` + ${X(-c)}`:` − ${X(c)}`),N(d)+pm(-b),[p,0],[0,e],'두 항을 이항했어요'),S(p,b,0,d,`${X(c)}를 이항했어요`),S(2*a,2*b,2*c,2*d,'양변에 2를 곱했어요'),S(a,b-d,c,0,`${N(d)}을(를) 이항했어요`),S(c,d,a,b,'좌변과 우변을 바꿨어요')],
+ no:[S(p,0,0,d+b,W.sign),S(a+c,0,0,e,'x항의 부호를 바꾸지 않았어요'),S(a+c,b,0,d,'x항의 부호를 바꾸지 않았어요'),S(2*a,b,2*c,d,W.part),S(1,0,0,e-p,'계수로 나눠야 하는데 뺐어요'),S(1,0,0,-s,'답의 부호가 반대예요'),S(a,b+d,c,0,W.sign)],
+ sol:[[S(a,b,c,d),'주어진 방정식'],[S(p,b,0,d),`${X(c)}를 이항`],[S(p,0,0,e),`${N(b)}을(를) 이항`]]}}},
+{name:'괄호',make(){const s=nz(-5,6),a=one([2,3,4,5,-2,-3]);let b;do b=nz(-6,6);while(s+b===0);const c=a*(s+b),P=(q,u)=>C(par(q,b),N(u),[q,q*b],[0,u]);const w=(x,y)=>({...x,why:y});return{s,t:P(a,c),
+ ok:[S(a,a*b,0,c,'분배법칙으로 괄호를 풀었어요'),S(1,b,0,s+b,`양변을 ${N(a)}${Math.abs(a)===3?'으':''}로 나눴어요`),S(a,0,0,c-a*b,'괄호를 풀고 이항했어요'),w(P(2*a,2*c),'양변에 2를 곱했어요'),w(P(-a,-c),'양변에 −1을 곱했어요')],
+ no:[S(a,b,0,c,'괄호 안의 상수항에도 곱해야 해요'),S(1,a*b,0,c,'x에도 곱해야 해요'),S(1,b,0,c-a,'나눠야 하는데 뺐어요'),S(a,0,0,c+a*b,W.sign),S(1,0,0,s+2*b,W.sign),S(a,-a*b,0,c,'괄호를 풀 때 부호가 틀렸어요'),S(1,0,0,-s,'답의 부호가 반대예요')],
+ sol:[[P(a,c),'주어진 방정식'],[S(1,b,0,s+b),`양변을 ${N(a)}${Math.abs(a)===3?'으':''}로 나누기`]]}}},
+{name:'분수·소수',make(){if(Math.random()<.5){const a=R(2,5),t=nz(-4,5),s=a*t,b=nz(-6,6),c=t+b,F=(top,q,u,y)=>C(fr(top,a)+(q?pm(q):''),N(u),[(top==='<i>x</i>'?1:2)/a,q],[0,u],y),x='<i>x</i>',x2='2<i>x</i>';return{s,t:F(x,b,c),
+  ok:[F(x,0,t,`${N(b)}을(를) 이항했어요`),S(1,a*b,0,a*c,`양변에 ${a}를 곱했어요`),...(a===2||a===4?[]:[F(x2,2*b,2*c,'양변에 2를 곱했어요')]),F(x,b-c,0,'우변을 모두 이항했어요'),C(x,`${a} × ${t<0?`(${N(t)})`:t}`,[1,0],[0,s],`이항한 뒤 ${a}를 곱했어요`)],
+  no:[S(1,b,0,a*c,'상수항에도 곱해야 해요'),S(1,a*b,0,c,'우변에도 곱해야 해요'),F(x,0,c+b,W.sign),S(1,0,0,t-a,'곱해야 하는데 뺐어요'),C(x,(t<0?'−':'')+fr(Math.abs(t),a),[1,0],[0,t/a],'곱해야 하는데 나눴어요'),S(1,0,0,-s,'답의 부호가 반대예요')],
+  sol:[[F(x,b,c),'주어진 방정식'],[S(1,a*b,0,a*c),`양변에 ${a}를 곱하기`]]}}
+ let a,s,b,c;do{a=R(2,6);s=nz(-5,6);b=nz(-9,9);c=a*s+b}while(!c||c%10===0);const e=c-b,D=(p,q,r,y)=>S(p/10,q/10,0,r/10,y);return{s,t:D(a,b,c),
+  ok:[S(a,b,0,c,'양변에 10을 곱했어요'),D(a,0,e,`${N(b/10)}을(를) 이항했어요`),S(a,0,0,e,'10을 곱하고 이항했어요'),D(a,b-c,0,'우변을 모두 이항했어요'),D(2*a,2*b,2*c,'양변에 2를 곱했어요')],
+  no:[S(a,b/10,0,c,'상수항에도 10을 곱해야 해요'),S(a,b,0,c/10,'우변에도 10을 곱해야 해요'),D(a,0,c+b,W.sign),S(a,0,0,c+b,W.sign),S(1,0,0,-s,'답의 부호가 반대예요'),S(1,0,0,e-a,'계수로 나눠야 하는데 뺐어요')],
+  sol:[[D(a,b,c),'주어진 방정식'],[S(a,b,0,c),'양변에 10을 곱하기'],[S(a,0,0,e),`${N(b)}을(를) 이항`]]}}}
+];
+const key=c=>c.l+'='+c.r;
+/* 조사 다듬기: 을(를), 숫자 뒤 를 */
+const JO={0:'을',1:'을',2:'를',3:'을',4:'를',5:'를',6:'을',7:'을',8:'을',9:'를'};
+const jo=t=>t.replace(/(\d)을\(를\)/g,(m,d)=>d+JO[d]).replace(/(\d)를/g,(m,d)=>d+JO[d]);
+function deal(i){for(;;){
+ const q=LV[i].make(),s=q.s,ans=C('<i>x</i>',N(s),[1,0],[0,s],W.ans),seen=new Set([key(q.t),key(ans)]);
+ const uniq=f=>c=>{const r=root(c);if(r==null||(Math.abs(r-s)<1e-9)!==f||c.l==='0'&&c.r==='0')return false;const k=key(c);if(seen.has(k))return false;seen.add(k);return true};
+ const ok=mix(q.ok).filter(uniq(true)),no=mix(q.no).filter(uniq(false)),g=R(2,4);if(ok.length<g||no.length<7-g)continue;
+ q.cards=mix([ans,...ok.slice(0,g)].map(c=>({...c,good:1})).concat(no.slice(0,7-g))).map(c=>({...c,why:jo(c.why)}));q.need=g+1;
+ q.sol=q.sol.map(([c,w])=>[c,jo(w)]);if(key(q.sol.at(-1)[0])!==key(ans))q.sol.push([ans,'답']);return q}}
+/* ---------- 소리·저장 ---------- */
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let ac,snd=load('eq-snd',true),best=load('eq-best',{});
+function beep(f,d=.12,at=0,type='triangle',v=.09){if(!snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+/* 식이 카드나 접시보다 길면 글자를 줄여 맞춤.
+   휴대폰의 '글자 크기' 설정이 px 값도 키우므로, 계산된 크기를 믿지 않고 20px로 두었을 때의 실제 너비를 재서 정함 */
+function fit(){
+ document.querySelectorAll('.eq .m,.pan em').forEach(m=>{
+  const box=m.closest('.eq,.pan>span'),c=getComputedStyle(box),w=box.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)-6;
+  const parts=m.matches('em')?[m]:[...m.children],wide=()=>Math.max(...parts.map(e=>e.offsetWidth));
+  m.style.fontSize='';if(w<=0||wide()<=w)return;
+  m.style.fontSize='20px';let px=20*w/wide();m.style.fontSize=px+'px';
+  for(let k=0;k<6&&wide()>w;k++)m.style.fontSize=(px*=.95)+'px';
+ })}
+addEventListener('resize',fit);document.fonts?.ready.then(fit);document.fonts?.addEventListener?.('loadingdone',fit);
+/* ---------- 진행 ---------- */
+const ROUNDS=5;let lv=0,no=0,score=0,combo=0,miss=0,q=null,found=0,done=false,log=[],res=[];
+function start(i){lv=i;no=0;score=0;combo=0;miss=0;res=[];log=[];nextQ()}
+function nextQ(){q=deal(lv);found=0;done=false;draw();}
+const eqH=c=>`${c.l} = ${c.r}`;
+function nav(){$('nav').innerHTML=LV.map((l,i)=>`<a href="#s${i+1}"${i===lv?' aria-current="page"':''}>${i+1}. ${l.name}${best[i]?' '+'★'.repeat(best[i]):''}</a>`).join('')}
+function draw(){
+ $('board').innerHTML=`<div class="hud"><span class="dots" role="img" aria-label="${ROUNDS}문제 중 ${no+1}번째">${Array.from({length:ROUNDS},(_,i)=>`<i class="${i<no?'ok':i===no?'now':''}"></i>`).join('')}</span><span>${no+1} / ${ROUNDS} 문제</span><span class="sp">점수 <output id="sc">${score}</output></span><button id="snd">${snd?'소리 켬':'소리 끔'}</button></div>
+ <div class="scale" id="scale"><div class="post"></div><div class="beam"></div><div class="hub" id="hub">=</div><div class="pan l"><span><em>${q.t.l}</em></span></div><div class="pan r"><span><em>${q.t.r}</em></span></div></div>
+ <p class="q">이 방정식과 <b>같은 방정식</b>을 모두 누르세요. 답도 들어 있어요! <b id="left"></b></p>
+ <div class="grid" id="grid">${q.cards.map((c,i)=>`<button class="eq" data-i="${i}"><span class="m"><span>${c.l}</span><span>= ${c.r}</span></span></button>`).join('')}</div>
+ <div class="say" id="say" aria-live="polite">카드를 눌러 시작해요.</div><div style="text-align:center"><button class="row sub" id="show" style="background:#0003;color:#fff;border:1px solid #fff7">모르겠어요, 정답 보기</button></div>`;
+ $('snd').onclick=e=>{snd=!snd;save('eq-snd',snd);e.target.textContent=snd?'소리 켬':'소리 끔';beep(660)};
+ $('grid').onclick=e=>{const b=e.target.closest('.eq');if(b&&!b.disabled)pick(b)};$('show').onclick=()=>finish(true);left();fit();
+}
+const left=()=>$('left').textContent=`(${found} / ${q.need}장 찾음)`;
+let tt;function tilt(v){clearTimeout(tt);$('scale').style.setProperty('--t',v);$('hub').textContent=v?'≠':'=';$('hub').classList.toggle('no',!!v);if(v)tt=setTimeout(()=>document.getElementById('scale')&&tilt(0),1500)}
+function mark(b,c,cls){b.classList.add(cls);b.disabled=true;b.insertAdjacentHTML('beforeend',`<small>${c.why}</small>`)}
+function pick(b){
+ if(done)return;const c=q.cards[b.dataset.i];
+ if(c.good){found++;combo++;const p=10+Math.min(combo-1,5)*2;score+=p;mark(b,c,'ok');tilt(0);beep(520+combo*60);beep(780+combo*60,.14,.08);$('say').innerHTML=`<span>맞아요! +${p}점${combo>2?` · ${combo}연속`:''}<br>${c.why}</span>`;left();$('sc').textContent=score;if(found===q.need)finish(false)}
+ else{combo=0;miss++;q.bad=1;score=Math.max(0,score-5);mark(b,c,'bad');const v=c.L[0]*q.s+c.L[1]-c.R[0]*q.s-c.R[1];tilt(v>0?-1:1);beep(190,.28,0,'sawtooth',.06);log.push([q.t,c]);$('sc').textContent=score;$('say').innerHTML=`<span>저울이 기울었어요. −5점<br><b>${c.why}</b></span>`}
+}
+function finish(gave){
+ done=true;res.push(!gave&&!q.bad);if(gave){combo=0;miss++}
+ document.querySelectorAll('.eq').forEach(b=>{const c=q.cards[b.dataset.i];if(!b.disabled){if(c.good)mark(b,c,'miss');else{b.disabled=true;b.classList.add('off')}}});
+ const t=q.t,f=(p)=>p[0]*q.s+p[1],v=N(f(t.L));
+ $('show').parentNode.remove();$('say').innerHTML=gave?'노란 카드가 아직 못 찾은 같은 방정식이에요.':q.bad?'모두 찾았어요!':'완벽해요! 한 번도 틀리지 않고 모두 찾았어요.';
+ if(!gave)[523,659,784].forEach((f,i)=>beep(f,.2,i*.1,'square',.05));
+ $('say').insertAdjacentHTML('afterend',`<div class="sol"><div><h2>풀이와 답</h2><ol>${q.sol.map(([c,w])=>`<li><b>${eqH(c)}</b><span>${w}</span></li>`).join('')}</ol><p>확인: <i>x</i>에 ${N(q.s)}${/[2459]$/.test(N(q.s))?'를':'을'} 넣으면 좌변 ${v}, 우변 ${N(f(t.R))}. 양쪽이 같아서 저울이 수평이에요.</p></div><button class="go" id="go">${no<ROUNDS-1?'다음 문제':'결과 보기'}</button></div>`);
+ $('go').onclick=()=>{if(++no<ROUNDS){nextQ();scrollTo({top:0})}else end()};$('go').focus({preventScroll:true});$('go').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function end(){
+ const st=miss===0?3:miss<=3?2:1;best[lv]=Math.max(best[lv]||0,st);save('eq-best',best);nav();
+ const cnt={};log.forEach(([,c])=>cnt[c.why]=(cnt[c.why]||0)+1);const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3);
+ $('board').innerHTML=`<div class="end"><h2>${lv+1}단계 ${st===3?'완벽 통과!':'통과!'}</h2><div class="st" role="img" aria-label="별 ${st}개">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>점수 <b>${score}점</b> · ${ROUNDS}문제 중 ${res.filter(Boolean).length}문제를 실수 없이 풀었어요.</p>${top.length?`<p><b>이 실수를 조심해요</b></p><ul>${top.map(([w,n])=>`<li>${w} (${n}번)</li>`).join('')}</ul>`:''}<div class="row">${lv<4?`<button class="go" id="nx">${lv+2}단계 ${LV[lv+1].name} 도전</button>`:''}<button class="sub" id="re">이 단계 다시 하기</button></div></div>`;
+ [523,659,784,1047].forEach((f,i)=>beep(f,.24,i*.12,'square',.05));
+ if($('nx'))$('nx').onclick=()=>location.hash='#s'+(lv+2);$('re').onclick=()=>start(lv);scrollTo({top:0});
+}
+function route(){const m=/^#s([1-5])$/.exec(location.hash);start(m?m[1]-1:0);nav();document.querySelector('#nav [aria-current]')?.scrollIntoView({block:'nearest',inline:'center'})}
+addEventListener('hashchange',route);route();
+}
+</script>
+<footer id="sm-home-space" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:center;padding:14px 72px;font-size:15px;font-weight:700;line-height:1.4;text-align:center">© 2026 springmk</footer>
+<a id="sm-home" href="https://springmk.net" aria-label="springmk 대문으로 가기" title="대문으로">
+<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
+</a>
+<style>
+#sm-home{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:2147483000;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#fffdf7;color:#1d2a22;border:1.5px solid rgb(29 42 34/.18);box-shadow:0 4px 14px -4px rgb(0 0 0/.35);text-decoration:none;transition:transform .15s,background .15s}
+#sm-home:hover{transform:scale(1.08);background:#2f7d4f;color:#fff}
+#sm-home:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+@media print{#sm-home{display:none}}
+@media (prefers-reduced-motion:reduce){#sm-home{transition:none}}
+</style>
+</body>
+</html>
