@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>동적 수학 실험실 — 직접 움직이며 발견하는 수학</title>
-<meta name="description" content="직접 끌고 돌리고 쌓아 보며 수학 원리를 발견하는 무료 수학 실험 앱 모음. 삼각수, 파스칼의 삼각형, 이차곡선의 자취, 나머지 정리, 도함수 등을 설치 없이 브라우저에서 바로 실험할 수 있습니다.">
+<meta name="description" content="직접 끌고 돌리고 쌓아 보며 수학 원리를 발견하는 무료 수학 실험 앱 모음. 삼각수, 파스칼의 삼각형, 이차곡선의 자취, 나머지 정리, 도함수, 이항분포 등을 설치 없이 브라우저에서 바로 실험할 수 있습니다.">
 <link rel="canonical" href="https://lab.springmk.net/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="동적 수학 실험실">
 <meta property="og:title" content="동적 수학 실험실 — 직접 움직이며 발견하는 수학">
-<meta property="og:description" content="직접 끌고 돌리고 쌓아 보며 수학 원리를 발견하는 무료 수학 실험 앱 모음. 삼각수, 파스칼의 삼각형, 이차곡선의 자취, 나머지 정리, 도함수 등을 설치 없이 브라우저에서 바로 실험할 수 있습니다.">
+<meta property="og:description" content="직접 끌고 돌리고 쌓아 보며 수학 원리를 발견하는 무료 수학 실험 앱 모음. 삼각수, 파스칼의 삼각형, 이차곡선의 자취, 나머지 정리, 도함수, 이항분포 등을 설치 없이 브라우저에서 바로 실험할 수 있습니다.">
 <meta property="og:url" content="https://lab.springmk.net/">
-<meta name="claude:search" content="직접 움직이며 수학 원리를 발견하는 수학 실험 앱 모음의 메인 화면. 피타고라스 음계, 황금나선, 피타고라스 수, 삼각수, 파스칼의 삼각형, 원·수직이등분선·외심의 자취, 포물선·타원·쌍곡선·아폴로니우스의 원의 자취, 이차함수 표준형 만들기, 나머지 정리, CT 원리 체험 격자 퍼즐(연립방정식), 도함수 앱을 카드 목록으로 보여 주고 누르면 해당 앱이 열린다. 주제별로 거르고 이름으로 찾을 수 있는 연한 베이지 종이 위 흰 카드 갤러리.">
+<meta name="claude:search" content="직접 움직이며 수학 원리를 발견하는 수학 실험 앱 모음의 메인 화면. 피타고라스 음계, 황금나선, 피타고라스 수, 삼각수, 파스칼의 삼각형, 원·수직이등분선·외심의 자취, 포물선·타원·쌍곡선·아폴로니우스의 원의 자취, 이차함수 표준형 만들기, 나머지 정리, CT 원리 체험 격자 퍼즐(연립방정식), 도함수, 이항분포 게임 앱을 카드 목록으로 보여 주고 누르면 해당 앱이 열린다. 주제별로 거르고 이름으로 찾을 수 있는 연한 베이지 종이 위 흰 카드 갤러리.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
 <style>
@@ -20,7 +20,7 @@
    PICTURE: 카드마다 그 앱의 핵심 장면을 손그림처럼 그린 작은 그림
    COLOUR+TYPE: 베이지 바탕 + 흰 카드 + 남색 잉크, 파랑·보라·산호·청록 / Noto Serif KR + Noto Sans KR
    LAYOUT: 제목과 소개, 주제 거르기와 찾기, 카드 격자 */
-:root{color-scheme:light dark;--bg:light-dark(#f6f0e4,#1a1712);--paper:light-dark(#fffdf8,#24201a);--ink:light-dark(#14213d,#e6ecf6);--mute:light-dark(#5a6680,#9aa8c0);--line:light-dark(#d5deeb,#2a3650);--a:light-dark(#2f6fd6,#6fa3f5);--b:light-dark(#7a4fd0,#ad8cf0);--c:light-dark(#e2553a,#ff8a6e);--ok:light-dark(#0f7a5c,#4fd1a5);--d:light-dark(#b0700f,#f0b84f);--tint:light-dark(#f2ece0,#1f1b16);--hdbg:light-dark(#e9dec6,#0f0d0a);--hdline:light-dark(#d6c7a6,#2e2820);--barbg:light-dark(#fffaf0,#29241c)}
+:root{color-scheme:light dark;--bg:light-dark(#f6f0e4,#1a1712);--paper:light-dark(#fffdf8,#24201a);--ink:light-dark(#14213d,#e6ecf6);--mute:light-dark(#5a6680,#9aa8c0);--line:light-dark(#d5deeb,#2a3650);--a:light-dark(#2f6fd6,#6fa3f5);--b:light-dark(#7a4fd0,#ad8cf0);--c:light-dark(#e2553a,#ff8a6e);--ok:light-dark(#0f7a5c,#4fd1a5);--d:light-dark(#b0700f,#f0b84f);--e:light-dark(#b0307a,#f58ac4);--tint:light-dark(#f2ece0,#1f1b16);--hdbg:light-dark(#e9dec6,#0f0d0a);--hdline:light-dark(#d6c7a6,#2e2820);--barbg:light-dark(#fffaf0,#29241c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
@@ -63,7 +63,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 <div>
  <h1 class="fun" aria-label="동적 수학 실험실"><span class="w w1"><i style="--n:0">동</i><i style="--n:1">적</i></span><span class="w w2"><i style="--n:2">수</i><i style="--n:3">학</i></span><span class="w w3"><i style="--n:4">실</i><i style="--n:5">험</i><i style="--n:6">실</i></span></h1>
  <p>끌고, 돌리고, 쌓아 보며 수학의 원리를 스스로 발견하는 실험 앱 모음입니다. 카드를 누르면 앱이 열려요. 앱마다 위쪽 메뉴로 실험 화면을 오가고, ‘← 실험실’로 이곳에 돌아옵니다.</p>
- <div class="stat"><div><b id="nApps">8</b><span>실험 앱</span></div><div><b>5</b><span>주제</span></div></div>
+ <div class="stat"><div><b id="nApps">8</b><span>실험 앱</span></div><div><b>6</b><span>주제</span></div></div>
 </div>
 </header>
 
@@ -116,6 +116,7 @@ const S={
  deriv:`<svg viewBox="0 0 160 90"><line x1="10" y1="24" x2="150" y2="24" stroke="var(--mute)"/><path d="M14 38C40 4 70 4 96 30S132 34 146 8" fill="none" stroke="var(--a)" stroke-width="3" stroke-linecap="round"/><text x="12" y="12" font-size="11" font-weight="700" fill="var(--a)">f′</text><text x="80" y="49" font-size="10" text-anchor="middle" fill="var(--mute)">↓</text><path d="M14 84C34 80 44 56 62 58S86 70 98 72S128 66 146 52" fill="none" stroke="var(--ok)" stroke-width="3" stroke-linecap="round"/><circle cx="98" cy="72" r="3.5" fill="var(--ink)"/><text x="12" y="64" font-size="11" font-weight="700" fill="var(--ok)">f</text></svg>`,
  square:`<svg viewBox="0 0 160 90"><rect x="38" y="8" width="56" height="56" fill="var(--a)" fill-opacity=".2" stroke="var(--a)" stroke-width="2"/><rect x="94" y="8" width="20" height="56" fill="var(--c)" fill-opacity=".22" stroke="var(--c)" stroke-width="2"/><rect x="38" y="64" width="56" height="20" fill="var(--c)" fill-opacity=".22" stroke="var(--c)" stroke-width="2"/><rect x="94" y="64" width="20" height="20" fill="#f2b632" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 3"/><text x="66" y="41" font-size="14" font-weight="700" text-anchor="middle" fill="var(--ink)">x²</text><text x="120" y="50" font-size="11" font-weight="700" fill="var(--ink)">(x+k)²</text></svg>`,
  remainder:`<svg viewBox="0 0 160 90"><line x1="8" y1="62" x2="152" y2="62" stroke="var(--mute)"/><path d="M12 84C36 10 58 10 80 46S120 70 148 6" fill="none" stroke="var(--a)" stroke-width="3" stroke-linecap="round"/><line x1="104" y1="62" x2="104" y2="38" stroke="var(--c)" stroke-width="3"/><circle cx="104" cy="38" r="5" fill="var(--c)"/><text x="110" y="32" font-size="11" font-weight="700" fill="var(--c)">f(a)=R</text><g font-size="11" font-weight="700" fill="var(--ink)" text-anchor="middle"><text x="20" y="16">1</text><text x="38" y="16">−2</text><text x="56" y="16">3</text></g><line x1="10" y1="22" x2="66" y2="22" stroke="var(--ink)" stroke-width="1.5"/></svg>`,
+ binom:`<svg viewBox="0 0 160 90"><g fill="var(--ink)"><circle cx="80" cy="12" r="1.9"/><circle cx="72" cy="21" r="1.9"/><circle cx="88" cy="21" r="1.9"/><circle cx="64" cy="30" r="1.9"/><circle cx="80" cy="30" r="1.9"/><circle cx="96" cy="30" r="1.9"/><circle cx="56" cy="39" r="1.9"/><circle cx="72" cy="39" r="1.9"/><circle cx="88" cy="39" r="1.9"/><circle cx="104" cy="39" r="1.9"/><circle cx="48" cy="48" r="1.9"/><circle cx="64" cy="48" r="1.9"/><circle cx="80" cy="48" r="1.9"/><circle cx="96" cy="48" r="1.9"/><circle cx="112" cy="48" r="1.9"/></g><rect x="33.5" y="82" width="13" height="4" rx="2" fill="var(--e)"/><rect x="49.5" y="71" width="13" height="15" rx="2" fill="var(--e)"/><rect x="65.5" y="58" width="13" height="28" rx="2" fill="var(--e)"/><rect x="81.5" y="58" width="13" height="28" rx="2" fill="var(--e)"/><rect x="97.5" y="71" width="13" height="15" rx="2" fill="var(--e)"/><rect x="113.5" y="82" width="13" height="4" rx="2" fill="var(--e)"/><path d="M26 85C52 84 58 56 80 56S108 84 134 85" fill="none" stroke="var(--ok)" stroke-width="2.5" stroke-linecap="round"/><circle cx="68" cy="24" r="4" fill="#f2b632"/><circle cx="92" cy="33" r="4" fill="var(--a)"/><circle cx="84" cy="6" r="4" fill="var(--c)"/></svg>`,
  conic:`<svg viewBox="0 0 160 90"><line x1="12" y1="39" x2="68" y2="39" stroke="var(--ink)" stroke-width="2"/><path d="M16 3Q40 63 64 3" stroke="var(--a)" fill="none" stroke-width="2.6" stroke-dasharray="1 5" stroke-linecap="round"/><circle cx="40" cy="25" r="2.8" fill="var(--ink)"/><ellipse cx="120" cy="21" rx="30" ry="17" stroke="var(--c)" fill="none" stroke-width="2.6" stroke-dasharray="1 5" stroke-linecap="round"/><circle cx="96" cy="21" r="2.8" fill="var(--ink)"/><circle cx="144" cy="21" r="2.8" fill="var(--ink)"/><path d="M16 51Q44 69 16 87M64 51Q36 69 64 87" stroke="var(--b)" fill="none" stroke-width="2.6" stroke-dasharray="1 5" stroke-linecap="round"/><circle cx="22" cy="69" r="2.8" fill="var(--ink)"/><circle cx="58" cy="69" r="2.8" fill="var(--ink)"/><circle cx="130" cy="69" r="17" stroke="var(--ok)" fill="none" stroke-width="2.6" stroke-dasharray="1 5" stroke-linecap="round"/><circle cx="94" cy="69" r="2.8" fill="var(--ink)"/><circle cx="122" cy="69" r="2.8" fill="var(--ink)"/></svg>`,
  ct:`<svg viewBox='0 0 160 90'><rect x='40' y='10' width='72' height='72' rx='6' fill='#0b1118'/>${[0,3,1,2,2,0,0,3,1].map((v,i)=>`<rect x='${44+(i%3)*22}' y='${14+(i/3|0)*22}' width='20' height='20' rx='2' fill='${['#222','#666','#aaa','#eee'][v]}'/>`).join('')}${[0,1,2].map(r=>`<line x1='30' y1='${24+r*22}' x2='124' y2='${24+r*22}' stroke='var(--a)' stroke-width='1.6' opacity='.7'/><circle cx='134' cy='${24+r*22}' r='8' fill='var(--paper)' stroke='var(--a)' stroke-width='2'/><text x='134' y='${28+r*22}' font-size='10' font-weight='700' text-anchor='middle' fill='var(--ink)'>4</text>`).join('')}<line x1='36' y1='6' x2='118' y2='88' stroke='var(--c)' stroke-width='1.6' stroke-dasharray='3 4'/></svg>`
 };
@@ -130,14 +131,15 @@ const APPS=[
  {t:'식',col:'var(--d)',pic:'remainder',name:'나머지 정리 실험실',url:'remainder.html',ex:[['explore','단계별 탐구'],['practice','연습하기']],d:'조립제법을 한 칸씩 채워 나머지를 구하고, a를 움직이며 그래프 위 점 (a, f(a))의 높이가 곧 나머지임을 확인한 뒤 인수정리까지 연습합니다.',tags:['나머지 정리','조립제법','인수정리']},
  {t:'식',col:'var(--d)',pic:'ct',name:'CT 원리 체험 격자 퍼즐',url:'ct.html',ex:[['lv1','가로·세로'],['lv2','+ 큰 대각선'],['lv3','모든 대각선']],d:'가로·세로·대각선 광선의 합만 보고 3×3 영상을 복원하며, 측정을 늘릴수록 가능한 영상이 줄어드는 까닭을 서로 독립인 식의 개수로 확인합니다.',tags:['연립일차방정식','해의 유일성','CT 영상']},
  {t:'미적분',col:'var(--ok)',pic:'deriv',name:'도함수 스케치북',url:'derivative.html',ex:[],d:'도함수 f′(x)의 개형을 직접 그리면 원함수 f(x)의 개형이 바로 나타나, 증가·감소, 극대·극소, 변곡점의 관계를 확인합니다.',tags:['도함수','극대·극소','변곡점','적분상수']},
+ {t:'확률',col:'var(--e)',pic:'binom',name:'이항분포 머신',url:'binomial.html',ex:[['free','자유 실험'],['game','도전 게임']],d:'구슬이 핀에 부딪히며 떨어지는 기계로 이항분포를 직접 쌓아 보고 이론값·정규분포와 비교합니다. 꼭대기 칸 맞히기, 그물 놓기, 숨은 확률 추리로 600점에 도전하는 게임도 있습니다.',tags:['이항분포','평균과 분산','정규분포','큰수의 법칙']},
  {t:'융합',col:'var(--b)',pic:'scale',name:'피타고라스 음계 실험실',url:'pythagoras.html',ex:[['mono','모노코드 실험'],['steps','삼분손익법'],['table','음계표']],d:'모노코드의 현 길이를 2/3, 4/3로 바꾸며 소리를 듣고 도레미파솔라시도가 만들어지는 비를 찾습니다.',tags:['비와 비례','거듭제곱','수학과 음악']}
 ];
-const TOPICS=[['전체',''],['수와 패턴','패턴'],['도형의 자취','자취'],['식과 함수','식'],['미분과 적분','미적분'],['수학과 음악','융합']];
+const TOPICS=[['전체',''],['수와 패턴','패턴'],['도형의 자취','자취'],['식과 함수','식'],['미분과 적분','미적분'],['확률과 통계','확률'],['수학과 음악','융합']];
 let topic='',q='';
 const $=id=>document.getElementById(id);
 $('nApps').textContent=APPS.length;
 $('chips').innerHTML=TOPICS.map(t=>`<button class="chip" data-t="${t[1]}">${t[0]}</button>`).join('');
-const NAME={'패턴':'수와 패턴','자취':'도형의 자취','식':'식과 함수','미적분':'미분과 적분','융합':'수학과 음악'};
+const NAME={'패턴':'수와 패턴','자취':'도형의 자취','식':'식과 함수','미적분':'미분과 적분','확률':'확률과 통계','융합':'수학과 음악'};
 function render(){
  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.t===topic));
  const k=q.trim().toLowerCase();

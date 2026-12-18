@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이항분포 머신 | 동적 수학 실험실</title>
+<meta name="description" content="구슬이 핀에 부딪히며 떨어지는 기계로 이항분포를 직접 쌓아 보고 이론값·정규분포와 비교합니다. 꼭대기 칸 맞히기, 그물 놓기, 숨은 확률 추리로 600점에 도전하는 게임도 있습니다.">
+<link rel="canonical" href="https://lab.springmk.net/binomial.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="동적 수학 실험실">
+<meta property="og:title" content="이항분포 머신 | 동적 수학 실험실">
+<meta property="og:description" content="구슬이 핀에 부딪히며 떨어지는 기계로 이항분포를 직접 쌓아 보고 이론값·정규분포와 비교합니다. 꼭대기 칸 맞히기, 그물 놓기, 숨은 확률 추리로 600점에 도전하는 게임도 있습니다.">
+<meta property="og:url" content="https://lab.springmk.net/binomial.html">
+<meta name="claude:search" content="구슬이 핀에 부딪히며 떨어져 이항분포가 쌓이는 갈톤보드 게임. 시행 횟수 n과 성공 확률 p를 바꾸고 구슬을 1개부터 1000개까지 떨어뜨려 이론값, 평균, 분산, 정규분포와 비교한다. 도전 게임에서는 가장 높은 칸 맞히기, 그물 놓기, 숨은 확률 추리로 600점에 도전한다. 남색 오락기 모양 화면, 확률과 통계 수업용.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f0e4,#1a1712);--paper:light-dark(#fffdf8,#24201a);--ink:light-dark(#14213d,#e6ecf6);--mute:light-dark(#5a6680,#9aa8c0);--line:light-dark(#d5deeb,#3a3a44);--a:light-dark(#2f6fd6,#6fa3f5);--c:light-dark(#d2472d,#ff8a6e);--ok:light-dark(#0f7a5c,#4fd1a5);--okbg:light-dark(#e3f5ee,#123328);--sun:#ffc93a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+h2{font:600 23px/1.2 "Noto Serif KR",serif;margin:0 0 6px}p{margin:0 0 10px}.mute{color:var(--mute);font-size:14px}
+button,input{font:inherit}button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;padding:0 14px}
+button:disabled{opacity:.45;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--c)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tb{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:8px 14px;padding:8px max(3vw,12px);background:var(--bg);border-bottom:1px solid var(--line);min-height:62px}
+.tb a{flex:none;min-height:44px;display:flex;align-items:center;padding:0 15px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-size:15px;font-weight:700;white-space:nowrap}
+.tb .home{border-radius:10px}.tb b{font:600 19px "Noto Serif KR",serif;white-space:nowrap}.tb nav{display:flex;gap:6px;margin-left:auto}.tb nav a{border-radius:99px}.tb nav a[aria-current]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start;max-width:1360px;margin:auto;padding:18px max(3vw,14px)}
+/* 오락기 */
+.cab{background:#d2472d;border-radius:26px;padding:12px;box-shadow:inset 0 0 0 3px #ff9a7d,inset 0 -10px 0 #9e2f1a,0 14px 30px -16px #14213d}
+.sign{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 8px 10px;color:#fff6d6}
+.sign strong{font:400 clamp(22px,3.4vw,32px)/1 Jua,"Noto Sans KR",sans-serif;text-shadow:0 3px 0 #8c2512}
+.bulbs{display:flex;gap:7px}.bulbs i{width:11px;height:11px;border-radius:50%;background:#ffe78a;box-shadow:0 0 8px #ffd23f;animation:blink 1.2s steps(2) infinite}.bulbs i:nth-child(even){animation-delay:.6s}
+@keyframes blink{50%{background:#a8502f;box-shadow:none}}
+.sign button{border:0;background:#8c2512;color:#fff6d6;font-size:14px}
+.led{display:flex;gap:4px 18px;flex-wrap:wrap;justify-content:space-around;background:#081022;color:#8ef0c8;border-radius:12px 12px 0 0;padding:8px 12px;font-size:14px;font-variant-numeric:tabular-nums}
+.led b{font-size:20px;color:#ffe066;margin-left:4px}
+.scr{position:relative}canvas{display:block;width:100%;height:clamp(430px,calc(100dvh - 262px),700px);background:#14213d;touch-action:pan-y;cursor:pointer}
+.toast{position:absolute;left:50%;top:38%;translate:-50% -50%;font:400 clamp(30px,6vw,56px)/1.1 Jua,sans-serif;color:#ffe066;text-align:center;text-shadow:0 3px 0 #8c2512,0 0 22px #000;pointer-events:none;opacity:0;width:94%}.toast.on{animation:pop 1.9s ease-out}
+@keyframes pop{0%{opacity:0;scale:.4}18%{opacity:1;scale:1.12}28%,75%{opacity:1;scale:1}100%{opacity:0;scale:1}}
+.coins{display:grid;grid-template-columns:repeat(4,1fr) auto;gap:7px;padding:10px 2px 8px}
+.coins button{border:0;background:var(--sun);color:#3d1b00;font:400 18px Jua,sans-serif;box-shadow:0 5px 0 #b97900;padding:0 6px}.coins button:active{translate:0 4px;box-shadow:0 1px 0 #b97900}
+.coins .clr{background:#8c2512;color:#fff6d6;box-shadow:0 5px 0 #5f160a;padding:0 12px}
+.fire{display:block;width:100%;min-height:56px!important;margin:10px 0 8px;border:0;background:var(--sun);color:#3d1b00;font:400 22px Jua,sans-serif;box-shadow:0 5px 0 #b97900}
+/* 조작 카드 */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.2vw,24px)}
+.ctl{display:grid;grid-template-columns:8.6em minmax(0,1fr) 3em;gap:8px;align-items:center}.ctl b{font-size:15px}.ctl output{font-size:20px;font-weight:700;text-align:right}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.pre button{font-size:14px;padding:0 12px;border-radius:99px}.pre .on{background:var(--ink);color:var(--paper)}
+.opt{display:flex;flex-wrap:wrap;gap:0 18px;margin:4px 0 8px}.opt label{display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer}.opt input{width:19px;height:19px;accent-color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:6px 0 12px}th,td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line)}th:first-child{text-align:left}thead th{font-size:14px;color:var(--mute);font-weight:500}td{font-weight:700}
+.box{padding:12px 14px;border-radius:10px;background:var(--okbg)}.box strong{display:block;font-size:19px;margin-bottom:2px;color:var(--ok)}.box p:last-child{margin:0}
+.eq{font:600 18px/1.6 "Noto Serif KR",serif;overflow-wrap:anywhere}sub,sup{font-size:.68em;line-height:0}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:0 0 14px;padding:0;list-style:none}.steps li{text-align:center;border-radius:8px;background:var(--bg);padding:4px 0;font-size:13px;line-height:1.35;border:2px solid transparent}.steps li b{display:block;font-size:16px}.steps .now{border-color:var(--c)}.steps .done{background:var(--okbg);color:var(--ok)}
+.pick{font-size:18px;font-weight:700;margin:10px 0}.score{font:400 46px/1 Jua,sans-serif;color:var(--c)}.stars{font-size:28px;letter-spacing:3px;color:#d18b00}
+@media(min-width:901px){.card{max-height:calc(100dvh - 98px);overflow:auto}}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}canvas{height:min(66dvh,500px)}.play canvas{height:min(44dvh,400px)}.play .sign{padding:0 4px 6px}.play .sign strong{font-size:20px}.play main{padding-top:10px;gap:12px}}
+@media(max-width:620px){.tb{flex-wrap:wrap}.tb nav{margin:0;flex-basis:100%}.tb nav a{flex:1;justify-content:center}.bulbs{display:none}.ctl{grid-template-columns:7.6em minmax(0,1fr) 2.6em}.coins{gap:5px}.coins button{font-size:16px}}
+</style>
+</head>
+<body>
+<header class="tb"><a class="home" href="index.html" title="동적 수학 실험실로 돌아가기">← 실험실</a><b>이항분포 머신</b><nav aria-label="화면"><a href="#free">자유 실험</a><a href="#game">도전 게임</a></nav></header>
+<main>
+<section class="cab" aria-label="구슬 기계">
+ <div class="sign"><span class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i></span><strong>이항분포 머신</strong><button id="snd" aria-pressed="true">소리 켬</button></div>
+ <div class="led"><span>구슬<b id="lN">0</b>개</span><span>평균<b id="lM">–</b></span><span>방금<b id="lK">–</b></span></div>
+ <div class="scr"><canvas id="cv" tabindex="0" role="img" aria-label="구슬이 핀에 부딪혀 떨어져 칸에 쌓이는 판. 좌우 화살표로 칸을 고릅니다."></canvas><div class="toast" id="toast" role="status"></div></div>
+ <div class="coins" id="coins"><button data-n="1">1개</button><button data-n="10">10개</button><button data-n="100">100개</button><button data-n="1000">1000개</button><button class="clr" id="clr">비우기</button></div>
+</section>
+<section class="card">
+ <div id="free">
+  <h2>구슬로 만드는 B(<i>n</i>, <i>p</i>)</h2>
+  <p>핀에 부딪힐 때마다 오른쪽이면 <b>성공</b>(확률 <i>p</i>), 왼쪽이면 실패예요. 떨어진 칸의 번호가 <b>성공 횟수 X</b>입니다.</p>
+  <div class="ctl"><b>시행 횟수 n (핀 줄)</b><input type="range" id="n" min="1" max="20" aria-label="시행 횟수 n"><output id="nO"></output></div>
+  <div class="ctl"><b>성공 확률 p</b><input type="range" id="p" min="0.05" max="0.95" step="0.01" aria-label="성공 확률 p"><output id="pO"></output></div>
+  <div class="pre" id="pre"></div>
+  <div class="opt"><label><input type="checkbox" id="oT" checked>이론값(흰 선)</label><label><input type="checkbox" id="oN">정규분포 곡선</label></div>
+  <table><thead><tr><th></th><th>실험</th><th>이론</th></tr></thead><tbody id="tb"></tbody></table>
+  <div class="box" id="calc"></div>
+ </div>
+ <div id="game" hidden></div>
+</section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cv=$('cv'),g=cv.getContext('2d');
+let n=10,p=.5,cnt=[],total=0,balls=[],queue=0,rate=1,flash={},bump=[],sel=5,W=0,H=0,last=0,raf=0,mode='free',wait=null,acc=0,conf=[],pending=0;
+const CH=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)};
+const pmf=(k,nn=n,pp=p)=>CH(nn,k)*pp**k*(1-pp)**(nn-k);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+/* 소리 */
+let ac=null,snd=load('bm-snd',true),lastT=0;
+function beep(f,d=.05,v=.05,type='triangle',at=0){if(!snd||!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),q=ac.createGain();o.type=type;o.frequency.value=f;q.gain.setValueAtTime(v,t);q.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(q).connect(ac.destination);o.start(t);o.stop(t+d)}
+const wake=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}};
+const tick=f=>{const t=performance.now();if(t-lastT<28)return;lastT=t;beep(f)};
+const fan=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.22,.08,'square',i*.11));
+const sBtn=()=>{$('snd').textContent=snd?'소리 켬':'소리 끔';$('snd').setAttribute('aria-pressed',snd)};
+$('snd').onclick=()=>{snd=!snd;save('bm-snd',snd);sBtn();wake();beep(660)};sBtn();
+
+/* 기계 */
+const geo=()=>{const bw=Math.min((W-16)/(n+1),62),top=46,binH=H*.4,base=H-30,y0=top+18,rh=(base-binH-y0-12)/n;return{bw,cx:W/2,y0,rh,base,binH,bx:k=>W/2+(k-n/2)*bw}};
+function reset(){cnt=Array(n+1).fill(0);bump=Array(n+1).fill(0);total=0;balls=[];queue=0;pending=0;flash={};wait=null;conf=[];$('lK').textContent='–';led();go()}
+function drop(c,done){wake();queue+=c;pending+=c;rate=Math.max(5,queue/Math.min(5,.35+queue/70));if(done)wait=done;
+ if(still){for(;queue>0;queue--){let k=0;for(let i=0;i<n;i++)k+=Math.random()<p;cnt[k]++;total++;pending--;$('lK').textContent=k+'번 칸'}fin()}go()}
+const COL=['#ffc93a','#ff8a6e','#7fb2ff','#6fe0b4','#c9a3ff'];
+function spawn(){const path=[];for(let i=0;i<n;i++)path.push(Math.random()<p?1:0);balls.push({path,t:-.8,c:COL[(total+balls.length)%5],v:(pending>60?9:n>12?8:6)*(.9+Math.random()*.2)})}
+function land(k){cnt[k]++;total++;pending--;bump[k]=1;$('lK').textContent=k+'번 칸';tick(300+k*700/n);led()}
+function fin(){led();const f=wait;wait=null;if(f)setTimeout(f,still?0:450)}
+function scale(){let m=Math.max(...cnt);if(show())for(let k=0;k<=n;k++)m=Math.max(m,pmf(k)*total);return Math.max(m,8)}
+const show=()=>mode==='free'?$('oT').checked:G.reveal;
+function step(now){
+ const dt=Math.min(.05,(now-last)/1000||0);last=now;
+ if(queue>0){acc+=dt*rate;while(acc>=1&&queue>0){acc--;queue--;spawn()}if(!queue)acc=0}
+ balls=balls.filter(b=>{const r0=Math.floor(b.t);b.t+=dt*b.v;const r1=Math.floor(b.t);
+  if(r1>r0&&r1>=0&&r1<n){let k=0;for(let i=0;i<r1;i++)k+=b.path[i];flash[r1+','+k]=1;tick(880+r1*45)}
+  if(b.t>=n+.9){land(b.path.reduce((s,x)=>s+x,0));if(!pending)fin();return false}return true});
+ for(const f in flash){flash[f]-=dt*5;if(flash[f]<=0)delete flash[f]}bump=bump.map(b=>Math.max(0,b-dt*5));
+ conf.forEach(c=>{c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=500*dt;c.l-=dt});conf=conf.filter(c=>c.l>0);
+ draw();
+ raf=queue||balls.length||Object.keys(flash).length||conf.length||bump.some(b=>b)?requestAnimationFrame(step):0;
+}
+function go(){if(!raf){last=performance.now();acc=1;raf=requestAnimationFrame(step)}}
+function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+function draw(){
+ if(!W)return;const{bw,y0,rh,base,binH,bx}=geo(),S=scale(),top=base-binH;g.clearRect(0,0,W,H);
+ g.fillStyle='#1c2e55';g.fillRect(bx(0)-bw/2,top,bw*(n+1),binH);
+ /* 고른 칸·그물 */
+ const[a,b]=mode==='free'?[sel,sel]:G.range();if(a!=null){g.fillStyle=mode==='free'?'#2b4480':'rgb(255 201 58/.28)';g.fillRect(bx(a)-bw/2,top,bw*(b-a+1),binH);if(mode!=='free'){g.strokeStyle='#ffc93a';g.lineWidth=3;g.strokeRect(bx(a)-bw/2+1.5,top+1,bw*(b-a+1)-3,binH-2)}}
+ /* 막대 */
+ const big=bw>24;g.textAlign='center';
+ for(let k=0;k<=n;k++){const h=cnt[k]/S*(binH-26),x=bx(k),hit=a!=null&&k>=a&&k<=b&&mode!=='free';g.fillStyle=hit?'#ffc93a':bump[k]>.1?'#ffab94':'#f0644a';if(h>0)rr(x-bw*.4,base-h,bw*.8,h,[Math.min(6,bw*.2),Math.min(6,bw*.2),0,0]);
+  g.strokeStyle='#3a5490';g.lineWidth=1;g.beginPath();g.moveTo(x-bw/2,top+8);g.lineTo(x-bw/2,base);if(k===n){g.moveTo(x+bw/2,top+8);g.lineTo(x+bw/2,base)}g.stroke();
+  if(bw>=17||k%2===0){g.fillStyle=mode==='free'&&k===sel?'#ffe066':'#dbe6ff';g.font=`700 ${bw>30?16:13}px "Noto Sans KR",sans-serif`;g.fillText(k,x,base+20)}}
+ if(show()&&total){g.strokeStyle='#fff';g.lineWidth=2.5;for(let k=0;k<=n;k++){const y=base-pmf(k)*total/S*(binH-26);g.beginPath();g.moveTo(bx(k)-bw*.44,y);g.lineTo(bx(k)+bw*.44,y);g.stroke()}}
+ if(mode==='free'&&$('oN').checked){const T=total||100,S2=total?S:Math.max(8,Math.max(...cnt.map((_,k)=>pmf(k)))*T),m=n*p,v=n*p*(1-p);g.strokeStyle='#6fe0b4';g.lineWidth=3;g.beginPath();for(let x=-.5;x<=n+.5;x+=n/120){const y=base-Math.min(1.04,Math.exp(-((x-m)**2)/2/v)/Math.sqrt(2*Math.PI*v)*T/S2)*(binH-26);x===-.5?g.moveTo(bx(x),y):g.lineTo(bx(x),y)}g.stroke()}
+ if(bw>19){g.font=`700 ${big?13:11}px "Noto Sans KR",sans-serif`;g.strokeStyle='#14213d';g.lineWidth=4;g.lineJoin='round';for(let k=0;k<=n;k++)if(cnt[k]){const y=Math.max(top+14,base-cnt[k]/S*(binH-26)-7);g.strokeText(cnt[k],bx(k),y);g.fillStyle='#fff';g.fillText(cnt[k],bx(k),y)}}
+ /* 투입구와 핀 */
+ g.fillStyle='#ffc93a';g.beginPath();g.moveTo(W/2-34,4);g.lineTo(W/2+34,4);g.lineTo(W/2+11,34);g.lineTo(W/2-11,34);g.fill();
+ const pr=Math.max(2.6,Math.min(5.5,rh*.17,bw*.17)),R=Math.max(3.4,Math.min(9,bw*.24,rh*.36));
+ for(let r=0;r<n;r++)for(let j=0;j<=r;j++){const f=flash[r+','+j]||0;g.fillStyle=f?'#ffe066':'#9db7ee';g.beginPath();g.arc(W/2+(j-r/2)*bw,y0+r*rh,pr*(1+f*.7),0,7);g.fill()}
+ for(const b of balls){let x,y;if(b.t<0){x=W/2;y=20+(y0-pr-R-20)*(b.t+.8)/.8}else{const r=Math.min(n-1,Math.floor(b.t)),u=b.t-r;let k=0;for(let i=0;i<r;i++)k+=b.path[i];const xa=W/2+(k-r/2)*bw,xb=xa+(b.path[r]?.5:-.5)*bw,ya=y0+r*rh-pr-R;
+   if(b.t<n){x=xa+(xb-xa)*u;y=ya+rh*(1.5*u*u-.5*u)}else{const q=(b.t-n)/.9,yb=base-cnt[k+b.path[r]]/S*(binH-26)-R,yn=ya+rh;x=xb;y=yn+(yb-yn)*q*q}}
+  g.fillStyle=b.c;g.beginPath();g.arc(x,y,R,0,7);g.fill();g.fillStyle='rgb(255 255 255/.7)';g.beginPath();g.arc(x-R*.3,y-R*.35,R*.28,0,7);g.fill()}
+ conf.forEach(c=>{g.fillStyle=c.c;g.fillRect(c.x,c.y,8,5)});
+}
+const ro=new ResizeObserver(()=>{W=cv.clientWidth;H=cv.clientHeight;const d=Math.min(2,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);draw()});ro.observe(cv);
+const f2=v=>(Math.round(v*100)/100).toString();
+function led(){let m=0,v=0;if(total){m=cnt.reduce((s,c,k)=>s+c*k,0)/total;v=cnt.reduce((s,c,k)=>s+c*(k-m)**2,0)/total}
+ $('lN').textContent=total;$('lM').textContent=total?f2(m):'–';
+ if(mode!=='free')return;const q=1-p,e=x=>total?f2(x):'–';
+ $('tb').innerHTML=[['평균 E(X) = np',e(m),f2(n*p)],['분산 V(X) = npq',e(v),f2(n*p*q)],['표준편차 σ',e(Math.sqrt(v)),f2(Math.sqrt(n*p*q))]].map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+ const P=pmf(sel),ps=pT();
+ $('calc').innerHTML=`<strong>${sel}번 칸: 성공 ${sel}번</strong><p class="eq">P(X=${sel}) = <sub>${n}</sub>C<sub>${sel}</sub> · ${ps}<sup>${sel}</sup> · ${qT()}<sup>${n-sel}</sup> ≈ ${P<.0001?'0.0001 미만':P.toFixed(4)}</p><p>${sel}번 칸으로 가는 길은 <b>${CH(n,sel).toLocaleString()}가지</b>. ${total?`구슬 ${total}개 중 ${cnt[sel]}개가 들어왔고, 이론으로는 약 ${f2(P*total)}개예요.`:'구슬을 떨어뜨려 비교해 보세요.'} 다른 칸을 누르면 바뀝니다.</p>`}
+const six=()=>Math.abs(p-1/6)<1e-9,pT=()=>six()?'(1/6)':p.toFixed(2).replace(/0$/,''),qT=()=>six()?'(5/6)':(1-p).toFixed(2).replace(/0$/,'');
+
+/* 자유 실험 */
+const PRE=[['동전 10번',10,.5],['주사위 12번, 1의 눈',12,1/6],['5지선다 10문제 찍기',10,.2],['자유투 성공률 70%',10,.7]];
+$('pre').innerHTML=PRE.map((q,i)=>`<button data-i="${i}">${q[0]}</button>`).join('');
+let F={n:10,p:.5,sel:5};
+function setF(nn,pp){const old=mode==='free';n=F.n=nn;p=F.p=pp;sel=F.sel=Math.min(n,Math.round(n*p));$('n').value=n;$('p').value=p;$('nO').textContent=n;$('pO').textContent=six()?'1/6':p.toFixed(2);[...$('pre').children].forEach((b,i)=>{const on=PRE[i][1]===n&&Math.abs(PRE[i][2]-p)<1e-9;b.className=on?'on':'';b.setAttribute('aria-pressed',on)});reset()}
+$('pre').onclick=e=>{const b=e.target.closest('button');if(b)setF(PRE[b.dataset.i][1],PRE[b.dataset.i][2])};
+$('n').oninput=e=>setF(+e.target.value,p);$('p').oninput=e=>setF(n,+e.target.value);
+$('oT').onchange=$('oN').onchange=draw;
+$('coins').onclick=e=>{const b=e.target.closest('[data-n]');if(b)drop(+b.dataset.n)};$('clr').onclick=reset;
+
+/* 도전 게임: 여섯 판, 판마다 100점 */
+const one=a=>a[Math.floor(Math.random()*a.length)];
+const G={i:-1,pts:[],st:null,lo:null,hi:null,guess:.5,phase:'ask',reveal:false,range(){return this.i>=0&&this.st?.kind!=='p'&&this.lo!=null?[this.lo,this.hi]:[null,null]}};
+const COST=7,DROP=200,best=()=>load('bm-best',0);
+const NAME=['꼭대기 칸','기운 기계','그물 놓기','기운 그물','숨은 확률','마지막 추리'];
+function makeGame(){G.rounds=[{kind:'top',n:10,p:.5},{kind:'top',n:12,p:one([.2,.3,.7,.8])},{kind:'net',n:16,p:.5},{kind:'net',n:18,p:one([.25,.3,.7,.75])},{kind:'p',n:10,p:one([.2,.3,.4,.6,.7,.8]),d:200},{kind:'p',n:20,p:one([.15,.25,.35,.45,.55,.65,.75,.85]),d:30}];G.pts=[];next(0)}
+function next(i){G.i=i;G.st=G.rounds[i];G.lo=G.hi=null;G.guess=.5;G.phase='ask';G.reveal=false;n=G.st.n;p=G.st.p;reset();panel()}
+function netBest(nn,pp){let b=0;for(let a=0;a<=nn;a++){let s=0;for(let c=a;c<=nn;c++){s+=pmf(c,nn,pp)*100-COST;b=Math.max(b,s)}}return b}
+const steps=()=>`<ol class="steps">${NAME.map((t,i)=>`<li class="${i===G.i&&G.i<6?'now':G.pts[i]!=null?'done':''}" title="${t}">${i+1}판<b>${G.pts[i]??'·'}</b></li>`).join('')}</ol>`;
+function panel(){
+ const el=$('game'),s=G.st;
+ if(G.i<0){el.innerHTML=`<h2>도전! 이항분포 마스터</h2><p>여섯 판을 깨며 600점에 도전하세요. 구슬이 떨어지기 <b>전에</b> 예측하는 게임이에요.</p><table><tbody><tr><th>1~2판 꼭대기 칸</th><td>가장 높이 쌓일 칸은?</td></tr><tr><th>3~4판 그물 놓기</th><td>좁은 그물로 많이 잡기</td></tr><tr><th>5~6판 숨은 확률</th><td>결과를 보고 p 추리</td></tr></tbody></table><p>내 최고 기록 <b>${best()}점</b></p><button class="fire" id="act">게임 시작</button>`;$('act').onclick=()=>{wake();beep(660);makeGame()};return}
+ if(G.i>5){const t=G.pts.reduce((a,b)=>a+b,0),old=best(),nw=t>old;if(nw)save('bm-best',t);const r=t>=540?['이항분포 마스터','모든 판의 원리를 꿰뚫었어요.']:t>=450?['확률 고수','조금만 더 정확하면 마스터예요.']:t>=330?['구슬 탐험가','평균 np를 먼저 떠올려 보세요.']:['새내기 도전자','자유 실험에서 p를 바꿔 본 뒤 다시 도전해요.'];
+  el.innerHTML=`${steps()}<h2>${r[0]}</h2><p><span class="score">${t}</span> / 600점 ${nw?'· 최고 기록 갱신!':`· 최고 ${old}점`}</p><p>${r[1]}</p><div class="box"><strong>게임 속 원리</strong><p>꼭대기는 평균 np 가까이에 생기고, 퍼진 정도는 σ = √(npq)가 정해요. 거꾸로 평균을 n으로 나누면 숨은 p를 어림할 수 있어요. 구슬이 많을수록 더 정확합니다.</p></div><button class="fire" id="act">다시 도전</button>`;$('act').onclick=makeGame;if(nw&&t)party();return}
+ const Q={top:`핀 ${s.n}줄, 오른쪽으로 갈 확률 <b>p = ${s.p}</b>. 구슬 ${DROP}개를 떨어뜨리면 <b>가장 높이 쌓일 칸</b>은 몇 번일까요? 기계에서 칸을 누르세요.`,net:`핀 ${s.n}줄, <b>p = ${s.p}</b>. 그물을 칠 칸들을 <b>옆으로 끌어</b> 고르세요. 구슬을 1% 잡을 때마다 1점, 대신 그물 한 칸에 ${COST}점이 듭니다.`,p:`핀은 ${s.n}줄, <b>p는 비밀</b>이에요. ${G.i===5?`이번에는 구슬이 <b>${s.d}개뿐</b>입니다. `:''}구슬이 쌓인 모양을 보고 p를 맞혀 보세요.`}[s.kind];
+ el.innerHTML=steps()+`<h2>${G.i+1}판. ${NAME[G.i]}</h2><p>${Q}</p><div id="body"></div>`;body()}
+function body(){
+ const s=G.st,b=$('body');
+ if(G.phase==='ask'){
+  if(s.kind==='p')b.innerHTML=`<button class="fire" id="act">구슬 ${s.d}개 떨어뜨리기</button>`;
+  else b.innerHTML=`<p class="pick" aria-live="polite">${G.lo==null?'아직 고르지 않았어요':s.kind==='top'?`${G.lo}번 칸으로 예측`:`${G.lo}~${G.hi}번 그물 ${G.hi-G.lo+1}칸 (그물 값 ${COST*(G.hi-G.lo+1)}점)`}</p><button class="fire" id="act"${G.lo==null?' disabled':''}>구슬 ${DROP}개 발사!</button><p class="mute">키보드: 왼쪽·오른쪽 화살표로 칸 선택${s.kind==='net'?', Shift를 누르면 그물 넓히기':''}</p>`;
+  $('act').onclick=()=>{G.phase='run';body();drop(s.d||DROP,()=>{if(G.st!==s||mode!=='game')return;if(s.kind==='p'){G.phase='guess';body()}else judge()})}}
+ else if(G.phase==='run')b.innerHTML='<p class="pick">구슬이 떨어지는 중…</p>';
+ else if(G.phase==='guess'){b.innerHTML=`<div class="ctl"><b>내가 추리한 p</b><input type="range" id="gp" min="0.05" max="0.95" step="0.01" value="${G.guess}" aria-label="추리한 p"><output id="gO">${G.guess.toFixed(2)}</output></div><button class="fire" id="act">이 값으로 결정!</button><p class="mute">실마리: 기계 위쪽의 ‘평균’을 보세요. 평균은 np에 가까워요.</p>`;$('gp').oninput=e=>{G.guess=+e.target.value;$('gO').textContent=G.guess.toFixed(2)};$('act').onclick=judge}
+ else b.innerHTML=G.res}
+function judge(){
+ const s=G.st,m=Math.max(...cnt),avg=cnt.reduce((a,c,k)=>a+c*k,0)/total;let pt,why;
+ if(s.kind==='top'){pt=Math.round(cnt[G.lo]/m*100);const tops=cnt.map((c,k)=>c===m?k:-1).filter(k=>k>=0).join(', ');why=`가장 높은 칸은 <b>${tops}번</b>(${m}개), 고른 ${G.lo}번에는 ${cnt[G.lo]}개가 쌓였어요. 평균 np = ${s.n} × ${s.p} = <b>${f2(s.n*s.p)}</b> 가까이가 가장 높아집니다.`}
+ else if(s.kind==='net'){const c=cnt.slice(G.lo,G.hi+1).reduce((a,b)=>a+b,0)/total*100,w=G.hi-G.lo+1,raw=c-w*COST,sd=Math.sqrt(s.n*s.p*(1-s.p));pt=Math.max(0,Math.min(100,Math.round(raw/netBest(s.n,s.p)*100)));why=`구슬 ${f2(c)}%를 잡고 그물 값 ${w*COST}점을 냈어요. 가장 좋은 그물과 비교해 점수를 매깁니다. 평균 ${f2(s.n*s.p)}, 표준편차 ${f2(sd)}이니 <b>평균 ± 표준편차</b> 근처인 ${f2(s.n*s.p-sd)}~${f2(s.n*s.p+sd)} 주변에 구슬이 몰려요.`}
+ else{const d=Math.abs(G.guess-s.p);pt=Math.max(0,Math.round(100-Math.max(0,d-.005)*400));why=`숨은 확률은 <b>p = ${s.p}</b>였어요. 실험 평균 ${f2(avg)}를 ${s.n}으로 나누면 ${f2(avg/s.n)}입니다. ${s.d<100?'구슬이 적으면 평균이 흔들려 추리가 어려워져요.':'구슬이 많아서 꽤 정확하게 어림할 수 있어요.'}`}
+ G.pts[G.i]=pt;G.phase='done';G.reveal=true;const st=pt>=90?3:pt>=70?2:pt>=40?1:0;
+ G.res=`<p><span class="score">${pt}</span>점 <span class="stars" role="img" aria-label="별 ${st}개">${'★'.repeat(st)}${'☆'.repeat(3-st)}</span></p><div class="box"><strong>왜 그럴까?</strong><p>${why}</p><p class="mute">흰 선은 이론으로 기대한 개수예요.</p></div><button class="fire" id="act">${G.i<5?'다음 판으로':'결과 보기'}</button>`;
+ toast(pt>=90?'퍼펙트!':pt>=70?'훌륭해요!':pt>=40?'아깝다!':'다음 판에 만회!');if(pt>=70)fan();else beep(220,.3,.07,'sawtooth');if(pt>=90)party();
+ panel();$('act').onclick=()=>{if(G.i<5)next(G.i+1);else{G.i=6;G.reveal=false;panel()}};draw()}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
+function party(){if(still)return;for(let i=0;i<90;i++)conf.push({x:W/2,y:H*.35,vx:(Math.random()-.5)*620,vy:-Math.random()*420,l:1.2+Math.random(),c:COL[i%5]});go()}
+
+/* 칸 고르기 */
+const kAt=e=>{const r=cv.getBoundingClientRect(),{bw}=geo();return Math.max(0,Math.min(n,Math.round((e.clientX-r.left-W/2)/bw+n/2)))};
+let drag=null;
+function choose(k,ext){if(mode==='free'){sel=F.sel=k;led()}else{if(G.phase!=='ask'||!G.st||G.st.kind==='p'||G.i>5)return;if(ext!=null&&G.st.kind==='net'){G.lo=Math.min(ext,k);G.hi=Math.max(ext,k)}else G.lo=G.hi=k;beep(500+k*20,.04);body()}draw()}
+cv.onpointerdown=e=>{wake();drag=kAt(e);cv.setPointerCapture(e.pointerId);choose(drag)};
+cv.onpointermove=e=>{if(drag!=null){const k=kAt(e);choose(k,drag)}};cv.onpointerup=cv.onpointercancel=()=>drag=null;
+let anc=null;cv.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(!d)return;e.preventDefault();const c=x=>Math.max(0,Math.min(n,x));if(mode==='free')return choose(c(sel+d));if(G.lo==null){anc=Math.round(n/2);return choose(anc)}if(e.shiftKey&&G.st.kind==='net'){if(anc==null||anc<G.lo||anc>G.hi)anc=G.lo;const end=anc===G.lo?G.hi:G.lo;choose(c(end+d),anc)}else{anc=c((anc??G.lo)+d);choose(anc)}};
+function route(){
+ mode=location.hash==='#game'?'game':'free';document.querySelectorAll('.tb nav a').forEach(a=>a.getAttribute('href')==='#'+mode?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ document.body.classList.toggle('play',mode==='game');$('free').hidden=mode!=='free';$('game').hidden=mode!=='game';$('coins').hidden=mode!=='free';
+ if(mode==='free')setF(F.n,F.p);else{G.i=-1;G.st=null;G.reveal=false;G.phase='ask';n=10;p=.5;reset();panel()}
+}
+addEventListener('hashchange',route);$('n').value=10;route();
+}
+</script>
+<footer id="sm-home-space" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:center;padding:14px 72px;font-size:15px;font-weight:700;line-height:1.4;text-align:center">© 2026 springmk</footer>
+<a id="sm-home" href="https://springmk.net" aria-label="springmk 대문으로 가기" title="대문으로">
+<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
+</a>
+<style>
+#sm-home{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:2147483000;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#fffdf7;color:#1d2a22;border:1.5px solid rgb(29 42 34/.18);box-shadow:0 4px 14px -4px rgb(0 0 0/.35);text-decoration:none;transition:transform .15s,background .15s}
+#sm-home:hover{transform:scale(1.08);background:#2f7d4f;color:#fff}
+#sm-home:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+@media print{#sm-home{display:none}}
+@media (prefers-reduced-motion:reduce){#sm-home{transition:none}}
+</style>
+</body>
+</html>
