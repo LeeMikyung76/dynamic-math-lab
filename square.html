@@ -1,18 +1,18 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>이차함수 표준형 만들기 | 수학을 실험해봐!</title>
+<title>이차함수 표준형 만들기 | 만지는 수학 실험실</title>
 <meta name="description" content="이차식을 완전제곱식으로 바꾸는 과정을 한 단계씩 넘겨 보고, 대수 타일의 빈 모서리를 채우는 모습과 꼭짓점을 확인한 뒤 빈칸 채우기로 연습합니다.">
 <link rel="canonical" href="https://lab.springmk.net/square.html">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="수학을 실험해봐!">
-<meta property="og:title" content="이차함수 표준형 만들기 | 수학을 실험해봐!">
+<meta property="og:site_name" content="만지는 수학 실험실">
+<meta property="og:title" content="이차함수 표준형 만들기 | 만지는 수학 실험실">
 <meta property="og:description" content="이차식을 완전제곱식으로 바꾸는 과정을 한 단계씩 넘겨 보고, 대수 타일의 빈 모서리를 채우는 모습과 꼭짓점을 확인한 뒤 빈칸 채우기로 연습합니다.">
 <meta property="og:url" content="https://lab.springmk.net/square.html">
 <meta name="claude:search" content="이차식 ax²+bx+c를 완전제곱식 a(x−p)²+q 꼴로 바꾸는 과정을 단계별로 보여 주는 수업용 도구. 대수 타일(넓이 모형)로 x항 직사각형을 반으로 나눠 옮기고 빈 모서리를 채우는 모습과 포물선의 꼭짓점을 함께 보여 준다. 연습 모드에서는 무작위 문제의 빈칸을 채우고 질문 힌트를 받으며 검산까지 할 수 있다. 완전제곱식 만들기, 표준형 변환, 꼭짓점 구하기 연습장.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 차분하고 또렷한 수업 도구 — 수학을 실험해봐!의 한 앱
+/* VOICE: 차분하고 또렷한 수업 도구 — 만지는 수학 실험실의 한 앱
    IDEA: 모눈종이 위에 놓인 대수 타일 판
    PICTURE: x² 타일 + x항 직사각형을 반으로 나눠 옮기고 빈 모서리를 채우는 넓이 모형, 옆에 포물선
    COLOUR/TYPE: 실험실 베이지 바탕 + 흰 카드, 파랑(x²)·산호(x항)·노랑(채우는 칸), Noto Sans KR + STIX 수식
@@ -47,7 +47,7 @@ mark{background:color-mix(in srgb,var(--gold) 70%,transparent);color:inherit;bor
 html{scroll-padding-top:72px}
 @media(max-width:760px){.tb{flex-wrap:wrap}.tb .ttl{flex:1 1 0;font-size:17px}.tb nav{justify-content:flex-start;flex-basis:100%}}
 </style>
-<header class="tb"><a class="home" href="index.html" title="수학을 실험해봐! 첫 화면으로 돌아가기">← 실험실</a><span class="ttl">이차함수 표준형 만들기</span><nav aria-label="실험 메뉴"><a href="#explore" id="tabE">1. 단계별 탐구</a><a href="#practice" id="tabP">2. 연습하기</a></nav></header>
+<header class="tb"><a class="home" href="index.html" title="만지는 수학 실험실 첫 화면으로 돌아가기">← 실험실</a><span class="ttl">이차함수 표준형 만들기</span><nav aria-label="실험 메뉴"><a href="#explore" id="tabE">1. 단계별 탐구</a><a href="#practice" id="tabP">2. 연습하기</a></nav></header>
 <div class="band" style="padding-bottom:14px"><p class="lead">y = a<i>x</i><sup>2</sup> + b<i>x</i> + c &nbsp;→&nbsp; y = a(<i>x</i> − p)<sup>2</sup> + q</p></div>
 
 <style>
