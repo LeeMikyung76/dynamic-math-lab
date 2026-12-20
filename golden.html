@@ -46,7 +46,7 @@ button,input{font:inherit}
 .view{display:none}.view.on{display:block}
 html{scroll-padding-top:72px}
 @media(max-width:760px){.tb{flex-wrap:wrap}.tb .ttl{flex:1 1 0;font-size:17px}.tb nav{justify-content:flex-start;flex-basis:100%}}
-@media(min-width:901px){.panel{max-height:calc(100dvh - 150px);overflow:auto;padding-right:4px}}
+@media(min-width:901px){.panel{max-height:calc(100svh - 150px);overflow:auto;padding-right:4px}}
 </style>
 <style id="nozoom">html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
 <script id="nozoom-js">(()=>{const s=e=>e.preventDefault(),o={passive:false};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,s,o));document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},o)})();</script>
@@ -60,7 +60,7 @@ html{scroll-padding-top:72px}
 .hd h1{font-size:clamp(30px,4.2vw,46px);margin:0}
 .hd p{margin:.3em 0 0;color:var(--mut);max-width:70ch}
 .main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);max-width:1240px;margin:0 auto}
-.stage{position:relative;height:clamp(340px,min(52vw,calc(100dvh - 210px)),660px);border:1px solid var(--line);border-radius:14px;overflow:hidden;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.stage{position:relative;height:clamp(340px,min(52vw,calc(100svh - 210px)),660px);border:1px solid var(--line);border-radius:14px;overflow:hidden;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
 .stage svg{position:absolute;inset:0;width:100%;height:100%}
 .sq{stroke:var(--ink);stroke-opacity:.45}.t0{fill:var(--t1)}.t1{fill:var(--t2)}.t2{fill:var(--t3)}
 .sq.cur{stroke:var(--hot);stroke-opacity:1}
@@ -139,7 +139,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--hot)}
 <section class="band view" id="phi">
 <style>
 .cv{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,52px);max-width:1240px;margin:0 auto;align-items:start}
-.fig{position:relative;height:clamp(260px,calc(100dvh - 330px),460px);background:var(--bg);border:1px solid var(--line);border-radius:14px}
+.fig{position:relative;height:clamp(260px,calc(100svh - 330px),460px);background:var(--bg);border:1px solid var(--line);border-radius:14px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
 .chip{min-height:40px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}

@@ -21,6 +21,14 @@ function add(r){
   b.addEventListener('click',e=>{e.preventDefault();if(held){held=false;return}go();done()});/* 키보드로 누를 때 */
   b.addEventListener('contextmenu',e=>e.preventDefault());return b};
  box.className='fine';r.replaceWith(box);box.append(mk('−',-1),r,mk('+',1))}
+/* 손가락으로 화면을 위아래로 밀다가 막대를 스쳐도 값이 바뀌지 않게 한다:
+   누른 동안은 input을 잡아 두고, 옆으로 끌거나 톡 누른 것일 때만 내보낸다. 화면이 밀리면(pointercancel) 원래 값으로 되돌린다. */
+let hold=null;const send=r=>r.dispatchEvent(new Event('input',{bubbles:true}));
+for(const n of['input','change'])addEventListener(n,e=>{if(hold&&e.isTrusted&&e.target===hold.r)e.stopImmediatePropagation()},true);
+addEventListener('pointerdown',e=>{const r=e.target;if(e.pointerType==='touch'&&r.matches?.('.fine>input[type=range]'))hold={r,v:r.value,x:e.clientX,y:e.clientY}},true);
+addEventListener('pointermove',e=>{if(!hold||e.target!==hold.r)return;const x=Math.abs(e.clientX-hold.x),y=Math.abs(e.clientY-hold.y);if(x>8&&x>y){const r=hold.r;hold=null;send(r)}},true);
+addEventListener('pointerup',()=>{if(hold){const h=hold;hold=null;setTimeout(()=>{if(h.r.value!==h.v)send(h.r)})}},true);
+addEventListener('pointercancel',()=>{if(hold){const h=hold;h.r.value=h.v;setTimeout(()=>{h.r.value=h.v;if(hold===h)hold=null})}},true);
 const scan=()=>document.querySelectorAll(sel).forEach(add);scan();
 new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})
 })();

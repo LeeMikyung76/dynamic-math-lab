@@ -46,7 +46,7 @@ input[type=range]{width:100%;accent-color:var(--ink);height:44px}
 .eq strong:first-child{font-size:17px;color:var(--k)}
 .check{padding:12px 14px;border-radius:10px;background:var(--okbg);color:var(--ok);font-weight:500;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .big{font-size:clamp(22px,3vw,28px);font-weight:700}
-.fig svg{display:block;width:100%;height:auto;max-height:calc(100dvh - 310px)}
+.fig svg{display:block;width:100%;height:auto;max-height:calc(100svh - 310px)}
 .pb{transition:transform .8s cubic-bezier(.5,0,.2,1)}
 .new{animation:pp .5s ease-out both}
 @keyframes pp{from{opacity:0}}
@@ -66,7 +66,7 @@ input[type=range]{width:100%;accent-color:var(--ink);height:44px}
 .view{display:none}.view.on{display:block}
 html{scroll-padding-top:72px}
 @media(max-width:760px){.tb{flex-wrap:wrap}.tb .ttl{flex:1 1 0;font-size:17px}.tb nav{justify-content:flex-start;flex-basis:100%}}
-@media(min-width:861px){.view .two>.card:last-child{max-height:calc(100dvh - 230px);overflow:auto}}
+@media(min-width:861px){.view .two>.card:last-child{max-height:calc(100svh - 230px);overflow:auto}}
 </style>
 <style id="nozoom">html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
 <script id="nozoom-js">(()=>{const s=e=>e.preventDefault(),o={passive:false};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,s,o));document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},o)})();</script>

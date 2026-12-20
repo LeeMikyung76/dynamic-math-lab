@@ -49,7 +49,7 @@ input[type=range]{width:100%;accent-color:var(--ink);height:44px}
 .view{display:none}.view.on{display:block}
 html{scroll-padding-top:72px}
 @media(max-width:760px){.tb{flex-wrap:wrap}.tb .ttl{flex:1 1 0;font-size:17px}.tb nav{justify-content:flex-start;flex-basis:100%}}
-@media(min-width:901px){.two>.card:last-child{max-height:calc(100dvh - 110px);overflow:auto}}
+@media(min-width:901px){.two>.card:last-child{max-height:calc(100svh - 110px);overflow:auto}}
 </style>
 <style id="nozoom">html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
 <script id="nozoom-js">(()=>{const s=e=>e.preventDefault(),o={passive:false};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,s,o));document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},o)})();</script>
@@ -63,7 +63,7 @@ html{scroll-padding-top:72px}
 .tabs button{border:0;min-height:52px;line-height:1.25;font-weight:700;padding:4px 8px}
 .tabs small{display:block;font-weight:400;font-size:13px;opacity:.8}
 .two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
-.fig{position:relative;height:clamp(380px,calc(100dvh - 110px),760px);padding:0;overflow:hidden;touch-action:none;cursor:crosshair}
+.fig{position:relative;height:clamp(380px,calc(100svh - 110px),760px);padding:0;overflow:hidden;touch-action:none;cursor:crosshair}
 .fig svg{position:absolute;inset:0;width:100%;height:100%}
 .hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mute);pointer-events:none;background:color-mix(in srgb,var(--paper) 85%,transparent);padding:2px 8px;border-radius:8px}
 .row{display:flex;gap:8px;flex-wrap:wrap}

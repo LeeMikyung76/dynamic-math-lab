@@ -60,7 +60,7 @@ input[type=range]{width:100%;accent-color:var(--ink);height:44px}
 .view{display:none}.view.on{display:block}
 html{scroll-padding-top:72px}
 @media(max-width:760px){.tb{flex-wrap:wrap}.tb .ttl{flex:1 1 0;font-size:17px}.tb nav{justify-content:flex-start;flex-basis:100%}}
-@media(min-width:861px){.view .two>.card:last-child{max-height:calc(100dvh - 230px);overflow:auto}}
+@media(min-width:861px){.view .two>.card:last-child{max-height:calc(100svh - 230px);overflow:auto}}
 </style>
 <style id="nozoom">html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
 <script id="nozoom-js">(()=>{const s=e=>e.preventDefault(),o={passive:false};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,s,o));document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},o)})();</script>
@@ -71,7 +71,7 @@ html{scroll-padding-top:72px}
 
 <section class="band view" id="gnomon">
 <style>
-#gsv{display:block;width:100%;height:auto;max-height:calc(100dvh - 300px)}
+#gsv{display:block;width:100%;height:auto;max-height:calc(100svh - 300px)}
 .fr{fill:none;stroke-width:1.6px;vector-effect:non-scaling-stroke}
 .pb{fill:var(--a);fill-opacity:.75}
 .gn{fill:var(--b);transition:transform .8s cubic-bezier(.5,0,.2,1)}
@@ -101,7 +101,7 @@ html{scroll-padding-top:72px}
 
 <section class="band view" id="euclid">
 <style>
-.efig{position:relative;height:clamp(340px,calc(100dvh - 250px),640px);padding:0}
+.efig{position:relative;height:clamp(340px,calc(100svh - 250px),640px);padding:0}
 .efig>svg{position:absolute;inset:0;width:100%;height:100%}
 .ctl{display:grid;grid-template-columns:2.2em minmax(0,1fr) 44px 44px 2.4em;gap:8px;align-items:center;margin-bottom:6px}
 .ctl b{font-size:20px;font-family:"Noto Serif KR",serif}
@@ -138,7 +138,7 @@ html{scroll-padding-top:72px}
 
 <section class="band view" id="map">
 <style>
-.mfig{position:relative;width:100%;max-width:min(620px,calc(100dvh - 250px));aspect-ratio:1/1;padding:0;cursor:crosshair;justify-self:center}
+.mfig{position:relative;width:100%;max-width:min(620px,calc(100svh - 250px));aspect-ratio:1/1;padding:0;cursor:crosshair;justify-self:center}
 .mfig>svg{position:absolute;inset:0;width:100%;height:100%}
 #cap{font-weight:500}
 .stats{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:12px}
