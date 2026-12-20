@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>로그는 왜 필요하지? | 동적 수학 실험실</title>
+<meta name="description" content="종이를 몇 번 접으면 달까지 닿을까요? 몇 번 곱했는지를 묻는 로그를 만나고, 자 두 개를 밀어 곱셈을 덧셈으로 바꿉니다. 원자부터 태양까지 한 줄에 담고 지진과 소리의 크기도 견주어 봅니다.">
+<link rel="canonical" href="https://lab.springmk.net/log.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="동적 수학 실험실">
+<meta property="og:title" content="로그는 왜 필요하지? | 동적 수학 실험실">
+<meta property="og:description" content="종이를 몇 번 접으면 달까지 닿을까요? 몇 번 곱했는지를 묻는 로그를 만나고, 자 두 개를 밀어 곱셈을 덧셈으로 바꿉니다. 원자부터 태양까지 한 줄에 담고 지진과 소리의 크기도 견주어 봅니다.">
+<meta property="og:url" content="https://lab.springmk.net/log.html">
+<meta name="claude:search" content="로그가 왜 필요한지 체험하는 고등학교 수학 실험. 종이를 접어 달까지 닿으려면 2를 몇 번 곱해야 하는지로 로그의 뜻을 만나고, 로그 눈금 자 두 개를 밀어 곱셈을 덧셈으로 바꾸는 계산자를 써 본다. 원자부터 태양까지를 로그 눈금 한 줄에 놓고, 지진의 규모와 소리의 데시벨이 몇 배 차이인지 확인한다. 확인 문제 포함.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--o:light-dark(#d2371d,#ff8f75);--j:light-dark(#1f5fc4,#82b4ff);--h:light-dark(#7a3fb5,#c9a0f5);--t:light-dark(#0c7a58,#4fd1a5);--dim:light-dark(#b9c4d2,#46505f);--tri:light-dark(#ffffffb0,#ffffff10);--ax:light-dark(#56697f,#9fb3c8);--w1:light-dark(#fbfdff,#142434);--w2:light-dark(#e3eff9,#0d1a27);--wl:light-dark(#9cc4da,#2c4a60);--bg:light-dark(#f6f0e4,#1a1712);--paper:light-dark(#fffdf8,#24201a);--ink:light-dark(#14213d,#e6ecf6);--mute:light-dark(#5a6680,#9aa8c0);--line:light-dark(#d5deeb,#3a3a44);--sun:#ffc93a;--ok:light-dark(#0f7a5c,#4fd1a5);--okbg:light-dark(#dff5ea,#123328);--nobg:light-dark(#ffe4db,#43231a);--sw:light-dark(#0c7a58,#4fd1a5);--st:light-dark(#b8541a,#ffac70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+button{font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;padding:0 12px;touch-action:manipulation}
+button:disabled{cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #2f6fd6;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tb{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:8px 14px;padding:8px max(3vw,12px);background:var(--bg);border-bottom:1px solid var(--line);min-height:62px}
+.tb a{flex:none;min-height:44px;display:flex;align-items:center;padding:0 13px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-size:15px;font-weight:700;white-space:nowrap}
+.tb .home{border-radius:10px}.tb b{font:600 19px "Noto Serif KR",serif}.tb nav{display:flex;gap:6px;margin-left:auto}.tb nav a{border-radius:99px}.tb nav a[aria-current]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,390px);gap:12px 22px;max-width:1180px;margin:auto;padding:14px max(3vw,12px) 0;align-items:start}
+.side{display:grid;gap:10px}.msg{border-radius:12px;background:var(--paper);border:1px solid var(--line);padding:11px 15px}.msg.ok{background:var(--okbg);border-color:transparent}.msg.no{background:var(--nobg);border-color:transparent}.msg b{font-size:17px}.msg small{display:block;font-size:15px;line-height:1.55}
+.go{border:0;background:var(--sun);color:#3d1b00;font:400 19px Jua,sans-serif;min-height:54px;box-shadow:0 4px 0 #b97900;margin-bottom:4px}.go:active{translate:0 3px;box-shadow:0 1px 0 #b97900}.go.b{background:#8fd3f4;color:#0d2c40;box-shadow:0 4px 0 #3d86ab}.go:disabled{opacity:.45}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.row{display:flex;flex-wrap:wrap;gap:7px}.row button{flex:1 1 0;min-width:max-content;padding:0 8px}.row .on{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700}
+#board{display:block;width:100%;height:calc(100svh - 96px);min-height:420px;max-height:600px;border-radius:18px;background:linear-gradient(var(--w1),var(--w2));border:3px solid var(--wl);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#board text{font-family:"Noto Sans KR",system-ui,sans-serif;font-weight:700;paint-order:stroke;stroke:var(--w1);stroke-width:4px;stroke-linejoin:round;pointer-events:none}#board .nh{stroke:none}#board *{pointer-events:none}
+.f{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.2;margin:0 3px}.f i{font-style:normal;padding:0 4px}.f i+i{border-top:1.5px solid var(--ink)}.f u{display:block;width:34px;height:30px;border:2px dashed var(--mute);border-radius:7px;margin:3px auto;text-decoration:none}
+.rr{position:relative;display:inline-block;white-space:nowrap;padding-left:.56em;line-height:1.05}.rr>svg{position:absolute;left:0;top:0;width:.58em;height:100%;overflow:visible}.rr>.h{position:absolute;opacity:0;font-size:1px}.rr>span{display:inline-block;line-height:1.02;border-top:.085em solid;padding:.06em .1em 0 .05em}
+.rg{display:grid;gap:2px;font-weight:700;font-size:15px}.rg output{font:400 22px/1 Jua,sans-serif;color:var(--o)}.rg input{width:100%;height:40px;accent-color:#d98e00;margin:0;touch-action:pan-y}
+.row.big button{font-weight:700;font-size:19px;min-height:54px}.goal{background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:8px 14px;font-weight:700;font-size:21px;text-align:center}.goal .tv{display:inline-block;font-size:16px;margin:0 6px;white-space:nowrap}
+.t{width:100%;border-collapse:collapse;background:var(--paper);border-radius:12px;overflow:hidden;font-variant-numeric:tabular-nums;text-align:center;font-size:15px}.t th,.t td{padding:6px 2px;border-bottom:1px solid var(--line)}.t thead th{font-size:13.5px}.t td:nth-child(n+4){font-weight:700}.t .now{background:light-dark(#fff1bf,#4a3a10)}
+.nt{margin:4px 2px 0;font-size:13.5px;color:var(--mute)}.t.sp{table-layout:fixed}.t.sp tr>:first-child{width:52px}.t.sp td{padding:3px;font-weight:700}.t.sp thead th,.t.sp tbody th{font-size:16px}.t.sp button{width:100%;min-height:58px;padding:2px;font-weight:700;font-size:17px;border-style:dashed;border-width:2px;color:var(--mute)}.t.sp .ok{border-style:solid;border-color:var(--ok);background:var(--okbg);color:var(--ink)}.t.sp .on{border-color:#e0a100;box-shadow:0 0 0 2px #ffc93a}
+.vals{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.vals button{padding:2px;min-height:58px;font-weight:700;font-size:17px;background:var(--sun);color:#3d1b00;border:0;box-shadow:0 3px 0 #b97900;--ink:#3d1b00}
+.v3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.v3>div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;display:grid;gap:3px;align-content:start}.v3 b{color:var(--c);font-size:15px}.v3 output{font:400 25px/1.1 Jua,sans-serif}.v3 small{font-size:14px;min-height:38px;display:grid;place-content:center;grid-auto-flow:column;align-items:center}.v3 .bar{height:9px;border-radius:9px;background:var(--line);overflow:hidden}.v3 .bar i{display:block;height:100%;background:var(--c)}
+.in{background:var(--sun);color:#3d1b00;border:0;font:400 17px Jua,sans-serif;padding:0 16px;margin-top:6px;justify-self:start}.side .row .on{background:var(--ink)}
+.dots{letter-spacing:3px;font-size:22px;line-height:1;color:var(--line)}.dots i{font-style:normal;color:#0f9a6c}.dots .so{color:#e0a100}.dots.big{font-size:40px}
+.fin{grid-column:1/-1;width:min(100%,700px);margin:auto;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:28px 18px;text-align:center}.fin h2{font:400 clamp(24px,5vw,34px)/1.3 Jua,sans-serif;margin:8px 0}.fin p{font-weight:500}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);padding-top:9px;gap:10px}.tb{position:static;flex-wrap:wrap;padding-block:6px}.tb b{flex:1}.tb nav{margin:0;flex-basis:100%;flex-wrap:wrap;gap:5px}.tb nav a{flex:1 1 auto;min-width:max-content;justify-content:center;padding:0 11px;min-height:42px}#board{height:clamp(250px,calc(100svh - 470px),330px);min-height:0}.side{gap:8px}.msg{padding:9px 13px}.rg input{height:36px}.goal{font-size:19px}.t.sp button{min-height:50px}.vals button{min-height:52px}}
+#board{--gr:light-dark(#cfdfec,#233649);--cv:light-dark(#3d5a70,#b5cadb)}
+.nw{white-space:nowrap}.v3 b small{min-height:0;font-size:13px;font-weight:500;display:block}.gr{margin:0;text-align:center;font-weight:700;font-size:15.5px}#ctl{display:grid;gap:10px}#ctl #ok{margin-top:0!important}sup{font-size:.72em;line-height:0}sub{font-size:.7em;line-height:0}.lb{font-size:14.5px}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.chips button{padding:0 2px;font-size:14px}.chips .on{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700}
+.v3 .hit{background:var(--okbg);border-color:var(--ok)}.v3 b{font-size:14px;line-height:1.3}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.t.pk td:nth-child(n+2){font-weight:500}.t.pk button{width:100%;font-weight:700;padding:0 4px}.t.pk td:last-child b{font:400 20px Jua,sans-serif}.t.pk .now button{background:var(--ink);color:var(--paper)}
+.quiz{grid-column:1/-1;width:min(100%,720px);margin:auto;display:grid;gap:12px}.qq{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;font-size:19px;font-weight:500;line-height:1.8}.ans{display:grid;gap:9px}.ans button{min-height:56px;font-size:17px;border-width:2px;padding:6px 14px}.ans .x{border-color:#e8432b;text-decoration:line-through;color:var(--mute)}.ans .o{background:var(--okbg);border-color:var(--ok);font-weight:700}
+#board{--wh:light-dark(#ffffff,#1b2c3d);--r2:light-dark(#8fb6ea,#3e6ea8)}#board *{pointer-events:none}
+.goal small{font-size:15px;color:var(--mute)}.opt{display:grid;gap:8px}.opt.r3{grid-template-columns:repeat(3,1fr)}.opt.r3 button{padding:6px 4px;font-weight:700}.opt button{min-height:52px;font-size:17px;font-weight:500;border-width:2px;padding:6px 12px}.opt .x{text-decoration:line-through;color:var(--mute);border-color:#e8432b}.opt .o{background:var(--okbg);border-color:var(--ok);font-weight:700}
+.iv{display:grid;gap:5px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:14px}.iv div{display:grid;grid-template-columns:58px 1fr max-content;gap:9px;align-items:center;color:var(--mute)}.iv .on{color:var(--ink);font-weight:700}.iv span{position:relative;height:14px;background:var(--line);border-radius:4px}.iv span i{position:absolute;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,var(--j),var(--o))}.iv span u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}.iv em{font-style:normal;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header class="tb"><a class="home" href="index.html" title="동적 수학 실험실로 돌아가기">← 실험실</a><b>로그는 왜 필요하지?</b><nav id="nav" aria-label="단계"></nav></header>
+<main id="main"></main>
+<script>
+{
+const $=id=>document.getElementById(id),still=matchMedia('(prefers-reduced-motion: reduce)').matches,E=Math.E,mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const LV=[['fold','몇 번 접을까?'],['rule','곱셈을 덧셈으로'],['scale','한 줄에 다 담기'],['life','소리와 지진'],['quiz','확인 문제']];
+/* 색의 뜻: --t 첫째 수, --o 둘째 수·강조, --h 결과 */
+const cs=(k,t)=>`<span style="color:var(--${k})">${t}</span>`,fr=(a,b)=>`<span class="f"><i>${a}</i><i>${b}</i></span>`,nw=t=>`<span class="nw">${t}</span>`;
+let lv=0,run=0,ac,snd=load('log-snd',true),W=600,H=400,sm=false,redraw=()=>{};
+const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}};
+const beep=(f,d=.12,at=0)=>{if(!snd||!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)};
+const good=()=>[660,880].forEach((f,i)=>beep(f,.16,i*.1)),win=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.22,i*.09)),lose=()=>[300,230].forEach((f,i)=>beep(f,.22,i*.14));
+const sndBtn=()=>`<button id="snd">소리 ${snd?'켬':'끔'}</button>`,wireSnd=()=>{$('snd').onclick=()=>{snd=!snd;save('log-snd',snd);$('snd').textContent='소리 '+(snd?'켬':'끔');au();beep(660)}};
+const say=(h,c='')=>{$('msg').className='msg '+c;$('msg').innerHTML=h},foot=(b='<button id="rs">처음부터</button>')=>`<div class="row">${b}${sndBtn()}</div>`;
+const nav=()=>$('nav').innerHTML=LV.map(([h,n],i)=>`<a href="#${h}"${i===lv?' aria-current="page"':''}>${i+1}. ${n}</a>`).join('');
+const size=()=>{const b=$('board');if(!b)return;W=b.clientWidth||340;H=b.clientHeight||280;sm=W<480;b.setAttribute('viewBox',`0 0 ${W} ${H}`)};
+const page=(label,side)=>{$('main').innerHTML=`<div><svg id="board" role="img" aria-label="${label}"></svg></div><div class="side">${side}</div>`;wireSnd();size()};
+const tx=(x,y,t,o={})=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${o.s||(sm?14:17)}" text-anchor="${o.a||'middle'}" style="fill:${o.c||'var(--ink)'}">${t}</text>`,up=(b,e)=>`${b}<tspan dy="-.42em" font-size="74%">${e}</tspan>`;
+const dot=(x,y,r=sm?12:14)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#ffc93a" stroke="#8a5a00" stroke-width="2.5"/>`,ln=(p,q,c,w=2,d='')=>`<path d="M${p}L${q}" style="stroke:${c}" stroke-width="${w}" stroke-linecap="round" ${d?`stroke-dasharray="${d}"`:''}/>`;
+const clip=s=>`<clipPath id="cp"><rect width="${W}" height="${H}" rx="15"/></clipPath><g clip-path="url(#cp)">${s}</g>`;
+function drag(mv,near=()=>true){const b=$('board'),at=e=>{const r=b.getBoundingClientRect();return[e.clientX-r.left-3,e.clientY-r.top-3]};let on=false;b.onpointerdown=e=>{const p=at(e);if(e.button||!near(p))return;on=true;au();b.setPointerCapture(e.pointerId);mv(p)};b.onpointermove=e=>{const p=at(e);if(on)mv(p);else b.style.cursor=near(p)?'grab':''};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>on=false;b.addEventListener('touchstart',e=>{if(on)e.preventDefault()},{passive:false})}
+const josa=(v,a,b)=>'013678'.includes(String(v).slice(-1))?a:b,clamp=(a,v,b)=>Math.max(a,Math.min(b,v));
+
+const sub=(b,x)=>`log<sub>${b}</sub> ${x}`,pw=(b,e)=>`${b}<sup>${String(e).replace('-','−')}</sup>`,tween=async(ms,f)=>{const id=run,t0=performance.now();return new Promise(r=>{const s=t=>{if(id!==run)return r(false);const u=still?1:Math.min(1,(t-t0)/ms);f(u<.5?2*u*u:1-(2-2*u)**2/2);u<1?requestAnimationFrame(s):r(true)};requestAnimationFrame(s)})};
+/* 보기 고르기: opts[0]이 정답 */
+function choose(opts,hint,ok){const o=$('op');o.hidden=false;o.className='opt'+(opts.every(x=>x.replace(/<[^>]*>/g,'').length<9)?' r3':'');o.innerHTML=mix(opts.map((_,i)=>i)).map(i=>`<button data-i="${i}">${opts[i]}</button>`).join('');o.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;au();if(+b.dataset.i){b.disabled=true;b.className='x';lose();return say(`<b>다시 생각해 봐요</b><small>${hint}</small>`,'no')}o.hidden=true;good();ok()}}
+const more=(t,f)=>{$('mo').hidden=false;$('mo').innerHTML=t;$('mo').onclick=()=>{au();beep(520);f()}};
+const big=v=>v>=1e8?(v/1e8).toFixed(v<1e9?1:0).replace('.0','')+'억':v>=1e4?(+(v/1e4).toFixed(v<1e5?1:0)).toLocaleString('ko-KR')+'만':v>=100?(+v.toPrecision(2)).toLocaleString('ko-KR'):String(+v.toFixed(v<10?1:0));
+
+/* ---------- 1. 몇 번 접으면 달까지? ---------- */
+const LM=[[.007,'연필 굵기','pen'],[.17,'스마트폰','phone'],[1.7,'사람','man'],[8.8,'3층 건물','house'],[249,'63빌딩','tower'],[8849,'에베레스트산','mt'],[1e5,'우주의 시작','sky'],[3.844e8,'달까지의 거리','moon']],TH=n=>1e-4*2**n;
+const mm=v=>v<.01?+(v*1000).toFixed(1)+' mm':v<1?+(v*100).toFixed(1)+' cm':v<1000?+v.toFixed(v<10?1:0)+' m':(v<1e7?+(v/1000).toFixed(v<1e5?1:0):Math.round(v/1000)).toLocaleString('ko-KR')+' km';
+let A1;
+function s1(){A1={n:0,st:0,g:''};
+ page('접은 종이의 두께와 비교할 물건의 높이',`<div class="msg" id="msg" role="status"></div><div class="opt r3" id="op" role="group" aria-label="고르기"></div><button class="go" id="mo" hidden></button><div class="goal" id="goal"></div><div class="rg" id="sl"><span>접은 횟수 <output id="on"></output></span><input type="range" id="rx" min="0" max="42" step="1" aria-label="접은 횟수"></div>${foot()}`);
+ $('rs').onclick=s1;$('rx').value=0;$('sl').hidden=true;$('rx').oninput=e=>{set(+e.target.value)};
+ $('op').innerHTML=['50번쯤','1만 번쯤','1억 번쯤'].map(t=>`<button>${t}</button>`).join('');$('op').onclick=e=>{const b=e.target.closest('button');if(!b)return;au();beep(560);A1.g=b.textContent;$('op').hidden=true;$('sl').hidden=false;say(`<b>${A1.g}? 직접 접어 봐요</b><small>한 번 접을 때마다 두께가 2배가 돼요. 단추를 눌러 접어 보세요. (실제 종이는 몇 번만 접어도 두꺼워져 더 못 접으니 상상으로 접어요.)</small>`);more('한 번 접기',()=>set(A1.n+1))};
+ const set=n=>{n=clamp(0,n,42);const a=A1.n;A1.n=n;$('rx').value=n;d();if(A1.st)return;if(n>a)beep(300+n*14,.06);
+  if(n>=42){A1.st=1;win();say(`<b>42번이면 달에 닿아요!</b><small>${A1.g==='50번쯤'?'좋은 예상이었어요. ':'생각보다 훨씬 적지요? '}2를 42번 곱하면 약 4조 4천억이 되거든요. 그런데 <b>“2를 몇 번 곱해야 할까?”</b>를 매번 세어 보기는 힘들어요. 그래서 이 물음에 이름을 붙였어요.</small>`,'ok');return more('그 이름은 로그!',def)}
+  if(n===10)say('<b>10번: 약 10 cm</b><small>2를 10번 곱하면 1,024예요. 1,000배가 넘었어요!</small>');else if(n===20)say('<b>20번: 벌써 100 m가 넘어요</b><small>10번 더 접을 때마다 1,000배쯤 커져요.</small>');else if(n===30)say('<b>30번: 우주에 닿았어요</b><small>이제 12번밖에 안 남았어요. 달까지 가 볼까요?</small>');else if(n){const v=TH(n),i=LM.findIndex(l=>l[0]>=v),u=LM[i-1];say(`<b>${n}번: ${mm(v)}</b><small>${u?`${u[1]}(${mm(u[0])})보다 커졌어요. `:'아직 얇아요. '}다음 목표는 ${LM[i][1]}!</small>`)}};
+ const T=[['2를 몇 번 곱해야 8이 될까요?',sub(2,8),['3','4','6'],'2 × 2 = 4, 4 × 2 = 8','2 × 2 × 2 = 8이니 3번이에요.'],['2를 몇 번 곱해야 32가 될까요?',sub(2,32),['5','16','6'],'8에 2를 몇 번 더 곱하면 32가 되나요?','2를 5번 곱하면 32예요.'],['10을 몇 번 곱해야 1,000이 될까요?',sub(10,'1000'),['3','100','4'],'0의 개수를 세어 보세요.','10을 3번 곱하면 1,000이에요. 밑이 10인 로그는 밑을 생략하고 log 1000이라고 써요.']];
+ const def=(i=0)=>{i=+i||0;$('mo').hidden=true;$('sl').hidden=true;$('goal').innerHTML=`${T[i][1]} = ?`;say(`<b>${T[i][0]}</b><small>${i?'':`“2를 몇 번 곱해야 8이 되나?”를 ${nw(sub(2,8))}이라고 써요. `}알맞은 수를 골라 보세요.</small>`);choose(T[i][2],T[i][3],()=>{$('goal').innerHTML=`${T[i][1]} = ${cs('o',T[i][2][0])}`;say(`<b>맞아요! ${T[i][1]} = ${T[i][2][0]}</b><small>${T[i][4]}${i===2?' <b>로그는 ‘몇 번 곱했나’를 묻는 수</b>예요.':''}</small>`,'ok');i<2?more('다음 물음',()=>def(i+1)):more('로그로 곱셈을 쉽게?',()=>location.hash='rule')})};
+ const pic={pen:(x,y,w,h)=>`<rect x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" rx="4" fill="#e0a100"/>`,phone:(x,y,w,h)=>`<rect x="${x-h*.24}" y="${y-h}" width="${h*.48}" height="${h}" rx="${h*.06}" fill="#33415c"/><rect x="${x-h*.2}" y="${y-h*.93}" width="${h*.4}" height="${h*.82}" fill="#8fd3f4"/>`,man:(x,y,w,h)=>`<circle cx="${x}" cy="${y-h*.9}" r="${h*.1}" fill="#f0b98a"/><path d="M${x-h*.13} ${y-h*.78}h${h*.26}l${h*.02} ${h*.4}h${-h*.05}v${h*.38}h${-h*.08}v${-h*.34}h${-h*.04}v${h*.34}h${-h*.08}v${-h*.38}h${-h*.05}z" fill="#2d6fd2"/>`,house:(x,y,w,h)=>`<rect x="${x-h*.32}" y="${y-h*.85}" width="${h*.64}" height="${h*.85}" fill="#d9a066"/><path d="M${x-h*.4} ${y-h*.85}L${x} ${y-h}L${x+h*.4} ${y-h*.85}Z" fill="#a8432b"/>${[0,1,2].map(r=>[-.2,.06].map(c=>`<rect x="${x+h*c}" y="${y-h*(.78-r*.26)}" width="${h*.14}" height="${h*.13}" fill="#fff4c9"/>`).join('')).join('')}`,tower:(x,y,w,h)=>`<path d="M${x-h*.13} ${y}L${x-h*.1} ${y-h}H${x+h*.1}L${x+h*.13} ${y}Z" fill="#c9962e"/>${[1,2,3,4,5,6,7,8].map(k=>`<path d="M${x-h*.12} ${y-h*k/9}h${h*.24}" stroke="#fff4c9" stroke-width="2"/>`).join('')}`,mt:(x,y,w,h)=>{const m=Math.min(h*.6,W*.23),q=m*.3;return`<path d="M${x-m} ${y}L${x} ${y-h}L${x+m} ${y}Z" fill="#7b8ea6"/><path d="M${x-q} ${y-h*.7}L${x} ${y-h}L${x+q} ${y-h*.7}l${-q/2} ${h*.05}l${-q/2}-${h*.06}l${-q/2} ${h*.06}z" fill="#fff"/>`},sky:(x,y,w,h)=>`<path d="M${x} ${y-h}c${h*.1} ${h*.12} ${h*.1} ${h*.3} ${h*.08} ${h*.44}h${-h*.16}c-${h*.02}-${h*.14}-${h*.02}-${h*.32} ${h*.08}-${h*.44}z" fill="#f4f6fa" stroke="#8a97ab" stroke-width="2"/><path d="M${x-h*.05} ${y-h*.56}h${h*.1}l-${h*.05} ${h*.2}z" fill="#ff8a3d"/><path d="M${x} ${y-h*.3}V${y}" stroke="var(--ax)" stroke-width="2" stroke-dasharray="4 6"/>`,moon:(x,y,w,h)=>{const r=Math.min(26,h*.14);return`<circle cx="${x}" cy="${y-h+r}" r="${r}" fill="#ffe39a" stroke="#c98500" stroke-width="2"/><circle cx="${x-r*.3}" cy="${y-h+r*.8}" r="${r*.18}" fill="#e2bd5f"/><circle cx="${x+r*.35}" cy="${y-h+r*1.3}" r="${r*.24}" fill="#e2bd5f"/><path d="M${x} ${y-h+2*r}V${y}" stroke="var(--ax)" stroke-width="2" stroke-dasharray="4 6"/>`}};
+ const d=()=>{const n=A1.n,v=TH(n),k=Math.min(LM.length-1,LM.findIndex(l=>l[0]>=v)<0?LM.length-1:LM.findIndex(l=>l[0]>=v)),[L,nm,p]=LM[k],z=sm?14:18,y=H-(sm?50:64),M=y-(sm?34:46),U=M/Math.max(L,v),h=Math.max(2,v*U),x1=W*.27,x2=W*.7,w=sm?74:120,s=[`<path d="M0 ${y}H${W}V${H}H0Z" fill="light-dark(#dfe8cf,#26351f)"/>`];
+  const g=Math.min(24,Math.floor(h/5));s.push(`<rect x="${x1-w/2}" y="${y-h}" width="${w}" height="${h}" rx="2" fill="#fffdf3" stroke="#b98d52" stroke-width="2"/>`);for(let i=1;i<g;i++)s.push(ln([x1-w/2+2,y-h*i/g],[x1+w/2-2,y-h*i/g],'#d9c39a',1));
+  s.push(pic[p](x2,y,44,L*U),tx(x1,y+z+8,'접은 종이',{s:z}),tx(x1,y+z*2+12,mm(v),{s:z+1,c:'var(--o)'}),tx(x2,y+z+8,nm,{s:z}),tx(x2,y+z*2+12,mm(L),{s:z+1,c:'var(--t)'}));
+  $('board').innerHTML=clip(s.join(''));$('on').textContent=n+'번';if(!A1.st)$('goal').innerHTML=`0.1 mm × ${pw(2,n)} = ${cs('o',mm(v))}`};
+ redraw=d;d();say('<b>두께 0.1 mm인 종이를 반으로 접고, 또 접고…</b><small>몇 번 접으면 두께가 <b>달까지</b> 닿을까요? 먼저 예상해 보세요. (달까지는 약 38만 km)</small>')}
+
+/* ---------- 2. 곱셈을 덧셈으로 ---------- */
+const RQ=[[2,3],[4,5],[3,8],[7,9]];
+let B2;
+function s2(){B2={log:0,q:0,a:0,b:3,ok:false,u:0};
+ page('위아래로 맞댄 두 자. 위쪽 자를 옆으로 민다',`<div class="msg" id="msg" role="status"></div><div class="opt" id="op" role="group" aria-label="답 고르기" hidden></div><button class="go" id="mo" hidden></button><div class="goal" id="goal"></div><div class="rg"><span>위쪽 자의 처음을 맞춘 곳 <output id="oa"></output></span><input type="range" id="rx" min="0" max="12" step="1" aria-label="위쪽 자의 위치"></div>${foot()}`);
+ $('rs').onclick=s2;$('rx').value=0;$('rx').oninput=e=>put(+e.target.value);
+ const G=()=>{const l=sm?16:34,w=W-2*l;return{l,w,P:B2.log?v=>l+w*Math.log10(v)/2:v=>l+w*v/20}};
+ const put=a=>{if(B2.ok){$('rx').value=B2.a;return}B2.a=clamp(B2.log,a,12);$('rx').value=B2.a;d();const[p,q]=RQ[B2.q];if(B2.ok||B2.a!==p)return;B2.ok=true;good();d();
+  if(!B2.log){say(`<b>보통 자 두 개면 덧셈이 돼요: 2 + 3 = 5</b><small>길이 2에 길이 3을 이어 붙였으니까요. 그런데 이 자로 <b>곱셈</b>도 할 수 있을까요? 눈금만 바꾸면 돼요!</small>`,'ok');return more('눈금을 로그로 바꾸기',toLog)}
+  say(`<b>잘 맞췄어요! 위쪽 자의 ${q} 바로 아래 수를 읽으면?</b><small>빨간 막대가 끝나는 곳의 아래쪽 눈금이에요.</small>`);const c=p*q;choose([c,c+(c>20?10:2),c-(c>20?10:1)].map(String),'큰 눈금은 10, 20, 30… 이에요. 빨간 표시의 바로 아래쪽 눈금을 읽어 보세요.',()=>{B2.done=true;d();const last=B2.q===RQ.length-1;last&&win();say(`<b>${p} × ${q} = ${c}</b><small>${B2.q?'':'똑같이 이어 붙였는데 이번에는 곱셈이 되었어요! '}눈금을 <b>log만큼의 길이</b>에 새겼기 때문이에요. ${nw(`log ${p} + log ${q} = log ${c}`)}, 곧 ${nw(`${Math.log10(p).toFixed(3)} + ${Math.log10(q).toFixed(3)} ≈ ${Math.log10(c).toFixed(3)}`)}.${last?'<br>이것이 <b>계산자</b>예요. 1600년대에 로그가 나오자 천문학자들은 길고 지루한 곱셈을 덧셈으로 바꾸었고, 계산자는 계산기가 나오기 전까지 300년 넘게 쓰였어요.':''}</small>`,'ok');last?more('크기 차이가 너무 클 때는?',()=>location.hash='scale'):more('다음 곱셈',()=>{B2.q++;ask()})})};
+ const toLog=async()=>{$('mo').hidden=true;run++;B2.log=1;B2.a=1;$('rx').min=1;$('rx').value=1;B2.ok=false;B2.q=0;d();await 0;ask('눈금이 바뀌었어요. 1, 10, 100이 같은 간격으로 있지요? ')};
+ const ask=(pre='')=>{B2.ok=B2.done=false;B2.a=1;$('rx').value=1;$('mo').hidden=$('op').hidden=true;const[p,q]=RQ[B2.q];B2.b=q;d();say(`<b>로그 자로 ${p} × ${q}를 해 봐요</b><small>${pre}위쪽 자를 밀어 <b>1을 아래쪽 자의 ${p}</b>에 맞추세요.</small>`)};
+ drag(p=>{const g=G(),x=p[0]-B2.gx,v=B2.log?10**((x-g.l)/g.w*2):(x-g.l)/g.w*20;put(Math.round(v))},p=>{const y=H*(sm?.42:.44);if(Math.abs(p[1]-y+26)>48)return false;const g=G();B2.gx=p[0]-g.P(Math.max(B2.log,B2.a));return true});
+ const d=()=>{const g=G(),s=[],{a,b,log}=B2,[p]=RQ[B2.q],y=H*(sm?.42:.44),h=sm?50:62,z=sm?13:17,o=g.P(a),off=o-g.l,X=v=>g.P(v)+off;
+  const ticks=(P,yy,dir)=>{const r=[];if(!log)for(let v=0;v<=20;v++)r.push([v,v%5===0||!sm&&v<=20,v%5===0?16:10]);else{for(let v=1;v<=10;v++)r.push([v,!sm||![7,9].includes(v)||v===b&&dir<0,v===1||v===10?18:13]);for(let v=11;v<20;v++)r.push([v,0,6]);for(let v=20;v<=100;v+=10)r.push([v,sm?[20,30,50,100].includes(v):v<=60||v===80||v===100,v===100?18:13]);for(let v=25;v<60;v+=10)r.push([v,0,6])}
+   return r.map(([v,t,k])=>{const x=P(v);return x>W+30?'':ln([x,yy],[x,yy+dir*k],'var(--ink)',k>12?2:1.3)+(t?tx(x,yy+dir*(k+(dir>0?z:5)),v,{s:z,c:v===b&&dir<0?'var(--o)':v===a&&dir>0?'var(--t)':'var(--ink)'}):'')}).join('')};
+  s.push(`<rect x="${g.l-12}" y="${y}" width="${g.w+24}" height="${h}" rx="6" fill="light-dark(#f3dfb4,#4b3d22)" stroke="#b98d52" stroke-width="2"/><rect x="${g.l-12+off}" y="${y-h}" width="${g.w+24}" height="${h}" rx="6" fill="light-dark(#fff1cf,#5b4a29)" stroke="#b98d52" stroke-width="2"/>`,ticks(g.P,y,1),ticks(X,y,-1));
+  s.push(tx(o,y-h-(sm?9:12),log?'위쪽 자의 1':'위쪽 자의 0',{s:z,c:'var(--t)',a:o<60?'start':'middle'}));
+  const bar=(x0,x1,yy,c,t)=>ln([x0,yy],[x1,yy],c,8)+tx((x0+x1)/2,yy+z+8,t,{s:z+1,c}),yy=y+h+(sm?24:36),zero=g.P(log);
+  if(B2.ok){const e=X(b);s.push(ln([e,y-14],[e,y+14],'var(--o)',5),ln([e,y+h+3],[e,yy-6],'var(--o)',3,'5 5'),bar(zero,o,yy,'var(--t)',log?`log ${a}`:a),bar(o,e,yy,'var(--o)',log?`log ${b}`:b));if(!log||B2.done)s.push(bar(zero,e,yy+(sm?40:56),'var(--h)',log?`log ${a*b}`:a+b))}else if(a>log)s.push(bar(zero,o,yy,'var(--t)',log?`log ${a}`:a));
+  $('board').innerHTML=clip(s.join(''));$('oa').textContent=a;$('goal').innerHTML=log?`${cs('t',p)} × ${cs('o',b)} = ${B2.done?cs('h',p*b):'?'}`:`${cs('t',2)} + ${cs('o',3)} = ${B2.ok?cs('h',5):'?'}`};
+ redraw=d;d();say('<b>자 두 개로 2 + 3을 해 봐요</b><small>위쪽 자를 오른쪽으로 밀어 <b>0을 아래쪽 자의 2</b>에 맞추세요. 그리고 위쪽 자의 3 아래를 보세요.</small>')}
+
+/* ---------- 3. 한 줄에 다 담기 ---------- */
+const SZ=[['태양의 지름',1.39e9,'#f5a300'],['지구의 지름',1.27e7,'#2d8fd2'],['63빌딩',249,'#c9962e'],['사람의 키',1.7,'#2d6fd2'],['개미',5e-3,'#7a3f2a'],['적혈구',8e-6,'#d8361f'],['바이러스',1e-7,'#168a63'],['원자',1e-10,'#7a3fb5']],SL=['139만 km','12,700 km','249 m','1.7 m','5 mm','1000분의 8 mm','1만분의 1 mm','1000만분의 1 mm'];
+let C3;
+function s3(){C3={t:0,st:0};
+ page('원자부터 태양까지의 크기를 나타낸 세로 눈금',`<div class="msg" id="msg" role="status"></div><div class="opt" id="op" role="group" aria-label="답 고르기" hidden></div><button class="go" id="mo" hidden></button><div class="row" id="md" role="group" aria-label="눈금 고르기"><button data-m="0">보통 눈금</button><button data-m="1">로그 눈금</button></div>${foot()}`);
+ $('rs').onclick=()=>{run++;s3()};const go=async m=>{run++;const a=C3.t;[...$('md').children].forEach((b,i)=>b.classList.toggle('on',i===m));beep(m?620:380,.2);const ok=await tween(900,u=>{C3.t=a+(m-a)*u;d()});if(!ok)return;if(m&&!C3.st){C3.st=1;good();say('<b>원자부터 태양까지 모두 한 줄에 보여요!</b><small>눈금을 0, 5억, 10억처럼 <b>더해 가지</b> 않고, 1, 10, 100처럼 <b>곱해 가며</b> 놓았어요. 로그 눈금에서 한 칸 올라가면 크기는 어떻게 될까요?</small>');q1()}};
+ $('md').onclick=e=>{const m=e.target.dataset.m;if(m!=null){au();go(+m)}};
+ const q1=()=>choose(['10배가 된다','10 m 커진다','2배가 된다'],'1 m 다음 눈금은 10 m, 그다음은 100 m예요.',()=>{say(`<b>맞아요, 한 칸에 10배!</b><small>눈금의 자리는 바로 log 값이에요. 1,000 m는 ${nw('log 1000 = 3')}칸, 0.01 m는 ${nw('log 0.01 = −2')}칸. 사람에서 지구까지는 약 7칸이에요. 지구의 지름은 사람 키의 몇 배쯤일까요?</small>`,'ok');choose([`${pw(10,7)}배 (1,000만 배)`,'7배','70배'],'한 칸마다 10배씩, 7번 곱해요.',()=>{win();say('<b>7칸이니 10을 7번 곱한 1,000만 배!</b><small>로그 눈금은 <b>크기 차이가 엄청난 것들</b>을 한눈에 견주게 해 줘요. 별의 밝기, 세균의 수, 감염병 환자 수 그래프에도 쓰여요.</small>','ok');more('생활 속의 로그 눈금',()=>location.hash='life')})});
+ const d=()=>{const t=C3.t,s=[],top=sm?22:34,bot=H-(sm?22:34),x=W*(sm?.3:.34),z=sm?13.5:17,L=v=>bot-(bot-top)*(Math.log10(v)+10.4)/20.4,N=v=>bot-(bot-top)*v/1.5e9,Y=v=>N(v)+(L(v)-N(v))*t;
+  s.push(ln([x,top-8],[x,bot+6],'var(--ax)',4));
+  const A=Math.max(0,1-t*2.2),B=Math.max(0,t*2.2-1.2);if(A)s.push(`<g opacity="${A}">${[0,5e8,1e9,1.5e9].map(v=>ln([x-9,N(v)],[x+9,N(v)],'var(--ax)',2.5)+tx(x-15,N(v)+5,v?(v/1e8)+'억 m':'0',{a:'end',s:z,c:'var(--ax)'})).join('')}</g>`);
+  if(B)s.push(`<g opacity="${B}">${Array.from({length:21},(_,i)=>i-10).map(e=>{const y=L(10**e),m=e%(sm?5:2)===0;return ln([x-(m?9:5),y],[x+(m?9:5),y],'var(--ax)',m?2.5:1.5)+(m?tx(x-15,y+5,e===0?'1 m':up('10',e<0?'−'+-e:e)+' m',{a:'end',s:z,c:'var(--ax)'}):'')}).join('')}</g>`);
+  SZ.forEach(([n,v,c],i)=>{const y=Y(v),o=i===0?1:clamp(0,t*2.2-1.2,1);s.push(`<circle cx="${x}" cy="${y}" r="${sm?6:8}" fill="${c}" stroke="var(--w1)" stroke-width="2"/>`);if(o)s.push(`<g opacity="${o}">${tx(x+18,y+5,`${n} <tspan font-size="84%" style="fill:var(--mute)">${SL[i]}</tspan>`,{a:'start',s:z+1})}</g>`)});
+  if(A)s.push(`<g opacity="${A}"><path d="M${x+14} ${bot-16}q10 0 10 8t10 8q-10 0-10 8t-10 8" fill="none" style="stroke:var(--o)" stroke-width="2.5"/>${tx(x+40,bot+(sm?-3:-2),'나머지 7개가 모두 여기!',{a:'start',s:z+1,c:'var(--o)'})}</g>`);
+  $('board').innerHTML=clip(s.join(''))};redraw=d;d();$('md').firstChild.classList.add('on');
+ say('<b>원자부터 태양까지 한 줄에 세워 봤어요</b><small>태양에 맞춰 눈금을 매겼더니 나머지는 <b>모두 0 근처에 뭉쳐</b> 구별할 수 없어요. 지구도 사람도 원자도요! 눈금을 로그로 바꿔 보세요.</small>')}
+
+/* ---------- 4. 소리와 지진 ---------- */
+const LF=[{nm:'지진의 규모',lo:5,hi:9,st:.5,f:v=>10**(1.5*(v-5)),u:'',b:'규모 5',c:['#d2371d','#ff8f75'],w:'에너지',s:{5:'물건이 떨어지는 지진',6:'약한 건물이 부서지는 지진',7:'큰 피해가 나는 강진',8:'도시가 무너지는 대지진',9:'2011년 동일본 대지진'}},{nm:'소리의 크기',lo:40,hi:110,st:5,f:v=>10**((v-40)/10),u:' dB',b:'40 dB',c:['#1f5fc4','#82b4ff'],w:'소리의 세기',s:{40:'조용한 도서관',60:'보통 대화',70:'시끄러운 거리',80:'지하철 안',100:'공사장 착암기',110:'공연장 스피커 앞'}}];
+let D4;
+function s4(){D4={k:0,v:5,ok:[0,0]};
+ page('기준이 되는 세기와 지금 세기를 원의 넓이로 견준 그림',`<div class="row" id="md" role="group" aria-label="고르기"><button data-m="0">지진</button><button data-m="1">소리</button></div><div class="msg" id="msg" role="status"></div><div class="opt" id="op" role="group" aria-label="답 고르기"></div><div class="rg" id="sl"><span><span id="nm"></span> <output id="ov"></output></span><input type="range" id="rx" aria-label="크기"></div><div class="goal" id="goal"></div><button class="go" id="mo" hidden></button>${foot()}`);
+ $('rs').onclick=s4;$('md').onclick=e=>{const m=e.target.dataset.m;if(m!=null){au();beep(500);D4.k=+m;ui()}};
+ const ui=()=>{const k=D4.k,F=LF[k],r=$('rx');[...$('md').children].forEach((b,i)=>b.classList.toggle('on',i===k));r.min=F.lo;r.max=F.hi;r.step=F.st;r.value=D4.v=F.lo;$('nm').textContent=F.nm;$('mo').hidden=true;r.oninput=e=>{D4.v=+e.target.value;d()};const on=D4.ok[k];$('sl').hidden=$('goal').hidden=!on;d();if(on)return after();
+  say(k?'<b>조용한 도서관(40 dB)과 보통 대화(60 dB), 소리의 세기는 몇 배 차이일까요?</b><small>숫자는 20 차이예요. 예상해 보세요.</small>':'<b>규모 7인 지진의 에너지는 규모 5의 몇 배일까요?</b><small>숫자로는 겨우 2 차이예요. 예상해 보세요.</small>');
+  choose(k?['100배','20배','1.5배']:['약 1,000배','2배','1.4배쯤'],k?'10 dB이 커질 때마다 세기가 10배가 돼요.':'규모가 1 커질 때마다 에너지가 약 32배가 돼요. 32배의 32배면?',()=>{D4.ok[k]=1;$('sl').hidden=$('goal').hidden=false;r.value=D4.v=k?60:7;d();after(1)})};
+ const after=n=>{const k=D4.k;say((k?'<b>10 dB마다 세기가 10배!</b><small>귀가 듣는 가장 작은 소리와 큰 소리는 세기가 1조 배나 차이 나요. 그대로 쓰면 0이 너무 많아서 로그로 줄여 0에서 120쯤의 수로 나타내요. 막대를 움직여 보세요.</small>':'<b>규모 1마다 에너지가 약 32배!</b><small>규모 2 차이는 32 × 32 ≈ 1,000배예요. 규모는 에너지의 로그로 만든 수라서, <b>조금 커 보여도 실제로는 엄청난 차이</b>예요. 막대를 움직여 보세요.</small>'),n?'ok':'');if(D4.ok[0]&&D4.ok[1])more('확인 문제 풀기',()=>location.hash='quiz');else more(k?'지진도 알아보기':'소리도 알아보기',()=>{D4.k=1-k;ui()})};
+ const d=()=>{const F=LF[D4.k],v=D4.v,m=F.f(v),s=[],z=sm?14:18,cy=H*(sm?.4:.46),RM=Math.min(H*(sm?.32:.36),W*.3),q=Math.sqrt(m),hid=!D4.ok[D4.k],rb=hid?RM*.3:m===1?RM*.55:RM,r0=hid?RM*.3:Math.max(.6,rb/q),x1=W*(sm?.17:.2),x2=W*(sm?.63:.64);
+  s.push(`<circle cx="${x1}" cy="${cy}" r="${r0}" fill="light-dark(${F.c})"/>`,r0<5?`<circle cx="${x1}" cy="${cy}" r="14" fill="none" stroke="var(--ax)" stroke-width="2" stroke-dasharray="4 4"/>`:'',`<circle cx="${x2}" cy="${cy}" r="${rb}" fill="light-dark(${F.c})" fill-opacity="${hid?.25:.85}"/>`,hid?tx(x2,cy+9,'?',{s:26}):'');
+  const yb=H-(sm?36:48);s.push(tx(x1,yb,F.b,{s:z}),tx(x1,yb+z+5,'기준',{s:z-1,c:'var(--mute)'}));const near=Object.keys(F.s).map(Number).filter(k=>k<=v).pop();s.push(tx(x2,yb,hid?(D4.k?'60 dB':'규모 7'):D4.k?v+' dB':'규모 '+v,{s:z+2}),hid?'':tx(x2,yb+z+6,F.s[near],{s:z-1,c:'var(--mute)'}));
+  $('board').innerHTML=clip(s.join(''));$('ov').textContent=v+F.u;$('goal').innerHTML=m===1?`기준과 같아요 (1배)`:`${F.w} ${cs('o','약 '+big(m)+'배')} <small class="nw">= 10<sup>${+Math.log10(m).toFixed(2)}</sup></small>`};
+ redraw=d;ui()}
+
+/* ---------- 5. 확인 문제 ---------- */
+const Q=[
+ [`${sub(2,16)}의 값은?`,['4','8','16','32'],'2를 4번 곱하면 16이에요. 로그는 ‘몇 번 곱했나’를 묻는 수예요.','2 × 2 × 2 × … 몇 번 곱해야 16이 되나요?'],
+ ['종이를 접어 두께가 처음의 64배가 되려면 몇 번 접어야 할까요?',['6번','32번','64번','8번'],`2를 6번 곱하면 64예요. ${sub(2,64)} = 6이지요.`,'한 번 접을 때마다 2배가 돼요. 2, 4, 8, 16…'],
+ ['log 1000의 값은? (밑은 10이에요)',['3','100','4','1000'],'10을 3번 곱하면 1,000이에요.','10을 몇 번 곱해야 할까요?'],
+ ['log 2 ≈ 0.30, log 3 ≈ 0.48일 때, log 6에 가장 가까운 것은?',['0.78','0.14','0.18','1.44'],'6 = 2 × 3이니 길이를 더해요. 0.30 + 0.48 = 0.78이에요.','계산자에서 2와 3의 막대를 어떻게 했나요?'],
+ ['로그 눈금에서 1과 10 사이의 간격은 100과 1000 사이의 간격과 견주면?',['같다','100배 좁다','10배 좁다','더 넓다'],'둘 다 10배 차이라서 간격이 같아요. 로그 눈금은 몇 배인지를 길이로 나타내요.','로그 눈금은 한 칸마다 몇 배였나요?'],
+ ['소리가 50 dB에서 80 dB로 커졌어요. 소리의 세기는 몇 배가 되었을까요?',['1,000배','30배','1.6배','300배'],'10 dB마다 10배이니 10 × 10 × 10 = 1,000배예요.','10 dB이 세 번 커졌어요.'],
+ ['옛 천문학자들이 로그를 크게 반긴 까닭은?',['복잡한 곱셈을 덧셈으로 바꿀 수 있어서','별의 수를 셀 수 있어서','망원경이 필요 없어져서','원주율을 구할 수 있어서'],'곱셈이 덧셈이 되니 계산 시간이 크게 줄었어요.','계산자가 무엇을 무엇으로 바꾸었나요?']];
+let Z;
+const dots=()=>Q.map((_,i)=>Z.d[i]?`<i class="${Z.d[i]===2?'so':''}">★</i>`:'★').join('');
+function s5(){Z={i:0,d:[]};redraw=()=>{};ask()}
+function ask(){const[q,o,w,h]=Q[Z.i];let miss=0;$('main').innerHTML=`<div class="quiz"><div class="dots" role="img" aria-label="${Q.length}문제 중 ${Z.i+1}번째">${dots()}</div><div class="qq">${q}</div><div class="ans">${mix(o.map((_,i)=>i)).map(i=>`<button data-i="${i}">${o[i]}</button>`).join('')}</div><div class="msg" id="msg" role="status"><small>하나를 골라 보세요.</small></div><button class="go" id="nx" hidden>${Z.i<Q.length-1?'다음 문제':'결과 보기'}</button></div>`;
+ document.querySelector('.ans').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;au();if(+b.dataset.i){miss++;b.className='x';b.disabled=true;lose();return say(`<b>다시 생각해 봐요</b><small>${h}</small>`,'no')}b.className='o';document.querySelectorAll('.ans button').forEach(x=>x.disabled=true);good();Z.d.push(miss?2:1);document.querySelector('.dots').innerHTML=dots();say(`<b>맞아요!</b><small>${w}</small>`,'ok');$('nx').hidden=false;$('nx').focus({preventScroll:true})};
+ $('nx').onclick=()=>{if(++Z.i<Q.length)return ask();win();const g=Z.d.filter(x=>x===1).length;$('main').innerHTML=`<div class="fin"><div class="dots big">${dots()}</div><h2>${Q.length}문제 중 ${g}문제를 한 번에 맞혔어요!</h2><p>로그는 몇 번 곱했는지를 묻는 수예요. 곱셈을 덧셈으로 바꾸고, 엄청난 크기 차이를 다루기 쉬운 수로 줄여 줘요.</p><div class="row"><button class="go" id="a1">다시 풀기</button><button class="go b" id="a2">처음 화면으로</button></div></div>`;$('a1').onclick=s5;$('a2').onclick=()=>location.hash='fold'}}
+
+const start=i=>{lv=i;run++;nav();scrollTo(0,0);[s1,s2,s3,s4,s5][i]()},route=()=>start(Math.max(0,LV.findIndex(l=>'#'+l[0]===location.hash)));
+addEventListener('hashchange',route);addEventListener('resize',()=>{if($('board')){size();redraw()}});route();
+}
+</script>
+<script src="fine.js" data-for="#rx"></script>
+<footer id="sm-home-space" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:center;padding:14px 72px;font-size:15px;font-weight:700;line-height:1.4;text-align:center">© 2026 springmk</footer>
+<a id="sm-home" href="https://springmk.net" aria-label="springmk 대문으로 가기" title="대문으로">
+<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
+</a>
+<style>
+#sm-home{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:2147483000;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#fffdf7;color:#1d2a22;border:1.5px solid rgb(29 42 34/.18);box-shadow:0 4px 14px -4px rgb(0 0 0/.35);text-decoration:none;transition:transform .15s,background .15s}
+#sm-home:hover{transform:scale(1.08);background:#2f7d4f;color:#fff}
+#sm-home:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+@media print{#sm-home{display:none}}
+@media (prefers-reduced-motion:reduce){#sm-home{transition:none}}
+</style>
+<style>@media(max-width:800px){body{position:relative}#sm-home{position:absolute!important}}</style>
+</body>
+</html>
