@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>표본으로 맞혀라 | 동적 수학 실험실</title>
+<meta name="description" content="속이 안 보이는 상자에서 구슬을 뽑아 모비율을 추정합니다. 신뢰구간을 그물처럼 던져 물고기(모비율)를 잡으며 신뢰도 95%의 뜻을 확인하고, 문제와 게임으로 연습합니다.">
+<link rel="canonical" href="https://lab.springmk.net/sample.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="동적 수학 실험실">
+<meta property="og:title" content="표본으로 맞혀라 | 동적 수학 실험실">
+<meta property="og:description" content="속이 안 보이는 상자에서 구슬을 뽑아 모비율을 추정합니다. 신뢰구간을 그물처럼 던져 물고기(모비율)를 잡으며 신뢰도 95%의 뜻을 확인하고, 문제와 게임으로 연습합니다.">
+<meta property="og:url" content="https://lab.springmk.net/sample.html">
+<meta name="claude:search" content="속이 안 보이는 상자에서 구슬을 뽑아 모비율을 추정하는 확률과 통계 실험. 표본비율의 분포를 점으로 쌓고, 신뢰구간을 연못에 던지는 그물로 보여 주며 신뢰도 95%의 뜻과 표본의 크기에 따른 너비 변화를 확인한다. 신뢰구간 계산 문제와 구슬 600개로 숨은 물고기 다섯 마리를 잡는 순위 게임 포함.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f0e4,#1a1712);--paper:light-dark(#fffdf8,#24201a);--ink:light-dark(#14213d,#e6ecf6);--mute:light-dark(#5a6680,#9aa8c0);--line:light-dark(#d5deeb,#3a3a44);--x:light-dark(#1f5fc4,#7fb0ff);--y:light-dark(#c8402a,#ff9b82);--sun:#ffc93a;--ok:light-dark(#0f7a5c,#4fd1a5);--okbg:light-dark(#dff5ea,#123328);--nobg:light-dark(#ffe4db,#43231a);--w1:light-dark(#d8eefa,#12283a);--w2:light-dark(#a9d3ea,#0c1c2b);--wink:light-dark(#173a55,#cfe6f5);--wline:light-dark(#9cc4da,#2c4a60);--dot:light-dark(#2463b8,#86b6ff);--net:light-dark(#0c6b4f,#5fdcb0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+button{font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;padding:0 12px;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}button:focus-visible,a:focus-visible,svg:focus-visible{outline:3px solid #2f6fd6;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tb{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:8px 14px;padding:8px max(3vw,12px);background:var(--bg);border-bottom:1px solid var(--line);min-height:62px}
+.tb a{flex:none;min-height:44px;display:flex;align-items:center;padding:0 13px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-size:15px;font-weight:700;white-space:nowrap}
+.tb .home{border-radius:10px}.tb b{font:600 19px "Noto Serif KR",serif}.tb nav{display:flex;gap:6px;margin-left:auto;overflow-x:auto;padding:3px}.tb nav a{border-radius:99px}.tb nav a[aria-current]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,390px);gap:10px 22px;max-width:1180px;margin:auto;padding:14px max(3vw,12px) 0;grid-template-rows:auto auto 1fr}
+#board{display:block;width:100%;height:calc(100dvh - 96px);min-height:420px;max-height:760px;border-radius:18px;background:linear-gradient(var(--w1),var(--w2));border:3px solid var(--wline)}#board.low{height:98px;min-height:0}#board.mid{height:min(460px,calc(100dvh - 96px))}
+.side{display:grid;gap:10px;align-content:start}.tray{height:104px;border-radius:14px;background:#5b4632;border:4px solid #8a6a48;padding:2px 4px;display:grid;place-items:center;overflow:hidden}.tray p{margin:0;color:#fff6e4;font-size:15px;text-align:center}
+.set{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.set span{font-weight:700;font-size:15px;flex-basis:100%;margin-bottom:-4px}.set button{flex:1;padding:0 4px}.set .on{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700}
+.go{border:0;background:var(--sun);color:#3d1b00;font:400 19px Jua,sans-serif;min-height:52px;box-shadow:0 4px 0 #b97900}.go:active{translate:0 3px;box-shadow:0 1px 0 #b97900}.row2{display:flex;gap:9px;margin-bottom:4px}.row2 .go{flex:1}.row2 .b{background:#8fd3f4;color:#0d2c40;box-shadow:0 4px 0 #3d86ab}
+.rg{display:grid;gap:2px;font-weight:700;font-size:15px}.rg output{font:400 22px/1 Jua,sans-serif;color:var(--y)}.rg input{width:100%;height:40px;accent-color:#d98e00;margin:0;touch-action:pan-y}
+.v{font:italic 600 1.08em "Noto Serif KR","Times New Roman",serif}
+.quiz{grid-column:1/-1;width:min(100%,760px);margin:auto;display:grid;gap:13px}.qq{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-size:18px;line-height:1.75}.qq small{display:block;color:var(--mute);font-size:15px}.ans{display:grid;grid-template-columns:1fr 1fr;gap:9px}.ans button{min-height:58px;font-size:17px;font-weight:500;padding:8px 12px;border-width:2px;line-height:1.45}.ans .x{border-color:#e8432b;text-decoration:line-through}.ans .o{opacity:1;background:var(--okbg);border-color:var(--ok);font-weight:700}
+.rt{font-size:1.5em;line-height:1;vertical-align:middle}.rd{display:inline-block;border-top:1.5px solid;vertical-align:middle;margin-top:2px}
+.nets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.nets button{display:grid;gap:2px;padding:10px 2px;min-height:92px;border:2px solid var(--wline);place-content:center;font-size:14px;line-height:1.3}.nets b{font:400 19px Jua,sans-serif}.nets em{font-style:normal;font-weight:700;color:var(--y)}
+@keyframes drop{from{transform:translateY(-60px);opacity:0}}
+#board text{font-family:"Noto Sans KR",system-ui,sans-serif;font-weight:700}
+.hud{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-weight:700}.stars{letter-spacing:1px}.stars i{font-style:normal;font-size:22px;line-height:1;color:var(--line)}.stars .ok{color:#0f9a6c}.stars .so{color:#e0a100}.stars .now{color:var(--ink)}
+.hud output{font:400 24px/1 Jua,sans-serif;color:var(--y)}.hud button{margin-left:auto;font-size:14px}
+.bar{flex-basis:100%;height:10px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--y)}
+.msg{border-radius:12px;background:var(--paper);border:1px solid var(--line);padding:10px 14px;min-height:74px;display:grid;align-content:center}.msg.ok{background:var(--okbg);border-color:transparent}.msg.no{background:var(--nobg);border-color:transparent}.msg b{font-size:17px}.msg small{font-size:14.5px;line-height:1.45}
+.f{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.25;margin:0 3px}.f i{font-style:normal;padding:0 4px;white-space:nowrap}.f i+i{border-top:1.5px solid}.w{font-size:15px;line-height:2.5}
+.more{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.more button{flex:1;font-size:15px}
+.end{text-align:center;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:30px 18px;grid-column:1/-1}.end h2{font:400 clamp(28px,5vw,42px)/1.2 Jua,sans-serif;margin:0;color:var(--y)}.end .st{font-size:52px;line-height:1.2;color:#d99a00;letter-spacing:6px}.end ul{display:inline-block;text-align:left;margin:4px 0 12px;padding-left:20px}.end .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.end .go{border:0;background:var(--sun);color:#3d1b00;font:400 20px Jua,sans-serif;min-height:54px;padding:0 24px;box-shadow:0 4px 0 #b97900}.end .go+button{min-height:54px}
+.join{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:end;margin:14px 0 6px;text-align:left}.join label{display:grid;gap:3px;font-weight:700;font-size:15px}.join input{font:inherit;font-size:18px;min-height:54px;width:min(62vw,210px);border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px}.join .rm{width:110px}.join input:focus-visible{outline:3px solid #2f6fd6}
+.king{display:inline-grid;gap:0;background:light-dark(#fff1bf,#4a3a10);border-radius:16px;padding:12px 26px;margin:12px 0}.king b{font:400 27px/1.3 Jua,sans-serif}.king svg{width:54px;margin:auto}
+.rank{width:min(100%,460px);margin:4px auto 14px;border-collapse:collapse;font-variant-numeric:tabular-nums}.rank td,.rank th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}.rank th{font-size:13.5px;font-weight:500;color:var(--mute)}.rank td:nth-child(2),.rank th:nth-child(2){text-align:left;overflow-wrap:anywhere}.rank tr>:first-child{text-align:center}.rank td:first-child{text-align:center;font-weight:700}.rank .me{background:var(--okbg);font-weight:700}
+.tabs{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:6px 0}.tabs .on{background:var(--ink);color:var(--paper)}.note{font-size:14px;color:var(--mute)}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:9px;padding-top:9px}#board{height:max(300px,calc(100dvh - 500px));min-height:0}#board.mid{height:170px}.side .row2{order:1}.side .set{order:2}.side .rg,#ctl{order:3}.side .more{order:4}.more button{padding:0 4px;font-size:14.5px}.hud{gap:4px 10px;font-size:15px}.hud output{font-size:21px}.hud button{padding:0 8px}#board.low{height:98px}.side{gap:8px}.tray{height:84px}.msg{min-height:66px;padding:8px 12px}.set span{flex-basis:auto;margin:0 2px 0 0;font-size:14px}.go{min-height:48px}.rg input{height:34px}.qq{font-size:17px;padding:12px 14px}.ans button{font-size:16px}.tb{position:static;flex-wrap:wrap;padding-block:6px}.tb b{flex:1}.tb nav{margin:0;flex-basis:100%;flex-wrap:wrap;gap:5px;overflow:visible;padding:0}.tb nav a{flex:1 1 40%;justify-content:center;padding:0 6px;min-height:42px}}
+@media(max-width:480px){.ans{grid-template-columns:1fr}.ans button{min-height:50px}}
+</style>
+</head>
+<body>
+<header class="tb"><a class="home" href="index.html" title="동적 수학 실험실로 돌아가기">← 실험실</a><b>표본으로 맞혀라</b><nav id="nav" aria-label="단계"></nav></header>
+<main id="main"></main>
+<script>
+{
+const $=id=>document.getElementById(id),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),one=a=>a[R(0,a.length-1)],N=v=>v<0?'−'+-v:''+v,PT=p=>`(${N(p[0])}, ${N(p[1])})`,same=(a,b)=>a[0]===b[0]&&a[1]===b[1],wait=ms=>new Promise(r=>setTimeout(r,still?Math.min(ms,250):ms));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const LV=[{h:'draw',name:'표본 뽑기'},{h:'net',name:'그물 던지기'},{h:'quiz',name:'신뢰구간 문제'},{h:'game',name:'그물 게임'}],TOTAL=8;
+let lv=0,run=0,k=0,score=0,miss=0,tries=0,q=null,dots=[],log={},best=load('net-best',{});
+/* ---------- 순위 ----------
+   RANK_URL에 Apps Script 웹 앱 주소(.../exec)를 넣으면 모든 기기의 점수가 한 순위표에 모입니다. 비워 두면 이 기기 안에서만 순위를 매깁니다. */
+const RANK_URL='';
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),clean=t=>String(t).replace(/[^가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9 ]/g,'').replace(/\s+/g,' ').trim().slice(0,8),cleanR=t=>String(t).replace(/[^가-힣a-zA-Z0-9-]/g,'').slice(0,6);
+let me=load('fly-me',{nick:'',room:''}),rank=[],rankAll=!!RANK_URL,period='today',rkErr='';
+const dayKey=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(t);
+/* 별명마다 가장 높은 점수 하나씩, 높은 순서로 */
+function top10(list){const m=new Map();list.forEach(r=>{const k=r.nick+'|'+r.room,o=m.get(k);if(!o||r.score>o.score)m.set(k,r)});return[...m.values()].sort((a,b)=>b.score-a.score||a.t-b.t)}
+const local=()=>{const d=dayKey(Date.now());return top10(load('net-rank',[]).filter(r=>(period==='all'||dayKey(r.t)===d)&&(!me.room||r.room===me.room))).slice(0,10)};
+async function api(body){const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);try{const r=await fetch(RANK_URL,{method:'POST',body:JSON.stringify(body),signal:c.signal}),j=await r.json();if(!j.ok)throw new Error(j.error);return j}finally{clearTimeout(t)}}
+async function getRank(){if(RANK_URL)try{rank=(await api({action:'top',room:me.room,period})).top;rankAll=true;return}catch(e){}rankAll=false;rank=local()}
+async function putRank(sc,c){rkErr='';const r={nick:me.nick,room:me.room,score:sc,caught:c,t:Date.now()};const L=load('net-rank',[]);L.push(r);save('net-rank',top10(L).slice(0,200));if(RANK_URL)try{rank=(await api({action:'save',nick:r.nick,room:r.room,score:sc,caught:c,period})).top;rankAll=true;return}catch(e){if(/별명/.test(e.message)){rkErr=e.message;save('net-rank',load('net-rank',[]).filter(o=>o.nick!==r.nick))}}rankAll=false;rank=local()}
+const CROWN='<svg viewBox="0 0 60 40" aria-hidden="true"><path d="M6 34L2 10l15 10L30 3l13 17 15-10-4 24z" fill="#ffc93a" stroke="#a86f00" stroke-width="3" stroke-linejoin="round"/><circle cx="30" cy="25" r="3.5" fill="#e2553a"/></svg>';
+const isMe=r=>r.nick===me.nick&&(r.room||'')===me.room;
+function rankBox(){const w=rank[0],wh=me.room?esc(me.room)+' ':'';return `${w?`<div class="king">${CROWN}<span>${wh}${period==='today'?'오늘의':'역대'} 그물왕</span><b>${esc(w.nick)}</b><span>${w.score}점 · ${w.caught}마리 잡음</span></div>`:`<p>${period==='today'?'오늘은 아직 기록이 없어요. 첫 번째 그물왕이 되어 보세요!':'아직 기록이 없어요.'}</p>`}
+ <div class="tabs"><button data-p="today" class="${period==='today'?'on':''}">오늘</button><button data-p="all" class="${period==='all'?'on':''}">전체 기간</button></div>
+ ${rank.length?`<table class="rank"><thead><tr><th>순위</th><th>별명</th><th>잡은 물고기</th><th>점수</th></tr></thead><tbody>${rank.map((r,i)=>`<tr class="${isMe(r)?'me':''}"><td>${i+1}</td><td>${esc(r.nick)}${r.room&&!me.room?` <small>(${esc(r.room)})</small>`:''}</td><td>${r.caught}</td><td>${r.score}</td></tr>`).join('')}</tbody></table>`:''}<p class="note">${rankAll?'모든 기기의 점수를 모은 순위예요.':rkErr?esc(rkErr)+' 다른 별명으로 다시 도전해 주세요.':RANK_URL?'지금은 서버에 연결되지 않아 이 기기의 순위를 보여 줘요.':'이 기기에서 한 사람들끼리의 순위예요.'}</p>`}
+function wireRank(){const b=$('rk');if(b)b.onclick=async e=>{const p=e.target.dataset.p;if(!p)return;period=p;await getRank();if($('rk')===b)b.innerHTML=rankBox()}}
+/* ---------- 소리 ---------- */
+let ac,snd=load('net-snd',true);const au=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();return snd}catch(e){return false}};
+function beep(f,d=.12,at=0,type='triangle',v=.08){if(!snd||!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+/* ---------- 공통 ---------- */
+const f3=v=>String(+v.toFixed(3)),f4=v=>String(+v.toFixed(4)),PH='<i class="v">p̂</i>',P='<i class="v">p</i>',KS={80:1.28,95:1.96,99:2.58};
+const draw=(p,n)=>{const a=new Uint8Array(n);let c=0;for(let i=0;i<n;i++)if(Math.random()<p)a[i]=1,c++;return{a,c,n,h:c/n}},net=(h,n,c)=>{const s=Math.sqrt(h*(1-h)/n),m=KS[c]*s;return{h,n,c,s,m,lo:h-m,hi:h+m}},hidden=()=>R(16,84)/100;
+const say=(h,c='')=>{$('msg').className='msg '+c;$('msg').innerHTML=h},sndBtn=()=>`<button id="snd">${snd?'소리 켬':'소리 끔'}</button>`,wireSnd=()=>{$('snd').onclick=e=>{snd=!snd;save('net-snd',snd);e.target.textContent=snd?'소리 켬':'소리 끔';au();beep(660)}};
+const chips=(id,label,list,cur,unit)=>`<div class="set" id="${id}" role="group" aria-label="${label}"><span>${label}</span>${list.map(v=>`<button data-v="${v}" class="${v===cur?'on':''}" aria-pressed="${v===cur}">${v}${unit}</button>`).join('')}</div>`;
+const wireChips=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;au();beep(520,.04);$(id).querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});f(+b.dataset.v)};
+const fish=(x,y,c='#ff9d2e',s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-9 0L-19-8V8z" fill="${c}" stroke="#7a3d00" stroke-width="1.4" stroke-linejoin="round"/><ellipse rx="13" ry="8.5" fill="${c}" stroke="#7a3d00" stroke-width="1.4"/><path d="M-2-6Q3 0-2 6" fill="none" stroke="#7a3d00" stroke-width="1.2"/><circle cx="6.5" cy="-2" r="2.6" fill="#fff"/><circle cx="7.3" cy="-2" r="1.3" fill="#14213d"/></g>`;
+let W=600,H=400;const L0=14,X=(v,l=L0)=>l+(W-l-14)*v;
+function size(min=300){const b=$('board').getBoundingClientRect();W=Math.max(280,Math.round(b.width-6));H=Math.max(min,Math.round(b.height-6));$('board').setAttribute('viewBox',`0 0 ${W} ${H}`)}
+const axis=(y,l=L0)=>`<path d="M${X(0,l)} ${y}H${X(1,l)}" stroke="var(--wink)" stroke-width="2"/>${Array.from({length:11},(_,i)=>`<path d="M${X(i/10,l)} ${y-4}v8" stroke="var(--wink)" stroke-width="1.5"/>${i%2&&W<520?'':`<text x="${X(i/10,l)}" y="${y+19}" text-anchor="middle" font-size="13" fill="var(--wink)">${f3(i/10)}</text>`}`).join('')}`;
+/* 뽑은 구슬 상자 */
+function tray(d){const el=$('tray');if(!d){el.innerHTML='<p>구슬이 아주 많이 든 상자예요. 속은 보이지 않아요.</p>';return}
+ const w=el.clientWidth-16,h=el.clientHeight-12;let z=Math.min(22,Math.sqrt(w*h/d.n)),c;for(;;z-=.1){c=Math.floor(w/z);if(Math.ceil(d.n/c)*z<=h)break}
+ const a=['',''];d.a.forEach((v,i)=>a[v]+=`M${((i%c+.5)*z).toFixed(1)} ${((Math.floor(i/c)+.5)*z).toFixed(1)}h0`);
+ el.innerHTML=`<svg width="${w}" height="${h}" role="img" aria-label="구슬 ${d.n}개 중 빨간 구슬 ${d.c}개"><g stroke-linecap="round" stroke-width="${z*.82}" fill="none"><path d="${a[0]}" stroke="#fff6e4"/><path d="${a[1]}" stroke="#f0492f"/></g></svg>`}
+/* ---------- 1. 표본 뽑기 ---------- */
+const NS=[10,50,200,1000];let A;
+function s1(){A={p:hidden(),n:50,rows:NS.map(()=>[]),g:.5,open:false,last:null};
+ $('main').innerHTML=`<svg id="board" role="img" aria-label="표본비율을 쌓은 점그림"></svg><div class="side"><div class="tray" id="tray"></div><div class="msg" id="msg" role="status"></div>
+ ${chips('cn','표본의 크기',NS,A.n,'개')}<div class="row2"><button class="go" id="d1">한 번 뽑기</button><button class="go b" id="d20">20번 뽑기</button></div>
+ <label class="rg"><span>내 추정 <output id="go">0.50</output></span><input type="range" id="g" min="0" max="100" value="50" aria-label="빨간 구슬의 비율 추정"></label>
+ <div class="more"><button id="op">상자 열기</button><button id="nw">새 상자</button>${sndBtn()}</div></div>`;
+ wireSnd();wireChips('cn',v=>{A.n=v});tray();say(`<b>상자 속 빨간 구슬의 비율(모비율)은 얼마일까요?</b><small>일부만 뽑아 표본비율 ${PH}을 구하고, 점이 쌓이는 모습으로 추정해 보세요.</small>`);
+ const go=async m=>{const id=run;au();for(let i=0;i<m;i++){const d=draw(A.p,A.n),r=A.rows[NS.indexOf(A.n)];A.last=[NS.indexOf(A.n),d.h];r.push(d.h);if(r.length>400)r.shift();tray(d);p1();beep(380+d.h*500,.05,0,'sine',.05);say(`<b>${d.n}개 중 빨간 구슬 ${d.c}개: ${PH} = ${f3(d.h)}</b><small>${r.length<8?'같은 상자인데도 뽑을 때마다 조금씩 달라져요. 더 뽑아 보세요.':`${d.n}개씩 ${r.length}번 뽑았고, ${PH}은 ${f3(Math.min(...r))}부터 ${f3(Math.max(...r))}까지 나왔어요.`}</small>`);if(m>1){await wait(45);if(id!==run)return}}};
+ let b=0;const once=async m=>{if(b)return;b=1;$('d1').disabled=$('d20').disabled=true;const id=run;await go(m);if(id!==run)return;b=0;$('d1').disabled=$('d20').disabled=false};
+ $('d1').onclick=()=>once(1);$('d20').onclick=()=>once(20);$('g').oninput=e=>{A.g=e.target.value/100;$('go').textContent=A.g.toFixed(2);p1()};
+ $('nw').onclick=()=>start(0);$('op').onclick=()=>{au();A.open=true;p1();const e=Math.abs(A.g-A.p),t=A.rows.flat().length;beep(e<=.03?880:440,.3);say(`<b>모비율은 ${f3(A.p)}! 내 추정과의 차이는 ${f3(e)}</b><small>${e<=.03?'아주 정확해요. ':e<=.08?'꽤 가까워요. ':t<5?'표본을 더 뽑고 추정해 보세요. ':'점이 가장 많이 모인 곳을 보세요. '}표본의 크기가 클수록 점들이 모비율 가까이에 모여요.</small>`,e<=.08?'ok':'no')};size(300);p1()}
+function p1(){const l=W<520?54:64,ax=H-30,rh=(ax-12)/4,s=[];
+ NS.forEach((n,i)=>{const y=12+rh*(i+1),b=new Map();s.push(`<path d="M${X(0,l)} ${y-3}H${X(1,l)}" stroke="var(--wline)"/><text x="${l-8}" y="${y-rh/2+4}" text-anchor="end" font-size="${W<520?13:15}" fill="var(--wink)">${n}개</text>`);
+  A.rows[i].forEach(h=>{const k=Math.round(X(h,l)/7);b.set(k,(b.get(k)||0)+1)});const mx=Math.max(1,...b.values()),st=Math.min(6.4,(rh-14)/mx);b.forEach((c,k)=>{for(let j=0;j<c;j++)s.push(`<circle cx="${k*7}" cy="${y-7-j*st}" r="3.2"/>`)});
+  if(A.last&&A.last[0]===i)s.push(`<circle cx="${X(A.last[1],l)}" cy="${y-7}" r="5" fill="#f0492f" stroke="#fff" stroke-width="1.5"/>`)});
+ const gx=X(A.g,l);s.push(axis(ax,l),`<path d="M${gx} 8V${ax}" stroke="#b97900" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M${gx-8} 2h16l-8 11z" fill="#ffc93a" stroke="#b97900" stroke-width="1.5"/>`);
+ if(A.open){const x=X(A.p,l);s.push(`<path d="M${x} 24V${ax}" stroke="#f0492f" stroke-width="3"/>${fish(x,20)}`)}
+ $('board').innerHTML=`<g fill="var(--dot)">${s.join('')}</g>`}
+/* ---------- 2. 그물 던지기 ---------- */
+let B={p:.4,n:200,c:95,hide:false,list:[],t:0,hit:0};
+function s2(){B.list=[];B.t=B.hit=0;B.hide=false;
+ $('main').innerHTML=`<svg id="board" role="img" aria-label="신뢰구간을 나타내는 그물들"></svg><div class="side"><div class="hud"><span>던진 그물 <output id="o1">0</output></span><span>잡은 그물 <output id="o2">0</output></span><span><output id="o3">–</output></span></div><div class="msg" id="msg" role="status"></div>
+ ${chips('cn','표본의 크기',[50,200,800],B.n,'개')}${chips('cc','신뢰도',[80,95,99],B.c,'%')}
+ <label class="rg"><span>모비율 ${P} <output id="go">${B.p.toFixed(2)}</output></span><input type="range" id="g" min="20" max="80" value="${B.p*100}" aria-label="모비율"></label>
+ <div class="row2"><button class="go" id="t1">1개 던지기</button><button class="go b" id="t100">100개 던지기</button></div><div class="more"><button id="hd">물고기 숨기기</button><button id="cl">지우기</button>${sndBtn()}</div></div>`;
+ wireSnd();const info=()=>say(`<b>물고기(모비율)는 가만히 있고, 그물(신뢰구간)이 움직여요.</b><small>표본 ${B.n}개를 뽑을 때마다 ${PH} ± ${KS[B.c]}√(${PH}(1−${PH})/${B.n}) 만큼 그물을 펼쳐요.</small>`),clr=()=>{B.list=[];B.t=B.hit=0;info();p2()};
+ wireChips('cn',v=>{B.n=v;clr()});wireChips('cc',v=>{B.c=v;clr()});$('g').oninput=e=>{B.p=e.target.value/100;$('go').textContent=B.p.toFixed(2);clr()};$('cl').onclick=clr;
+ const th=()=>{const d=draw(B.p,B.n),t=net(d.h,B.n,B.c);t.ok=t.lo<=B.p&&B.p<=t.hi;B.list.unshift(t);if(B.list.length>120)B.list.pop();B.t++;if(t.ok)B.hit++;return t};
+ const tell=t=>{const w=`너비 ${f3(2*t.m)}`;if(B.hide)return say(`<b>${f3(t.lo)} ≤ ${P} ≤ ${f3(t.hi)}</b><small>실제 조사에서는 모비율을 몰라요. 이 그물이 잡았는지 알 수 없지만, 이런 그물을 많이 던지면 약 ${B.c}%가 잡아요.</small>`);
+  B.t<20?say(`<b>${t.ok?'잡았어요!':'놓쳤어요!'} ${f3(t.lo)} ≤ ${P} ≤ ${f3(t.hi)}</b><small>${w} · ${t.ok?'그물 안에 모비율이 들어 있어요.':'표본이 한쪽으로 치우쳐서 그물이 모비율을 벗어났어요.'}</small>`,t.ok?'ok':'no'):say(`<b>${B.t}개 중 ${B.hit}개가 잡았어요: ${(B.hit/B.t*100).toFixed(1)}%</b><small>신뢰도 ${B.c}%는 그물을 아주 많이 던지면 약 ${B.c}%가 모비율을 포함한다는 뜻이에요. 최근 그물의 ${w}</small>`)};
+ $('t1').onclick=()=>{au();const t=th();p2(true);tell(t);B.hide?beep(440,.1):t.ok?beep(784,.15):beep(180,.22,0,'sawtooth',.05)};
+ let b=0;$('t100').onclick=async()=>{if(b)return;b=1;au();const id=run;$('t100').disabled=$('t1').disabled=true;for(let i=0;i<20;i++){let t;for(let j=0;j<5;j++)t=th();p2();beep(400+i*18,.03,0,'sine',.04);tell(t);await wait(45);if(id!==run)return}b=0;$('t100').disabled=$('t1').disabled=false};
+ $('hd').onclick=()=>{B.hide=!B.hide;$('hd').textContent=B.hide?'물고기 보이기':'물고기 숨기기';p2();B.list[0]?tell(B.list[0]):info()};info();size(300);p2()}
+const bar=(t,y,hide,big)=>{const c=hide?'var(--dot)':t.ok?'var(--net)':'#e8432b',a=Math.max(X(0),X(t.lo)),b=Math.min(X(1),X(t.hi)),h=big?9:hide||t.ok?3:4;return`<g class="${big?'new':''}"><path d="M${a} ${y}H${b}" stroke="${c}" stroke-width="${big?6:hide||t.ok?2.4:3.6}"/><path d="M${a} ${y-h}v${2*h}M${b} ${y-h}v${2*h}" stroke="${c}" stroke-width="${big?3:1.8}"/><circle cx="${X(t.h)}" cy="${y}" r="${big?5:2.6}" fill="${c}"/></g>`};
+function p2(anim){const ax=H-30,x=X(B.p),s=[axis(ax)];
+ if(!B.hide)s.push(`<path d="M${x} 34V${ax}" stroke="#ff9d2e" stroke-width="3" stroke-opacity=".75"/>${fish(x,20)}<text x="${x+(B.p>.7?-26:24)}" y="25" text-anchor="${B.p>.7?'end':'start'}" font-size="14" fill="var(--wink)">모비율 ${f3(B.p)}</text>`);else s.push(`<text x="${W/2}" y="26" text-anchor="middle" font-size="15" fill="var(--wink)">모비율은 어디에 있을까요?</text>`);
+ const room=ax-66;B.list.slice(0,Math.floor(room/9)).forEach((t,i)=>s.push(i?bar(t,62+i*9+6,B.hide):bar(t,50,B.hide,true)));
+ $('board').innerHTML=s.join('');if(anim&&!still){const g=$('board').querySelector('.new');g.style.animation='drop .25s ease-out'}
+ $('o1').textContent=B.t;$('o2').textContent=B.hide?'?':B.hit;$('o3').textContent=B.hide||!B.t?'–':(B.hit/B.t*100).toFixed(1)+'%'}
+/* ---------- 3. 신뢰구간 문제 ---------- */
+const NICE=[[100,.5],[100,.2],[100,.8],[100,.1],[100,.9],[100,.36],[100,.64],[150,.4],[150,.6],[400,.5],[400,.2],[400,.8],[400,.1],[400,.36],[600,.4],[600,.6],[900,.1],[900,.9],[900,.2],[1600,.5],[1600,.2],[2100,.3],[2400,.4]].filter(([n,h])=>n!==900||h!==.2);
+const rt=(a,b)=>`<span class="rt">√</span><span class="rd"><span class="f"><i>${a}</i><i>${b}</i></span></span>`,IV=(h,m)=>`${f4(h-m)} ≤ ${P} ≤ ${f4(h+m)}`;
+const ctx=(n,h)=>one([`어느 학교 학생 ${n}명을 임의추출하여 조사했더니 ${Math.round(n*h)}명이 아침을 먹는다고 답했어요.`,`어느 도시의 고등학생 ${n}명을 임의추출했더니 ${Math.round(n*h)}명이 안경을 썼어요.`,`공장에서 만든 구슬 ${n}개를 임의추출했더니 빨간 구슬이 ${Math.round(n*h)}개였어요.`]);
+let used=[];
+function make(k){
+ const pick=()=>{let z;do z=one(NICE);while(used.includes(z)||k&&Math.min(z[1],1-z[1])<5.16*Math.sqrt(z[1]*(1-z[1])/z[0]));used.push(z);return z};
+ if(k===0){const[n,h]=pick(),s=Math.sqrt(h*(1-h)/n);return{q:`${ctx(n,h)} 표본비율 ${PH}으로 구한 <b>표준편차 ${rt(`${PH}(1−${PH})`,'n')}</b>의 값은?`,a:[[f4(s)],[f4(s*s),'제곱근을 빠뜨렸어요','분수를 계산한 다음 √를 씌워야 해요.'],[f4(Math.sqrt(h*(1-h))),'표본의 크기로 나누지 않았어요',`${PH}(1−${PH})를 n = ${n}으로 나눈 뒤 √를 씌워요.`],[f4(Math.sqrt(h/n)),'(1−p̂)을 곱하지 않았어요','분자는 p̂ × (1−p̂)이에요.']],ok:`${PH} = ${f3(h)}이므로 ${rt(`${f3(h)} × ${f3(1-h)}`,n)} = ${f4(s)}`}}
+ if(k<4){const[n,h]=pick(),c=k===3?99:95,K=KS[c],s=Math.sqrt(h*(1-h)/n),o=c===95?2.58:1.96;return{t:net(h,n,c),q:`${ctx(n,h)} 모비율 ${P}의 <b>신뢰도 ${c}%</b>의 신뢰구간은?<small>P(|Z| ≤ ${K}) = 0.${c}</small>`,a:[[IV(h,K*s)],[IV(h,s),`${K}을 곱하지 않았어요`,`표준편차에 ${K}을 곱한 만큼 양쪽으로 펼쳐요.`],[IV(h,o*s),`신뢰도 ${c===95?99:95}%의 값을 썼어요`,`신뢰도 ${c}%에서는 ${K}을 써요.`],[IV(h,2*K*s),'너비를 두 번 더했어요','가운데 p̂에서 한쪽으로 표준편차의 '+K+'배만 가요.']],ok:`${f3(h)} ± ${K} × ${rt(`${f3(h)} × ${f3(1-h)}`,n)} = ${f3(h)} ± ${K} × ${f4(s)} = ${f3(h)} ± ${f4(K*s)}`}}
+ if(k===4)return{q:'모비율을 신뢰도 95%로 추정했어요. <b>‘신뢰도 95%’의 뜻</b>으로 알맞은 것은?',a:[['같은 방법으로 신뢰구간을 많이 만들면 약 95%가 모비율을 포함한다.'],['표본의 95%가 이 신뢰구간 안에 있다.','표본이 아니라 모비율을 잡는 그물이에요','신뢰구간은 모비율이 있을 만한 범위예요.'],['표본을 다시 뽑으면 표본비율의 95%가 이 구간에 들어간다.','다음 표본비율을 예측하는 구간이 아니에요','움직이는 것은 신뢰구간이고, 잡으려는 것은 모비율이에요.'],['모비율이 95%라는 뜻이다.','모비율의 값이 아니에요','95%는 그물을 던지는 방법이 얼마나 믿을 만한지를 나타내요.']],ok:'물고기(모비율)는 가만히 있고, 표본을 뽑을 때마다 그물(신뢰구간)이 달라져요.'};
+ if(k===5){const m=one([4,9]),r=Math.sqrt(m);return{q:`신뢰도는 그대로 두고 <b>표본의 크기를 ${m}배</b>로 늘렸어요. ${PH}이 같다면 신뢰구간의 너비는?`,a:[[`1/${r}배가 된다.`],[`1/${m}배가 된다.`,'제곱근을 빠뜨렸어요','n이 √ 안에 있어요.'],[`${r}배가 된다.`,'반대로 생각했어요','표본이 크면 더 정확해져서 그물이 좁아져요.'],['변하지 않는다.','너비에는 n이 들어 있어요','너비는 √n에 반비례해요.']],ok:`너비 = 2 × k × ${rt(`${PH}(1−${PH})`,'n')} 이므로 √${m} = ${r}로 나눈 값이 돼요.`}}
+ if(k===6)return{q:`같은 표본으로 <b>신뢰도만 95%에서 99%로</b> 높이면 신뢰구간은?`,a:[['너비가 넓어진다.'],['너비가 좁아진다.','반대로 생각했어요','더 확실하게 잡으려면 그물이 커야 해요.'],['너비는 같고 가운데가 옮겨진다.','가운데는 표본비율이에요','표본이 같으니 가운데는 그대로예요.'],['아무것도 달라지지 않는다.','곱하는 값이 달라져요','1.96이 2.58로 바뀌어요.']],ok:'1.96 대신 2.58을 곱하니 약 1.3배 넓어져요. 확실하게 잡으려면 그물이 넓어야 해요.'};
+ const[w,n]=one([[.196,100],[.098,400],[.049,1600],[.392,25]]);return{q:`${PH} = 0.5일 때, 신뢰도 95%의 신뢰구간의 너비가 <b>${w} 이하</b>가 되게 하려고 해요. 표본의 크기 n의 최솟값은?`,a:[[String(n)],[String(n/4),'한쪽 폭만 생각했어요','너비는 양쪽을 더한 2 × 1.96 × 표준편차예요.'],[String(Math.sqrt(n)),'제곱을 하지 않았어요','√n의 값을 구했으니 제곱해야 n이에요.'],[String(n*4),'너비를 두 번 나눴어요','너비 전체가 '+w+' 이하이면 돼요.']],ok:`2 × 1.96 × ${rt('0.5 × 0.5','n')} = 1.96 ÷ √n ≤ ${w} 이므로 √n ≥ ${Math.sqrt(n)}, n ≥ ${n}`}}
+function s3(){k=score=miss=0;dots=[];log={};used=[];
+ $('main').innerHTML=`<div class="quiz"><div class="hud" id="hud"></div><div class="qq" id="qq"></div><div class="ans" id="ans"></div><svg id="board" class="low" hidden></svg><div class="msg" id="msg" role="status" hidden></div><div class="row2"><button class="go" id="nx" hidden>다음 문제</button></div></div>`;ask()}
+function hud3(){$('hud').innerHTML=`<span class="stars" role="img" aria-label="${TOTAL}문제 중 ${k+1}번째">${Array.from({length:TOTAL},(_,i)=>`<i class="${dots[i]||(i===k?'now':'')}">●</i>`).join('')}</span><span>점수 <output>${score}</output></span>${sndBtn()}`;wireSnd()}
+function ask(){q=make(k);tries=0;hud3();$('msg').hidden=$('nx').hidden=true;$('board').toggleAttribute('hidden',true);$('qq').innerHTML=q.q;
+ const o=q.a.map((a,i)=>[a,i]).sort(()=>Math.random()-.5);$('ans').innerHTML=o.map(([a,i])=>`<button data-i="${i}">${a[0]}</button>`).join('');scrollTo({top:0});
+ $('ans').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||dots[k])return;au();const i=+b.dataset.i;$('msg').hidden=false;
+  if(i){tries++;miss++;b.disabled=true;b.classList.add('x');const w=q.a[i];log[w[1]]=(log[w[1]]||0)+1;beep(170,.25,0,'sawtooth',.05);say(`<b>${w[1]}.</b><small>${w[2]}</small>`,'no');return}
+  const g=tries?5:10;score+=g;dots[k]=tries?'so':'ok';b.classList.add('o');$('ans').querySelectorAll('button').forEach(x=>x.disabled=true);[660,880,1170].forEach((f,i)=>beep(f,.16,i*.08,'square',.05));say(`<b>맞았어요! +${g}점</b><small class="w">${q.ok}</small>`,'ok');hud3();
+  if(q.t){$('board').toggleAttribute('hidden',false);const r=$('board').getBoundingClientRect();W=Math.round(r.width-6);H=92;$('board').setAttribute('viewBox',`0 0 ${W} 92`);$('board').innerHTML=axis(60)+bar({...q.t,ok:true},34,false,true)+`<text x="${X(q.t.h)}" y="18" text-anchor="middle" font-size="14" fill="var(--wink)">${f3(q.t.h)}</text>`}
+  $('nx').hidden=false;$('nx').textContent=k===TOTAL-1?'결과 보기':'다음 문제';$('nx').onclick=()=>{k++;k>=TOTAL?end3():ask()};$('nx').scrollIntoView({block:'nearest'})}}
+function end3(){const st=miss===0?3:miss<=3?2:1;best[2]=Math.max(best[2]||0,st);save('net-best',best);nav();const top=Object.entries(log).sort((a,b)=>b[1]-a[1]).slice(0,3);
+ $('main').innerHTML=`<div class="end"><h2>${st===3?'완벽해요!':'모두 풀었어요!'}</h2><div class="st" role="img" aria-label="별 ${st}개">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>점수 <b>${score}점</b> · ${TOTAL}문제 중 ${dots.filter(d=>d==='ok').length}문제를 한 번에 맞혔어요.</p>${top.length?`<p><b>이 실수를 조심해요</b></p><ul>${top.map(([w,n])=>`<li>${w} (${n}번)</li>`).join('')}</ul>`:''}<div class="row"><button class="go" id="nx">그물 게임 하기</button><button id="re">다시 풀기</button></div></div>`;
+ [523,659,784,1047].forEach((f,i)=>beep(f,.22,i*.11,'square',.05));$('nx').onclick=()=>location.hash='#game';$('re').onclick=()=>start(2);scrollTo({top:0})}
+/* ---------- 4. 그물 게임 ---------- */
+const RD=5,TOT=600,MIN=30,pts=t=>Math.max(10,Math.round(150-300*2*t.m));let G;
+async function lobby(){const id=run;
+ $('main').innerHTML=`<div class="end"><h2>그물 게임</h2><p>숨은 물고기(모비율) ${RD}마리를 잡아요. 구슬은 모두 합쳐 <b>${TOT}개</b>만 뽑을 수 있어요.<br>그물이 <b>좁을수록 점수가 높지만</b>, 놓치면 0점이에요.</p>
+ <form class="join" id="jf"><label>별명<input id="nick" maxlength="8" autocomplete="off" placeholder="1~8글자" required></label><label>반 (선택)<input id="room" class="rm" maxlength="6" autocomplete="off" placeholder="예: 1-3"></label><button class="go">시작!</button></form><p class="note" id="jm">실명 대신 별명을 쓰세요. 반을 넣으면 같은 반끼리 순위를 봐요.</p><div id="rk"></div></div>`;
+ $('nick').value=me.nick;$('room').value=me.room;
+ $('jf').onsubmit=e=>{e.preventDefault();const n=clean($('nick').value);if(!n){$('jm').textContent='별명에는 한글, 영어, 숫자만 쓸 수 있어요.';$('nick').focus();return}me={nick:n,room:cleanR($('room').value)};save('fly-me',me);au();play()};
+ $('room').onchange=async()=>{me.room=cleanR($('room').value);await getRank();if($('jf')&&id===run)$('rk').innerHTML=rankBox()};
+ await getRank();if(id===run&&$('rk')){$('rk').innerHTML=rankBox();wireRank()}}
+function play(){run++;G={r:0,left:TOT,sc:0,hit:0};
+ $('main').innerHTML=`<svg id="board" class="mid" role="img" aria-label="그물을 던지는 연못"></svg><div class="side"><div class="hud" id="hud"></div><div class="tray" id="tray"></div><div class="msg" id="msg" role="status"></div><div id="ctl"></div></div>`;
+ const id=run;getRank().then(()=>{if(id===run&&$('hud')&&lv===3)hud4()});if(innerWidth<821)scrollTo({top:$('hud').getBoundingClientRect().top+scrollY-6});size(150);round()}
+function hud4(){$('hud').innerHTML=`<span>${Math.min(G.r+1,RD)} / ${RD}마리</span><span>남은 구슬 <output>${G.left}</output></span><span>점수 <output>${G.sc}</output></span>${sndBtn()}${rank[0]?`<span class="note" style="flex-basis:100%;order:9">1위 ${esc(rank[0].nick)} ${rank[0].score}점</span>`:''}`;wireSnd()}
+function round(){G.p=hidden();G.d=G.t=null;const mx=G.left-MIN*(RD-1-G.r),df=G.r===RD-1?mx:Math.min(mx,Math.round(G.left/(RD-G.r)/10)*10);hud4();tray();p4();
+ say(`<b>구슬을 몇 개 뽑을까요?</b><small>많이 뽑으면 그물이 좁고 정확해지지만, 다음 물고기에 쓸 구슬이 줄어요.</small>`);
+ $('ctl').innerHTML=`<label class="rg"><span>뽑을 구슬 <output id="go">${df}</output>개</span><input type="range" id="g" min="${MIN}" max="${mx}" step="10" value="${df}" aria-label="뽑을 구슬 수"></label><div class="row2"><button class="go" id="dr">뽑기</button></div>`;
+ $('g').oninput=e=>$('go').textContent=e.target.value;
+ $('dr').onclick=()=>{au();const n=+$('g').value;do G.d=draw(G.p,n);while(!G.d.c||G.d.c===n);G.left-=n;tray(G.d);hud4();p4();beep(520,.1);
+  say(`<b>${n}개 중 빨간 구슬 ${G.d.c}개: ${PH} = ${f3(G.d.h)}</b><small>어떤 그물을 던질까요? 신뢰도가 높으면 잘 잡히지만 점수가 낮아요.</small>`);
+  $('ctl').innerHTML=`<div class="nets">${[80,95,99].map(c=>{const t=net(G.d.h,n,c);return`<button data-c="${c}"><b>${c}% 그물</b><span>너비 ${f3(2*t.m)}</span><em>잡으면 ${pts(t)}점</em></button>`}).join('')}</div>`;
+  $('ctl').firstChild.onclick=e=>{const b=e.target.closest('button');if(b)cast(+b.dataset.c)};
+  $('ctl').firstChild.onpointerover=e=>{const b=e.target.closest('button');if(b&&!G.t&&e.pointerType==='mouse')p4(net(G.d.h,G.d.n,+b.dataset.c))}}}
+async function cast(c){if(G.t)return;au();const id=run,t=G.t=net(G.d.h,G.d.n,c);$('ctl').querySelectorAll('button').forEach(b=>b.disabled=true);p4(t,true);beep(320,.25,0,'sine',.07);await wait(800);if(id!==run)return;
+ t.ok=t.lo<=G.p&&G.p<=t.hi;const g=t.ok?pts(t):0;G.sc+=g;if(t.ok)G.hit++;p4(t,false,true);hud4();t.ok?[660,880,1170].forEach((f,i)=>beep(f,.16,i*.08,'square',.05)):beep(160,.35,0,'sawtooth',.05);
+ say(`<b>${t.ok?`잡았어요! +${g}점`:'놓쳤어요! 0점'}</b><small>${f3(t.lo)} ≤ ${P} ≤ ${f3(t.hi)}, 실제 모비율은 ${f3(G.p)}예요.${t.ok?'':` 신뢰도 ${c}% 그물도 100번 중 ${100-c}번쯤은 놓쳐요.`}</small>`,t.ok?'ok':'no');
+ $('ctl').innerHTML=`<div class="row2"><button class="go" id="nx">${G.r===RD-1?'결과 보기':'다음 물고기'}</button></div>`;$('nx').onclick=()=>{au();G.r++;G.r>=RD?endGame():round()}}
+function p4(t,anim,open){const ax=H-30,y=Math.round(ax*.62),s=[axis(ax)];let lab='';
+ if(!open)s.push(`<text x="${W/2}" y="28" text-anchor="middle" font-size="15" fill="var(--wink)">${G.d?'':'물고기가 어딘가에 숨어 있어요'}</text>`);
+ if(G.d){const x=X(G.d.h);if(!t)s.push(`<circle cx="${x}" cy="${y}" r="6" fill="var(--dot)"/>`);lab=`<text x="${Math.max(52,Math.min(W-52,x))}" y="${y+27}" text-anchor="middle" font-size="14" fill="var(--wink)" stroke="var(--w1)" stroke-width="5" paint-order="stroke">표본비율 ${f3(G.d.h)}</text>`}
+ if(open){const x=X(G.p);s.push(`<path d="M${x} 32V${ax}" stroke="#ff9d2e" stroke-width="3"/>${fish(x,19)}`)}s.push(lab);if(t)s.push(bar(t,y,!open,true));
+ $('board').innerHTML=s.join('');if(anim&&!still)$('board').querySelector('.new').style.animation='drop .5s ease-in'}
+async function endGame(){run++;const id=run,sc=G.sc,c=G.hit;
+ const page=b=>`<div class="end"><h2>${esc(me.nick)}: ${sc}점!</h2><p>물고기 ${RD}마리 중 <b>${c}마리</b>를 잡았어요.</p>${b}<div class="row"><button class="go" id="re">다시 도전</button><button id="who">다른 사람이 하기</button></div></div>`,wire=()=>{$('re').onclick=()=>{au();play()};$('who').onclick=()=>{me.nick='';start(3);$('nick').focus()}};
+ $('main').innerHTML=page('<p class="note">순위를 확인하는 중이에요…</p>');wire();[523,659,784,1047].forEach((f,i)=>beep(f,.22,i*.11,'square',.05));scrollTo({top:0});
+ if(sc>0)await putRank(sc,c);else await getRank();if(id!==run)return;
+ const at=rank.findIndex(isMe),mine=at>=0&&rank[at].score===sc,m=sc<=0?'이번에는 모두 놓쳤어요. 더 넓은 그물을 던져 보세요!':at===0&&mine?'축하해요! <b>최고 점수, 새로운 그물왕이에요!</b>':mine?`지금 <b>${at+1}위</b>예요. 1위까지 ${rank[0].score-sc+1}점 더!`:at>=0?`내 최고 기록은 ${rank[at].score}점(${at+1}위)이에요.`:rank[0]?`1위는 ${rank[0].score}점이에요. 10위 안에 도전해 봐요!`:'';
+ $('main').innerHTML=page(`<p>${m}</p><div id="rk">${rankBox()}</div>`);wire();wireRank()}
+/* ---------- 이동 ---------- */
+function start(i){lv=i;run++;nav();scrollTo({top:0});[s1,s2,s3,lobby][i]()}
+function nav(){$('nav').innerHTML=LV.map((l,i)=>`<a href="#${l.h}"${i===lv?' aria-current="page"':''}>${i<3?i+1+'. ':''}${l.name}${i===2&&best[2]?' '+'★'.repeat(best[2]):''}</a>`).join('')}
+function route(){const i=LV.findIndex(l=>'#'+l.h===location.hash);start(i<0?0:i)}
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const b=$('board');if(!b||lv===2)return;size(lv===3?150:300);lv===0?p1():lv===1?p2():p4(G.t,false,!!$('nx'))},150)});
+addEventListener('hashchange',route);route();
+}
+</script>
+<footer id="sm-home-space" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:center;padding:14px 72px;font-size:15px;font-weight:700;line-height:1.4;text-align:center">© 2026 springmk</footer>
+<a id="sm-home" href="https://springmk.net" aria-label="springmk 대문으로 가기" title="대문으로">
+<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
+</a>
+<style>
+#sm-home{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:2147483000;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#fffdf7;color:#1d2a22;border:1.5px solid rgb(29 42 34/.18);box-shadow:0 4px 14px -4px rgb(0 0 0/.35);text-decoration:none;transition:transform .15s,background .15s}
+#sm-home:hover{transform:scale(1.08);background:#2f7d4f;color:#fff}
+#sm-home:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+@media print{#sm-home{display:none}}
+@media (prefers-reduced-motion:reduce){#sm-home{transition:none}}
+</style>
+<style>@media(max-width:800px){body{position:relative}#sm-home{position:absolute!important}}</style>
+</body>
+</html>
