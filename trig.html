@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>삼각비가 뭐니? | 동적 수학 실험실</title>
+<meta name="description" content="각은 그대로 두고 직각삼각형의 크기만 바꾸며 변의 비가 일정함을 확인합니다. sin, cos, tan의 뜻을 변 찾기 게임으로 익히고, 특수한 각의 표를 채운 뒤 나무와 등대의 높이를 재어 봅니다.">
+<link rel="canonical" href="https://lab.springmk.net/trig.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="동적 수학 실험실">
+<meta property="og:title" content="삼각비가 뭐니? | 동적 수학 실험실">
+<meta property="og:description" content="각은 그대로 두고 직각삼각형의 크기만 바꾸며 변의 비가 일정함을 확인합니다. sin, cos, tan의 뜻을 변 찾기 게임으로 익히고, 특수한 각의 표를 채운 뒤 나무와 등대의 높이를 재어 봅니다.">
+<meta property="og:url" content="https://lab.springmk.net/trig.html">
+<meta name="claude:search" content="중학교 3학년 삼각비 실험. 각은 그대로 두고 직각삼각형의 크기만 바꾸며 변의 비가 일정함을 확인하고, sin, cos, tan의 뜻을 돌려 놓은 삼각형에서 변을 눌러 익힌다. 반지름이 1인 원에서 각을 0도부터 90도까지 움직이고, 30, 45, 60도의 값을 정삼각형과 정사각형의 반쪽으로 찾은 뒤 나무와 등대의 높이를 잰다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--o:light-dark(#d2371d,#ff8f75);--j:light-dark(#1f5fc4,#82b4ff);--h:light-dark(#7a3fb5,#c9a0f5);--t:light-dark(#0c7a58,#4fd1a5);--dim:light-dark(#b9c4d2,#46505f);--tri:light-dark(#ffffffb0,#ffffff10);--ax:light-dark(#56697f,#9fb3c8);--w1:light-dark(#fbfdff,#142434);--w2:light-dark(#e3eff9,#0d1a27);--wl:light-dark(#9cc4da,#2c4a60);--bg:light-dark(#f6f0e4,#1a1712);--paper:light-dark(#fffdf8,#24201a);--ink:light-dark(#14213d,#e6ecf6);--mute:light-dark(#5a6680,#9aa8c0);--line:light-dark(#d5deeb,#3a3a44);--sun:#ffc93a;--ok:light-dark(#0f7a5c,#4fd1a5);--okbg:light-dark(#dff5ea,#123328);--nobg:light-dark(#ffe4db,#43231a);--sw:light-dark(#0c7a58,#4fd1a5);--st:light-dark(#b8541a,#ffac70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+button{font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;padding:0 12px;touch-action:manipulation}
+button:disabled{cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #2f6fd6;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tb{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:8px 14px;padding:8px max(3vw,12px);background:var(--bg);border-bottom:1px solid var(--line);min-height:62px}
+.tb a{flex:none;min-height:44px;display:flex;align-items:center;padding:0 13px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-size:15px;font-weight:700;white-space:nowrap}
+.tb .home{border-radius:10px}.tb b{font:600 19px "Noto Serif KR",serif}.tb nav{display:flex;gap:6px;margin-left:auto}.tb nav a{border-radius:99px}.tb nav a[aria-current]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,390px);gap:12px 22px;max-width:1180px;margin:auto;padding:14px max(3vw,12px) 0;align-items:start}
+.side{display:grid;gap:10px}.msg{border-radius:12px;background:var(--paper);border:1px solid var(--line);padding:11px 15px}.msg.ok{background:var(--okbg);border-color:transparent}.msg.no{background:var(--nobg);border-color:transparent}.msg b{font-size:17px}.msg small{display:block;font-size:15px;line-height:1.55}
+.go{border:0;background:var(--sun);color:#3d1b00;font:400 19px Jua,sans-serif;min-height:54px;box-shadow:0 4px 0 #b97900;margin-bottom:4px}.go:active{translate:0 3px;box-shadow:0 1px 0 #b97900}.go.b{background:#8fd3f4;color:#0d2c40;box-shadow:0 4px 0 #3d86ab}.go:disabled{opacity:.45}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.row{display:flex;flex-wrap:wrap;gap:7px}.row button{flex:1 1 0;min-width:max-content;padding:0 8px}.row .on{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700}
+#board{display:block;width:100%;height:calc(100dvh - 96px);min-height:420px;max-height:600px;border-radius:18px;background:linear-gradient(var(--w1),var(--w2));border:3px solid var(--wl);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#board text{font-family:"Noto Sans KR",system-ui,sans-serif;font-weight:700;paint-order:stroke;stroke:var(--w1);stroke-width:4px;stroke-linejoin:round;pointer-events:none}#board .nh{stroke:none}
+.f{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.2;margin:0 3px}.f i{font-style:normal;padding:0 4px}.f i+i{border-top:1.5px solid var(--ink)}.f u{display:block;width:34px;height:30px;border:2px dashed var(--mute);border-radius:7px;margin:3px auto;text-decoration:none}
+.rr{position:relative;display:inline-block;white-space:nowrap;padding-left:.56em;line-height:1.05}.rr>svg{position:absolute;left:0;top:0;width:.58em;height:100%;overflow:visible}.rr>.h{position:absolute;opacity:0;font-size:1px}.rr>span{display:inline-block;line-height:1.02;border-top:.085em solid;padding:.06em .1em 0 .05em}
+.rg{display:grid;gap:2px;font-weight:700;font-size:15px}.rg output{font:400 22px/1 Jua,sans-serif;color:var(--o)}.rg input{width:100%;height:40px;accent-color:#d98e00;margin:0;touch-action:pan-y}
+.row.big button{font-weight:700;font-size:19px;min-height:54px}.goal{background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:8px 14px;font-weight:700;font-size:21px;text-align:center}.goal .tv{display:inline-block;font-size:16px;margin:0 6px;white-space:nowrap}
+.t{width:100%;border-collapse:collapse;background:var(--paper);border-radius:12px;overflow:hidden;font-variant-numeric:tabular-nums;text-align:center;font-size:15px}.t th,.t td{padding:6px 2px;border-bottom:1px solid var(--line)}.t thead th{font-size:13.5px}.t td:nth-child(n+4){font-weight:700}.t .now{background:light-dark(#fff1bf,#4a3a10)}
+.nt{margin:4px 2px 0;font-size:13.5px;color:var(--mute)}.t.sp{table-layout:fixed}.t.sp tr>:first-child{width:52px}.t.sp td{padding:3px;font-weight:700}.t.sp thead th,.t.sp tbody th{font-size:16px}.t.sp button{width:100%;min-height:58px;padding:2px;font-weight:700;font-size:17px;border-style:dashed;border-width:2px;color:var(--mute)}.t.sp .ok{border-style:solid;border-color:var(--ok);background:var(--okbg);color:var(--ink)}.t.sp .on{border-color:#e0a100;box-shadow:0 0 0 2px #ffc93a}
+.vals{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.vals button{padding:2px;min-height:58px;font-weight:700;font-size:17px;background:var(--sun);color:#3d1b00;border:0;box-shadow:0 3px 0 #b97900;--ink:#3d1b00}
+.v3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.v3>div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;display:grid;gap:3px;align-content:start}.v3 b{color:var(--c);font-size:15px}.v3 output{font:400 25px/1.1 Jua,sans-serif}.v3 small{font-size:14px;min-height:38px;display:grid;place-content:center;grid-auto-flow:column;align-items:center}.v3 .bar{height:9px;border-radius:9px;background:var(--line);overflow:hidden}.v3 .bar i{display:block;height:100%;background:var(--c)}
+.in{background:var(--sun);color:#3d1b00;border:0;font:400 17px Jua,sans-serif;padding:0 16px;margin-top:6px;justify-self:start}.side .row .on{background:var(--ink)}
+.dots{letter-spacing:3px;font-size:22px;line-height:1;color:var(--line)}.dots i{font-style:normal;color:#0f9a6c}.dots .so{color:#e0a100}.dots.big{font-size:40px}
+.fin{grid-column:1/-1;width:min(100%,700px);margin:auto;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:28px 18px;text-align:center}.fin h2{font:400 clamp(24px,5vw,34px)/1.3 Jua,sans-serif;margin:8px 0}.fin p{font-weight:500}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);padding-top:9px;gap:10px}.tb{position:static;flex-wrap:wrap;padding-block:6px}.tb b{flex:1}.tb nav{margin:0;flex-basis:100%;flex-wrap:wrap;gap:5px}.tb nav a{flex:1 1 auto;min-width:max-content;justify-content:center;padding:0 11px;min-height:42px}#board{height:clamp(250px,calc(100dvh - 470px),330px);min-height:0}.side{gap:8px}.msg{padding:9px 13px}.rg input{height:36px}.goal{font-size:19px}.t.sp button{min-height:50px}.vals button{min-height:52px}}
+</style>
+</head>
+<body>
+<header class="tb"><a class="home" href="index.html" title="동적 수학 실험실로 돌아가기">← 실험실</a><b>삼각비가 뭐니?</b><nav id="nav" aria-label="단계"></nav></header>
+<main id="main"></main>
+<script>
+{
+const $=id=>document.getElementById(id),still=matchMedia('(prefers-reduced-motion: reduce)').matches,R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),one=a=>a[R(0,a.length-1)],mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const LV=[['same','크기가 달라도'],['name','sin·cos·tan'],['circle','각을 바꾸면'],['special','특수한 각'],['height','높이 재기']];
+/* 변의 색은 모든 화면에서 같다: o 높이, j 밑변, h 빗변 */
+const K={o:'var(--o)',j:'var(--j)',h:'var(--h)'},NM={o:'높이',j:'밑변',h:'빗변'},F={sin:['o','h'],cos:['j','h'],tan:['o','j']},rad=d=>d*Math.PI/180,FN={sin:d=>Math.sin(rad(d)),cos:d=>Math.cos(rad(d)),tan:d=>Math.tan(rad(d))};
+const cs=(k,t)=>`<span style="color:${K[k]}">${t??NM[k]}</span>`,fr=(a,b)=>`<span class="f"><i>${a}</i><i>${b}</i></span>`,rt=t=>`<span class="rr"><svg viewBox="0 0 58 100" preserveAspectRatio="none" aria-hidden="true"><path d="M3 62L15 54L32 94L54 4.3H58" fill="none" stroke="currentColor" stroke-width="8.5" stroke-linejoin="round"/></svg><i class="h">√</i><span>${t}</span></span>`,rule=f=>fr(cs(F[f][0]),cs(F[f][1]));
+let lv=0,run=0,ac,snd=load('trig-snd',true),W=600,H=400,sm=false;
+const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}};
+const beep=(f,d=.12,at=0)=>{if(!snd||!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)};
+const good=()=>[660,880].forEach((f,i)=>beep(f,.16,i*.1)),win=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.22,i*.09)),lose=()=>[300,230].forEach((f,i)=>beep(f,.22,i*.14));
+const sndBtn=()=>`<button id="snd">소리 ${snd?'켬':'끔'}</button>`,wireSnd=()=>{$('snd').onclick=()=>{snd=!snd;save('trig-snd',snd);$('snd').textContent='소리 '+(snd?'켬':'끔');au();beep(660)}};
+const say=(h,c='')=>{$('msg').className='msg '+c;$('msg').innerHTML=h},foot=(b='')=>`<div class="row">${b}${sndBtn()}</div>`;
+const nav=()=>$('nav').innerHTML=LV.map(([h,n],i)=>`<a href="#${h}"${i===lv?' aria-current="page"':''}>${i+1}. ${n}</a>`).join('');
+let redraw=()=>{};
+const size=()=>{const b=$('board');if(!b)return;W=b.clientWidth||340;H=b.clientHeight||280;sm=W<480;b.setAttribute('viewBox',`0 0 ${W} ${H}`)};
+const page=(label,side,top='')=>{$('main').innerHTML=`<div>${top}<svg id="board" role="img" aria-label="${label}"></svg></div><div class="side">${side}</div>`;wireSnd();size()};
+
+/* ---------- 그리기 ---------- */
+const tx=(x,y,t,o={})=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${o.s||16}" text-anchor="${o.a||'middle'}" style="fill:${o.c||'var(--ink)'}">${t}</text>`;
+/* √ 가 들어갈 수 있는 길이 표시: 'r3' → √3 */
+const len=(x,y,v,o={})=>{const s=o.s||17,pre=o.pre?o.pre+' ':'';if(!/^r/.test(v))return tx(x,y,pre+v,o);const n=v.slice(1),w=s*.62+s*.6*n.length,pw=o.pre?s*.95*o.pre.length+s*.3:0,X=x-(w+pw)/2+pw;return(o.pre?tx(X-s*.3,y,o.pre,{...o,a:'end'}):'')+`<path d="M${X} ${y-s*.32}l${s*.12}-${s*.08} ${s*.18} ${s*.4} ${s*.26}-${s*.95}h${s*.6*n.length+s*.12}" fill="none" style="stroke:${o.c||'var(--ink)'};paint-order:normal" stroke-width="${s*.095}" stroke-linejoin="round"/>`+tx(X+s*.62,y,n,{...o,a:'start'})};
+const V=(p,q)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1])||1;return[(q[0]-p[0])/d,(q[1]-p[1])/d,d]};
+/* P={A,B,C}, B가 직각. o.lab 변 이름표, o.col 변 색, o.w 굵기, o.ang 각 이름 */
+function tri(P,o={}){const{A,B,C}=P,G=[(A[0]+B[0]+C[0])/3,(A[1]+B[1]+C[1])/3],S={j:[A,B],o:[B,C],h:[A,C]},s=[],col=o.col||K,u=V(B,A),v=V(B,C),k=Math.min(15,u[2]*.22,v[2]*.22),p=V(A,B),q=V(A,C),r=Math.min(sm?26:36,p[2]*.4,q[2]*.4),cr=p[0]*q[1]-p[1]*q[0];
+ s.push(`<path d="M${A}L${B}L${C}Z" fill="${o.fill||'var(--tri)'}"/><path d="M${A}L${A[0]+p[0]*r} ${A[1]+p[1]*r}A${r} ${r} 0 0 ${cr>0?1:0} ${A[0]+q[0]*r} ${A[1]+q[1]*r}Z" fill="#ffc93a" fill-opacity=".6" stroke="#c98500" stroke-width="2"/><path d="M${B[0]+u[0]*k} ${B[1]+u[1]*k}l${v[0]*k} ${v[1]*k}L${B[0]+v[0]*k} ${B[1]+v[1]*k}" fill="none" stroke="var(--ax)" stroke-width="2"/>`);
+ for(const c of['j','o','h']){const[a,b]=S[c];s.push(`<path d="M${a}L${b}" style="stroke:${col[c]}" stroke-width="${o.w&&o.w[c]||5}" stroke-linecap="round"/>`)}
+ const bx=p[0]+q[0],by=p[1]+q[1],bl=Math.hypot(bx,by)||1;if(o.ang)s.push(tx(A[0]+bx/bl*(r+(sm?17:22)),A[1]+by/bl*(r+(sm?17:22))+5,o.ang,{s:sm?14:17}));
+ if(o.vx!==0)for(const n of['A','B','C']){const e=V(G,P[n]);s.push(tx(P[n][0]+e[0]*(sm?14:18),P[n][1]+e[1]*(sm?14:18)+6,n,{s:sm?16:19,c:n==='A'?'var(--ink)':'var(--mute)'}))}
+ if(o.lab)for(const c of['j','o','h']){const t=o.lab[c];if(t==null)continue;const[a,b]=S[c],m=[(a[0]+b[0])/2,(a[1]+b[1])/2],d=V(a,b);let n=[-d[1],d[0]];if(n[0]*(m[0]-G[0])+n[1]*(m[1]-G[1])<0)n=[-n[0],-n[1]];const z=o.ls||(sm?16:20),wd=[...String(t)].reduce((x,ch)=>x+(/[가-힣]/.test(ch)?.95:.6),0)*z/2,off=10+Math.abs(n[0])*wd+Math.abs(n[1])*z*.5;s.push(len(m[0]+n[0]*off,m[1]+n[1]*off+z*.36,String(t),{s:z,c:col[c]==='var(--dim)'?'var(--mute)':col[c]}))}
+ if(o.hit)for(const c of['h','j','o']){const[a,b]=S[c];s.push(`<path data-s="${c}" d="M${a}L${b}" stroke="#000" stroke-opacity="0" stroke-width="36" stroke-linecap="round" style="pointer-events:stroke;cursor:pointer"/>`)}
+ return s.join('')}
+/* 판에서 끌기: near가 참이면 잡고 mv를 부른다 */
+function drag(near,mv){const b=$('board'),at=e=>{const r=b.getBoundingClientRect();return[e.clientX-r.left-3,e.clientY-r.top-3]};let on=false;b.onpointerdown=e=>{const p=at(e);if(e.button||!near(p))return;on=true;au();b.setPointerCapture(e.pointerId);mv(p)};b.onpointermove=e=>{const p=at(e);if(on)mv(p);else b.style.cursor=near(p)?'grab':''};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>on=false;b.addEventListener('touchstart',e=>{if(on)e.preventDefault()},{passive:false})}
+
+/* ---------- 1. 크기가 달라도 ---------- */
+let A1;
+function s1(){A1={a:30,c:6,rec:[]};
+ page('각 A가 있는 직각삼각형. 점 C를 끌면 크기가 바뀐다',`<div class="msg" id="msg" role="status"></div><div class="rg"><span>삼각형의 크기 (빗변 <output id="oc"></output>)</span><input type="range" id="rc" min="2" max="10" step="0.5" aria-label="삼각형의 크기"></div><div class="rg"><span>각 A의 크기 <output id="oa"></output></span><input type="range" id="ra" min="15" max="75" step="1" aria-label="각 A의 크기"></div><button class="go" id="rc1">이 삼각형 기록하기</button><div id="tb"></div>${foot('<button id="rs">처음부터</button>')}`);
+ $('rs').onclick=s1;$('rc').value=6;$('ra').value=30;
+ $('rc').oninput=e=>{A1.c=+e.target.value;d1()};
+ $('ra').oninput=e=>{const v=+e.target.value;if(v===A1.a)return;A1.a=v;if(A1.rec.length){A1.rec=[];say('<b>각 A가 바뀌니 비도 바뀌었어요</b><small>기록을 지웠어요. 이 각으로 크기가 다른 삼각형을 다시 기록해 보세요.</small>')}d1()};
+ $('rc1').onclick=()=>{au();const l=A1.rec;if(l.includes(A1.c))return say('<b>같은 크기는 이미 기록했어요</b><small>점 C를 끌어 크기를 바꾼 뒤 기록해 보세요.</small>','no');if(l.length>=4)l.shift();l.push(A1.c);beep(520+l.length*90);d1();
+  if(l.length<2)return say('<b>하나 기록했어요</b><small>이제 점 C를 끌어 크기만 바꾸고 또 기록해 보세요. 나눈 값은 어떻게 될까요?</small>');
+  if(l.length===2)return say('<b>변의 길이는 달라졌는데, 나눈 값은?</b><small>표의 오른쪽 세 칸을 위아래로 견주어 보세요. 하나만 더 기록해 봅시다.</small>');
+  win();say(`<b>크기가 달라도 나눈 값은 그대로예요!</b><small>각 A가 ${A1.a}°로 같은 직각삼각형은 모두 <b>닮음</b>이라서 변끼리의 비가 일정해요. 각 A만 알면 정해지는 이 비를 <b>삼각비</b>라고 해요.</small>`,'ok')};
+ const g=()=>{const U=u1(),t=rad(A1.a);return{U,t,A:[x1(),H-(sm?40:56)]}},u1=()=>Math.min((W-(sm?84:130))/10,(H-(sm?76:104))/9.7),x1=()=>sm?34:56;
+ drag(p=>{const{U,t,A}=g();return Math.hypot(p[0]-A[0]-A1.c*U*Math.cos(t),p[1]-A[1]+A1.c*U*Math.sin(t))<42},p=>{const{U,t,A}=g(),c=((p[0]-A[0])*Math.cos(t)-(p[1]-A[1])*Math.sin(t))/U;A1.c=Math.max(2,Math.min(10,Math.round(c*2)/2));$('rc').value=A1.c;d1()});
+ const d1=()=>{const{U,t,A}=g(),c=A1.c,mk=c=>({A,B:[A[0]+c*U*Math.cos(t),A[1]],C:[A[0]+c*U*Math.cos(t),A[1]-c*U*Math.sin(t)]}),P=mk(c),z=sm?14:18;
+  $('oc').textContent=c;$('oa').textContent=A1.a+'°';
+  const gh=A1.rec.filter(x=>x!==c).map(x=>{const q=mk(x);return`<path d="M${q.A}L${q.B}L${q.C}Z" fill="none" stroke="var(--ax)" stroke-width="2" stroke-dasharray="6 5"/>`}).join('');
+  $('board').innerHTML=`<path d="M${A}L${A[0]+10.5*U*Math.cos(t)} ${A[1]-10.5*U*Math.sin(t)}" stroke="var(--ax)" stroke-width="1.5" stroke-dasharray="3 6"/>`+gh+tri(P,{ang:A1.a+'°',vx:0,ls:z,lab:c<3.5&&sm?{}:{j:(c*Math.cos(t)).toFixed(1),o:(c*Math.sin(t)).toFixed(1),h:c}})+tx(A[0]-13,A[1]+7,'A',{s:z+2})+tx(P.B[0]+(sm?14:18),A[1]+7,'B',{s:z+2,c:'var(--mute)'})+`<circle cx="${P.C[0]}" cy="${P.C[1]}" r="${sm?13:15}" fill="#ffc93a" stroke="#8a5a00" stroke-width="2.5"/>`+tx(P.C[0],P.C[1]+6,'C',{s:16,c:'#3d1b00'}).replace('<text','<text class="nh"');
+  const row=(c,now)=>{const o=c*Math.sin(t),j=c*Math.cos(t);return`<tr class="${now?'now':''}"><td>${j.toFixed(1)}</td><td>${o.toFixed(1)}</td><td>${c}</td><td>${(o/c).toFixed(2)}</td><td>${(j/c).toFixed(2)}</td><td>${(o/j).toFixed(2)}</td></tr>`};
+  $('tb').innerHTML=`<table class="t"><thead><tr><th>${cs('j')}</th><th>${cs('o')}</th><th>${cs('h')}</th><th>${fr(cs('o'),cs('h'))}</th><th>${fr(cs('j'),cs('h'))}</th><th>${fr(cs('o'),cs('j'))}</th></tr></thead><tbody>${A1.rec.filter(x=>x!==c).map(x=>row(x)).join('')}${row(c,1)}</tbody></table><p class="nt">길이와 나눈 값은 반올림한 값이에요.</p>`};
+ redraw=d1;d1();say('<b>각 A는 그대로, 크기만 바꾸면?</b><small>노란 점 C를 끌어 삼각형을 키우고 줄여 보세요. 변의 길이와 나눈 값이 어떻게 달라지는지 살펴보고 기록하세요.</small>')}
+
+/* ---------- 2. sin·cos·tan ---------- */
+const TR=[[3,4,5],[4,3,5],[6,8,10],[8,6,10],[5,12,13],[8,15,17],[12,5,13],[15,8,17]];
+/* 돌리고 뒤집은 삼각형을 판 가운데에 맞춘다: [높이, 밑변, 빗변] */
+function fit([o,j],rot,flip,padX,padY){const t=rad(rot),q=[[0,0],[j,0],[j,-o]].map(([x,y])=>{x*=flip;return[x*Math.cos(t)-y*Math.sin(t),x*Math.sin(t)+y*Math.cos(t)]}),xs=q.map(p=>p[0]),ys=q.map(p=>p[1]),a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),d=Math.max(...ys),U=Math.min((W-2*padX)/(b-a),(H-2*padY)/(d-c)),z=q.map(([x,y])=>[+(W/2+(x-(a+b)/2)*U).toFixed(1),+(H/2+(y-(c+d)/2)*U).toFixed(1)]);return{A:z[0],B:z[1],C:z[2]}}
+const HOW={sin:'sin은 <b>마주 보는 변(높이)</b>을 빗변으로 나눈 값이에요.',cos:'cos은 <b>각 A에 붙은 변(밑변)</b>을 빗변으로 나눈 값이에요.',tan:'tan는 <b>높이를 밑변으로</b> 나눈 값이에요. 빗변이 쓰이지 않아요.'};
+let B2;
+function s2(){B2={f:'sin',seen:new Set(['sin'])};run++;
+ page('세 변의 길이가 3, 4, 5인 직각삼각형',`<div class="row big" id="fs" role="group" aria-label="삼각비 고르기">${['sin','cos','tan'].map(f=>`<button data-f="${f}">${f} A</button>`).join('')}</div><div class="goal" id="goal"></div><div class="msg" id="msg" role="status"></div><button class="go" id="gm">변 찾기 게임 시작</button>${foot()}`);
+ $('fs').onclick=e=>{const f=e.target.dataset.f;if(f){au();beep({sin:520,cos:600,tan:680}[f]);B2.f=f;d()}};$('gm').onclick=()=>{au();g2()};
+ const d=()=>{const f=B2.f,[n,m]=F[f],L={o:3,j:4,h:5},dim={};for(const c of['o','j','h'])dim[c]=c===n||c===m?K[c]:'var(--dim)';[...$('fs').children].forEach(b=>b.classList.toggle('on',b.dataset.f===f));
+  $('board').innerHTML=tri(fit([3,4],0,1,sm?70:110,sm?42:70),{col:dim,w:{o:n==='o'?9:5,j:n==='j'?9:5,h:5},lab:{o:'높이 3',j:'밑변 4',h:'빗변 5'}});
+  $('goal').innerHTML=`${f} A = ${rule(f)} = ${fr(cs(n,L[n]),cs(m,L[m]))}`;say(`<b>${HOW[f]}</b><small><b>빗변</b>은 직각을 마주 보는 가장 긴 변, <b>높이</b>는 각 A를 마주 보는 변, <b>밑변</b>은 각 A와 직각 사이의 변이에요.</small>`)};redraw=d;d()}
+const G2N=6;
+function g2(){B2={i:0,d:[],last:''};run++;
+ page('돌려 놓은 직각삼각형. 변을 눌러 고른다',`<div class="dots" id="dots" role="img"></div><div class="goal" id="goal"></div><div class="msg" id="msg" role="status"></div><div class="row big" id="sd" role="group" aria-label="변 고르기"></div><button class="go" id="nx" hidden></button>${foot('<button id="bk">뜻 다시 보기</button>')}`);
+ $('bk').onclick=s2;$('board').onclick=e=>{const s=e.target.dataset?.s;if(s)tap(s)};$('sd').onclick=e=>{const s=e.target.dataset.s;if(s)tap(s)};$('nx').onclick=()=>{if(++B2.i<G2N)q2();else end2()};q2()}
+function stars(id,d,n,i){$(id).setAttribute('aria-label',`${n}문제 중 ${i+1}번째`);$(id).innerHTML=Array.from({length:n},(_,k)=>d[k]?`<i class="${d[k]===2?'so':''}">★</i>`:'★').join('')}
+function q2(){const i=B2.i,f=i<3?['sin','cos','tan'][i]:one(['sin','cos','tan'].filter(x=>x!==B2.last));let t;do t=one(TR);while(String(t)===B2.t);
+ Object.assign(B2,{f,last:f,t:String(t),L:{o:t[0],j:t[1],h:t[2]},rot:i<1?0:one(i<3?[0,180,90]:[-35,50,90,140,180,215,-90]),flip:i<1?1:one([1,-1]),num:'',miss:0,done:false,ord:mix(['o','j','h'])});$('nx').hidden=true;$('sd').hidden=false;stars('dots',B2.d,G2N,i);d2();
+ say(`<b>${f} A의 분자가 되는 변을 누르세요</b><small>각 A가 어디에 있는지 먼저 찾아보세요. 삼각형이 돌아가 있어도 방법은 같아요.</small>`)}
+function d2(){redraw=d2;const{f,L,num,done}=B2,ink={o:'var(--ink)',j:'var(--ink)',h:'var(--ink)'};if(num)ink[num]=K[num];const col=done?{...K}:ink,[n,m]=F[f];if(done)for(const c of['o','j','h'])if(c!==n&&c!==m)col[c]='var(--dim)';
+ $('board').innerHTML=tri(fit([L.o,L.j],B2.rot,B2.flip,sm?58:90,sm?44:72),{col,ang:'A',vx:0,hit:!done,lab:done?{o:'높이 '+L.o,j:'밑변 '+L.j,h:'빗변 '+L.h}:L});
+ $('goal').innerHTML=`${f} A = ${fr(num?cs(num,L[num]):'<u></u>',done?cs(m,L[m]):'<u></u>')}`;$('sd').innerHTML=B2.ord.map(s=>`<button data-s="${s}" ${s===num?'disabled':''}>${L[s]}</button>`).join('')}
+function tap(s){if(B2.done||s===B2.num)return;au();const{f,L}=B2,[n,m]=F[f],want=B2.num?m:n;if(s!==want){B2.miss++;lose();const W2={o:'각 A를 마주 보는 변(높이)',j:'각 A와 직각 사이의 변(밑변)',h:'직각을 마주 보는 가장 긴 변(빗변)'};return say(`<b>${L[s]}은 ${W2[s]}이에요</b>`.replace(/(\d+)은/,(_,v)=>v+('013678'.includes(v.slice(-1))?'은':'는'))+`<small>${f} A의 ${B2.num?'분모':'분자'}는 ${W2[want]}이에요. 다시 찾아보세요.</small>`,'no')}
+ beep(620);if(!B2.num){B2.num=s;d2();return say(`<b>맞아요! 이제 분모가 되는 변은?</b><small>${f} A = ${fr(cs(n),'?')}</small>`)}
+ B2.done=true;good();B2.d.push(B2.miss?2:1);d2();stars('dots',B2.d,G2N,B2.i);$('sd').hidden=true;say(`<b>${f} A = ${fr(L[n],L[m])} 정답!</b><small>${f} A = ${rule(f)}이에요.</small>`,'ok');$('nx').textContent=B2.i<G2N-1?'다음 문제':'결과 보기';$('nx').hidden=false}
+function end(n,d,txt,again,next,label){win();const g=d.filter(x=>x===1).length;redraw=()=>{};$('main').innerHTML=`<div class="fin"><div class="dots big">${d.map(x=>`<i class="${x===2?'so':''}">★</i>`).join('')}</div><h2>${n}문제 중 ${g}문제를 한 번에 맞혔어요!</h2><p>${txt}</p><div class="row"><button class="go" id="a1">다시 하기</button><button class="go b" id="a2">${label}</button></div></div>`;$('a1').onclick=again;$('a2').onclick=()=>location.hash=next}
+const end2=()=>end(G2N,B2.d,`sin A = ${rule('sin')}&emsp;cos A = ${rule('cos')}&emsp;tan A = ${rule('tan')}`,g2,'circle','각을 바꾸면?');
+
+/* ---------- 3. 각을 바꾸면 ---------- */
+const EX={sin:{0:'0',30:fr(1,2),45:fr(rt(2),2),60:fr(rt(3),2),90:'1'},cos:{0:'1',30:fr(rt(3),2),45:fr(rt(2),2),60:fr(1,2),90:'0'},tan:{0:'0',30:fr(rt(3),3),45:'1',60:rt(3),90:'정할 수 없음'}};
+const MI=[['sin A의 값이 0.5가 되는 각을 찾아보세요',a=>a===30,'sin 30° = 0.5예요. 빗변이 1일 때 높이가 딱 절반이에요.'],['cos A의 값이 0.5가 되는 각을 찾아보세요',a=>a===60,'cos 60° = 0.5예요. sin 30°와 같은 값이에요.'],['sin A와 cos A가 같아지는 각은?',a=>a===45,'45°에서는 높이와 밑변이 같아요. 그래서 tan 45° = 1이에요.'],['sin A가 가장 큰 각은?',a=>a===90,'sin 90° = 1이에요. 각이 커질수록 sin은 0에서 1까지 커지고, cos은 1에서 0까지 작아져요.']];
+let C3;
+function s3(){C3={a:40,m:0};
+ page('반지름이 1인 원 위를 움직이는 점',`<div class="msg" id="msg" role="status"></div><button class="go" id="hr">이 각이에요!</button><div class="rg"><span>각 A <output id="oa"></output></span><input type="range" id="rt" min="0" max="90" step="1" aria-label="각 A의 크기"></div><div class="row" id="sp" role="group" aria-label="각 고르기">${[0,30,45,60,90].map(a=>`<button data-a="${a}">${a}°</button>`).join('')}</div><div class="v3" id="v3"></div>${foot('<button id="rs">처음부터</button>')}`);
+ $('rt').value=40;$('rs').onclick=s3;$('rt').oninput=e=>{C3.a=+e.target.value;d()};$('sp').onclick=e=>{const a=e.target.dataset.a;if(a!=null){au();beep(440+ +a*4);C3.a=+a;$('rt').value=a;d()}};
+ const ask=()=>say(`<b>미션 ${C3.m+1}. ${MI[C3.m][0]}</b><small>빗변은 늘 1이에요. 그래서 높이가 곧 sin A, 밑변이 곧 cos A예요. 노란 점을 끌어 보세요.</small>`);
+ $('hr').onclick=()=>{au();const m=C3.m;if(m>=MI.length){C3.m=0;$('hr').textContent='이 각이에요!';return ask()}if(!MI[m][1](C3.a)){lose();return say(`<b>${C3.a}°는 아니에요</b><small>${MI[m][0]}. 아래 값을 보며 조금씩 움직여 보세요.</small>`,'no')}C3.m++;const z=C3.m>=MI.length;z?win():good();say(`<b>맞아요! ${C3.a}°</b><small>${MI[m][2]}${z?' 미션을 모두 해냈어요!':''}</small>`,'ok');$('hr').hidden=true;const id=run;setTimeout(()=>{if(id!==run||!$('hr'))return;$('hr').hidden=false;if(z)$('hr').textContent='미션 다시 하기';else{$('msg').insertAdjacentHTML('beforeend','<button class="in" id="nm">다음 미션</button>');$('hr').hidden=true;$('nm').onclick=()=>{$('hr').hidden=false;ask()}}},still?0:350)};
+ const g=()=>{const ox=sm?40:64,oy=H-(sm?36:52);return{ox,oy,r:Math.min(W-ox-(sm?66:100),(oy-12)/1.16)}};
+ drag(p=>{const{ox,oy,r}=g(),t=rad(C3.a);return Math.hypot(p[0]-ox-r*Math.cos(t),p[1]-oy+r*Math.sin(t))<44||Math.abs(Math.hypot(p[0]-ox,p[1]-oy)-r)<22&&p[0]>ox-20&&p[1]<oy+20},p=>{const{ox,oy}=g();C3.a=Math.max(0,Math.min(90,Math.round(Math.atan2(oy-p[1],p[0]-ox)*180/Math.PI)));$('rt').value=C3.a;d()});
+ const d=()=>{const{ox,oy,r}=g(),a=C3.a,t=rad(a),c=Math.cos(t),s=Math.sin(t),T=a===90?Infinity:Math.tan(t),px=ox+r*c,py=oy-r*s,z=sm?14:18,top=10,ty=Math.max(top,oy-r*T),cut=oy-r*T<top,o=[];$('oa').textContent=a+'°';
+  o.push(`<path d="M${ox-14} ${oy}H${ox+r+(sm?30:50)}M${ox} ${oy+14}V${oy-r-16}" stroke="var(--ax)" stroke-width="2"/><path d="M${ox+r} ${oy}A${r} ${r} 0 0 0 ${ox} ${oy-r}" fill="none" stroke="var(--ax)" stroke-width="2.5"/>`,tx(ox+r,oy+z+6,'1',{s:z,c:'var(--ax)'}),tx(ox-12,oy-r+5,'1',{s:z,c:'var(--ax)'}));
+  if(a<90){const ex=ox+r,ey=oy-r*T;if(a>0){const kx=cut?ox+(oy-top)/T:ex,ky=cut?top:ey;o.push(`<path d="M${px} ${py}L${kx} ${ky}" stroke="var(--ax)" stroke-width="2" stroke-dasharray="5 5"/><path d="M${ex} ${oy}V${ty}" style="stroke:var(--t)" stroke-width="6" stroke-linecap="round"/>`);if(cut)o.push(`<path d="M${ex-8} ${top+10}l8-11 8 11z" style="fill:var(--t)"/>`)}o.push(tx(ex+9,Math.max(top+26,Math.min(oy-12,(oy+ty)/2+5)),'tan A',{s:z,c:'var(--t)',a:'start'}))}
+  if(a>0&&a<90)o.push(`<path d="M${ox} ${oy}L${px} ${oy}L${px} ${py}Z" fill="var(--tri)"/>`);
+  const q=Math.min(r*.2,36);if(a)o.push(`<path d="M${ox} ${oy}h${q}A${q} ${q} 0 0 0 ${ox+q*c} ${oy-q*s}Z" fill="#ffc93a" fill-opacity=".6" stroke="#c98500" stroke-width="2"/>`);
+  if(c>.01)o.push(`<path d="M${ox} ${oy}H${px}" style="stroke:${K.j}" stroke-width="7" stroke-linecap="round"/>`);if(s>.01)o.push(`<path d="M${px} ${oy}V${py}" style="stroke:${K.o}" stroke-width="7" stroke-linecap="round"/>`);
+  o.push(`<path d="M${ox} ${oy}L${px} ${py}" style="stroke:${K.h}" stroke-width="5" stroke-linecap="round"/>`);
+  if(c>.2)o.push(tx(ox+r*c/2,oy+z+7,'cos A',{s:z,c:K.j}));if(s>.12)o.push(c>.45?tx(px-8,oy-r*s*.42+5,'sin A',{s:z,c:K.o,a:'end'}):tx(px+9,oy-r*s*.55+5,'sin A',{s:z,c:K.o,a:'start'}));
+  const nx=-s,ny=-c;if(a>8&&a<86)o.push(tx(ox+r*c*.62+nx*17,oy-r*s*.62+ny*17+5,'1',{s:z+2,c:K.h}));o.push(`<circle cx="${px}" cy="${py}" r="${sm?13:15}" fill="#ffc93a" stroke="#8a5a00" stroke-width="2.5"/>`);$('board').innerHTML=o.join('');
+  [...$('sp').children].forEach(b=>b.classList.toggle('on',+b.dataset.a===a));
+  $('v3').innerHTML=[['sin','o',s],['cos','j',c],['tan','t',T]].map(([f,k,v])=>{const e=EX[f][a],col=k==='t'?'var(--t)':K[k];return`<div style="--c:${col}"><b>${f} ${a}°</b><output>${v===Infinity?'–':v.toFixed(2)}</output><span class="bar"><i style="width:${Math.min(1,v)*100}%"></i></span><small>${e?(a===90&&f==='tan'?e:'= '+e):'&nbsp;'}</small></div>`}).join('')};redraw=d;d();ask()}
+
+/* ---------- 4. 특수한 각 ---------- */
+const VAL={a:fr(1,2),b:fr(rt(2),2),c:fr(rt(3),2),d:fr(rt(3),3),e:'1',f:rt(3)},ANS={sin:{30:'a',45:'b',60:'c'},cos:{30:'c',45:'b',60:'a'},tan:{30:'d',45:'e',60:'f'}},SD={30:{o:'1',j:'r3',h:'2'},45:{o:'1',j:'1',h:'r2'},60:{o:'r3',j:'1',h:'2'}},hv=v=>v[0]==='r'?rt(v.slice(1)):v;
+let D4;
+function s4(){D4={f:'sin',a:30,ok:{}};
+ page('정삼각형이나 정사각형을 반으로 자른 직각삼각형',`<table class="t sp" id="t4"></table><div class="msg" id="msg" role="status"></div><div class="vals" id="vs" role="group" aria-label="값 고르기">${Object.entries(VAL).map(([k,v])=>`<button data-k="${k}">${v}</button>`).join('')}</div>${foot('<button id="rs">처음부터</button>')}`);
+ $('rs').onclick=s4;const ask=()=>{const{f,a}=D4,[n,m]=F[f];say(`<b>${f} ${a}°의 값은?</b><small>${a===45?'한 변이 1인 <b>정사각형</b>을 대각선으로 자른 반쪽이에요.':'한 변이 2인 <b>정삼각형</b>을 반으로 자른 반쪽이에요.'} ${f} A = ${rule(f)} 를 쓰세요.</small>`)};
+ const d=()=>{const{f,a,ok}=D4,[n,m]=F[f],t=rad(a),o=a===60?Math.sqrt(3):1,j=a===30?Math.sqrt(3):1,q=a===30?[0,j,-1,1]:a===60?[0,2,0,o]:[0,1,0,1],U=Math.min((W-(sm?110:170))/(q[1]-q[0]),(H-(sm?76:110))/(q[3]-q[2]),sm?200:290),ox=W/2-U*(q[0]+q[1])/2,oy=H/2+U*(q[2]+q[3])/2,X=(x,y)=>[+(ox+x*U).toFixed(1),+(oy-y*U).toFixed(1)],P={A:X(0,0),B:X(j,0),C:X(j,o)},gh=a===30?[X(0,0),X(j,0),X(j,-1)]:a===60?[X(1,0),X(2,0),X(1,o)]:[X(0,0),X(0,1),X(1,1)],col={};for(const c of['o','j','h'])col[c]=c===n||c===m?K[c]:'var(--ax)';
+  $('board').innerHTML=`<path d="M${gh.join('L')}Z" fill="var(--dim)" fill-opacity=".28" stroke="var(--ax)" stroke-width="2" stroke-dasharray="6 5"/>`+tri(P,{col,vx:0,ang:a+'°',w:{o:n==='o'?8:5,j:n==='j'?8:5,h:5}})+(()=>{const z=sm?18:23,s=SD[a],M=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2],mj=M(P.A,P.B),mo=M(P.B,P.C),mh=M(P.A,P.C);return len(mj[0]+(a===30?U*.22:0),mj[1]+(a===30?z+5:z+7),s.j,{s:z,c:col.j})+len(mo[0]+(sm?17:22),mo[1]+7,s.o,{s:z,c:col.o})+len(mh[0]-(sm?13:18)*Math.sin(t)-4,mh[1]-(sm?13:18)*Math.cos(t)+2,s.h,{s:z,c:col.h})})();
+  $('t4').innerHTML=`<thead><tr><th></th>${[30,45,60].map(x=>`<th>${x}°</th>`).join('')}</tr></thead><tbody>${['sin','cos','tan'].map(g=>`<tr><th>${g}</th>${[30,45,60].map(x=>`<td><button data-c="${g} ${x}" class="${g===f&&x===a?'on':''} ${ok[g+x]?'ok':''}" aria-label="${g} ${x}도${ok[g+x]?'':', 빈칸'}">${ok[g+x]?VAL[ANS[g][x]]:'?'}</button></td>`).join('')}</tr>`).join('')}</tbody>`};
+ $('t4').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;au();beep(480);const[f,a]=b.dataset.c.split(' ');D4.f=f;D4.a=+a;d();ask()};
+ $('vs').onclick=e=>{const b=e.target.closest('button');if(!b)return;au();const{f,a,ok}=D4,[n,m]=F[f],s=SD[a],calc=`${f} ${a}° = ${fr(cs(n,hv(s[n])),cs(m,hv(s[m])))}`;if(ok[f+a])return say('<b>이 칸은 이미 채웠어요</b><small>표에서 빈칸을 골라 보세요.</small>');
+  if(b.dataset.k!==ANS[f][a]){lose();return say(`<b>다시 살펴봐요</b><small>${calc} 인데, 이 값과 같은 것은 무엇일까요?${s[m][0]==='r'?' 분모의 √를 없애려면 분모와 분자에 같은 수를 곱해요.':''}</small>`,'no')}
+  ok[f+a]=1;good();const todo=[];for(const x of[30,45,60])for(const g of['sin','cos','tan'])if(!ok[g+x])todo.push([g,x]);const v=VAL[ANS[f][a]],line=s[m]==='1'||(s[n]==='1'&&s[m]==='2')||(s[n]==='r3'&&s[m]==='2')?calc+(s[m]==='1'?` = ${v}`:''):calc+` = ${v}`;
+  if(!todo.length){d();win();return say(`<b>표를 모두 채웠어요!</b><small>sin 값은 ${fr(rt(1),2)}, ${fr(rt(2),2)}, ${fr(rt(3),2)}으로 커지고, cos은 거꾸로 작아져요. 외우지 않아도 정삼각형과 정사각형의 반쪽만 그리면 다시 찾을 수 있어요.</small>`,'ok')}
+  d();say(`<b>맞아요! ${line}</b><small><button class="in" id="nm">다음 빈칸: ${todo[0][0]} ${todo[0][1]}°</button></small>`,'ok');$('nm').onclick=()=>{[D4.f,D4.a]=todo[0];d();ask()}};
+ redraw=d;d();ask()}
+
+/* ---------- 5. 높이 재기 ---------- */
+const TV={30:['0.50','0.87','0.58'],37:['0.60','0.80','0.75'],45:['0.71','0.71','1.00'],53:['0.80','0.60','1.33'],60:['0.87','0.50','1.73']};
+const SC=[{k:'tree',f:'tan',a:[45],L:[6,8,9,12,15],g:'j',w:'o',q:(a,l)=>`나무에서 ${l} m 떨어진 곳에서 꼭대기를 올려다본 각이 ${a}°예요. 나무의 높이는?`},{k:'kite',f:'sin',a:[30,53],L:[20,30,40,50],g:'h',w:'o',q:(a,l)=>`연줄을 ${l} m 풀었더니 연줄과 땅이 이루는 각이 ${a}°예요. 연의 높이는?`},{k:'ladder',f:'cos',a:[60,53],L:[5,10],g:'h',w:'j',q:(a,l)=>`길이가 ${l} m인 사다리를 벽에 기댔더니 땅과 이루는 각이 ${a}°예요. 사다리의 발끝은 벽에서 몇 m 떨어져 있나요?`},{k:'tower',f:'tan',a:[37],L:[20,40,60,80],g:'j',w:'o',q:(a,l)=>`등대에서 ${l} m 떨어진 곳에서 꼭대기를 올려다본 각이 ${a}°예요. 등대의 높이는?`},{k:'slide',f:'sin',a:[37,30],L:[5,10],g:'h',w:'o',q:(a,l)=>`길이가 ${l} m인 미끄럼틀이 땅과 ${a}°를 이루어요. 미끄럼틀의 높이는?`}];
+const nf=v=>String(+v.toFixed(1));
+let E5;
+function s5(){E5={i:0,d:[]};run++;page('각과 한 변의 길이로 모르는 길이를 구하는 그림',`<div class="dots" id="dots" role="img"></div><div class="msg" id="msg" role="status"></div><div class="goal" id="goal"></div><div class="row big" id="pk" role="group"></div><button class="go" id="nx" hidden></button>${foot('<button id="rs">처음부터</button>')}`);$('rs').onclick=s5;
+ $('pk').onclick=e=>{const b=e.target.closest('button');if(b)p5(b)};$('nx').onclick=()=>{if(++E5.i<SC.length)q5();else end(SC.length,E5.d,'각 하나와 변 하나만 알면, 올라가 보지 않아도 높이를 알 수 있어요. 이것이 삼각비의 힘이에요.',s5,'same','처음 화면으로')};redraw=d5;q5()}
+function q5(){const s=SC[E5.i],a=one(s.a),L=one(s.L),v=+TV[a][['sin','cos','tan'].indexOf(s.f)];Object.assign(E5,{s,a,L,v,x:+(L*v).toFixed(2),st:0,miss:0});stars('dots',E5.d,SC.length,E5.i);$('nx').hidden=true;$('pk').hidden=false;
+ $('pk').innerHTML=['sin','cos','tan'].map(f=>`<button data-f="${f}">${f}</button>`).join('');say(`<b>${s.q(a,L)}</b><small>아는 변은 ${cs(s.g)}, 구하는 변은 ${cs(s.w)}이에요. 어떤 삼각비를 쓸까요?</small>`);d5()}
+function d5(){const{s,a,L,v,st,x}=E5,w=cs(s.w,st>1?nf(x)+' m':'?');$('goal').innerHTML=st?`${s.f} ${a}° = ${fr(s.f==='cos'||s.w==='o'?w:'',cs(s.g,L+' m'))} = ${nf2(v)}`:`<span class="tv">sin ${a}° = ${TV[a][0]}</span> <span class="tv">cos ${a}° = ${TV[a][1]}</span> <span class="tv">tan ${a}° = ${TV[a][2]}</span>`;scene()}
+const nf2=v=>String(+v.toFixed(2));
+function p5(b){au();const{s,a,L,v,x}=E5;
+ if(!E5.st){const f=b.dataset.f;if(f!==s.f){E5.miss++;b.disabled=true;lose();const[n,m]=F[f];return say(`<b>${f}은 ${cs(n)}와 ${cs(m)}의 비예요</b>`.replace('tan은','tan는')+`<small>우리가 아는 변은 ${cs(s.g)}, 구하는 변은 ${cs(s.w)}이에요. 이 두 변이 모두 들어 있는 삼각비는?</small>`,'no')}
+  good();E5.st=1;d5();const o=new Set([nf(x)]);for(const c of[L/v,L*(1-v)||L*2,L*v/2,L*+TV[a][(['sin','cos','tan'].indexOf(s.f)+1)%3],L+v*10,L*2,x+3]){if(o.size>=4)break;if(c>0&&Math.abs(c-x)>.4)o.add(nf(c))}
+  $('pk').innerHTML=mix([...o]).map(t=>`<button data-x="${t}">${t} m</button>`).join('');return say(`<b>맞아요, ${s.f}이에요!</b>`.replace('tan이','tan')+`<small>${s.f} ${a}° = ${rule(s.f)} 이므로 ${cs(s.w)} = ${cs(s.g,L)} × ${nf2(v)} 예요. 얼마일까요?</small>`)}
+ if(E5.st===1){if(b.dataset.x!==nf(x)){E5.miss++;b.disabled=true;lose();return say(`<b>다시 계산해 봐요</b><small>${cs(s.w)} = ${cs(s.g,L)} × ${s.f} ${a}° = ${L} × ${nf2(v)}</small>`,'no')}
+  E5.st=2;win();E5.d.push(E5.miss?2:1);stars('dots',E5.d,SC.length,E5.i);d5();$('pk').hidden=true;say(`<b>${L} × ${nf2(v)} = ${nf(x)}, 답은 ${nf(x)} m!</b><small>직접 재지 않고도 각으로 길이를 알아냈어요.</small>`,'ok');$('nx').textContent=E5.i<SC.length-1?'다음 문제':'결과 보기';$('nx').hidden=false}}
+function scene(){const{s,a,L,st,x}=E5,gy=H-(sm?46:64),t=Math.tan(rad(a)),top=sm?34:56,xa=sm?46:90,U=Math.min(W-xa-(sm?86:150),(gy-top)/t),A=[xa,gy],B=[xa+U,gy],C=[xa+U,+(gy-U*t).toFixed(1)],h=gy-C[1],g=[`<path d="M0 ${gy}H${W}V${H}H0Z" fill="light-dark(#b9dd9a,#2c4a2a)"/>`],b=B[0],c=C[1];
+ if(s.k==='tree'){const w=Math.min(h*.36,58);g.push(`<path d="M${b-6} ${gy}V${c+h*.5}h12V${gy}Z" fill="#8a5a33"/><path d="M${b} ${c}L${b+w} ${c+h*.42}H${b+w*.5}L${b+w*1.15} ${c+h*.76}H${b-w*1.15}L${b-w*.5} ${c+h*.42}H${b-w}Z" fill="#2f8f55" fill-opacity=".85"/>`)}
+ if(s.k==='tower')g.push(`<path d="M${b-20} ${gy}L${b-13} ${c+30}h26L${b+20} ${gy}Z" fill="#fff" stroke="#b9c2cc" stroke-width="2"/><path d="M${b-18} ${gy-h*.25}h36l-2-${h*.17}h-32zM${b-15} ${gy-h*.55}h30l-1-${h*.14}h-28z" fill="#e8432b"/><path d="M${b-13} ${c+30}V${c+12}h26v18z" fill="#ffd75e"/><path d="M${b-16} ${c+12}L${b} ${c}L${b+16} ${c+12}Z" fill="#b5301c"/>`);
+ if(s.k==='ladder'){g.push(`<path d="M${b} ${gy}V${Math.max(0,c-26)}h${W-b}V${gy}Z" fill="light-dark(#e6c9a8,#5b4632)"/>`);const d=V(A,C),n=Math.floor(d[2]/24);const nx=d[1]*13,ny=-d[0]*13;g.push(`<path d="M${A[0]+nx} ${A[1]+ny}L${C[0]+nx} ${C[1]+ny}" stroke="#a8703a" stroke-width="4" stroke-linecap="round"/>`);for(let i=1;i<=n;i++){const X=A[0]+d[0]*(24*i-8),Y=A[1]+d[1]*(24*i-8);g.push(`<path d="M${X} ${Y}l${nx} ${ny}" stroke="#a8703a" stroke-width="3.5"/>`)}}
+ if(s.k==='slide')g.push(`<path d="M${b} ${c}h${sm?26:40}V${gy}M${b} ${c+h*.3}h${sm?26:40}M${b} ${c+h*.6}h${sm?26:40}" fill="none" stroke="#d98600" stroke-width="5"/>`);
+ const kid=(X,Y)=>`<g transform="translate(${X} ${Y})"><circle cy="-31" r="7.5" fill="#f0b98a"/><path d="M-6-23h12l2 14H-8zM-5-9v9M5-9v9" fill="#2d6fd2" stroke="#173a7a" stroke-width="3.5" stroke-linecap="round"/></g>`;if(s.k!=='ladder'&&s.k!=='slide')g.push(kid(A[0]-(sm?16:22),gy));
+ const lab={};lab[s.g]=L+' m';lab[s.w]=st>1?nf(x)+' m':'?';const col={o:'var(--ax)',j:'var(--ax)',h:'var(--ax)'};col[s.g]=K[s.g];col[s.w]=K[s.w];g.push(tri({A,B,C},{col,vx:0,ang:a+'°',lab,fill:'light-dark(#ffffff66,#ffffff12)',w:{[s.w]:8},ls:sm?18:23}));
+ if(s.k==='kite')g.push(`<g transform="translate(${C[0]} ${C[1]}) rotate(20)"><path d="M0-22L16 0L0 26L-16 0Z" fill="#e8432b"/><path d="M0-22V26M-16 0H16" stroke="#fff" stroke-width="2"/></g>`);
+ $('board').innerHTML=g.join('')}
+
+const start=i=>{lv=i;run++;nav();scrollTo(0,0);[s1,s2,s3,s4,s5][i]()},route=()=>start(Math.max(0,LV.findIndex(l=>'#'+l[0]===location.hash)));
+addEventListener('hashchange',route);addEventListener('resize',()=>{if($('board')){size();redraw()}});
+route();
+}
+</script>
+<script src="fine.js" data-for="#rc,#ra,#rt"></script>
+<footer id="sm-home-space" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:center;padding:14px 72px;font-size:15px;font-weight:700;line-height:1.4;text-align:center">© 2026 springmk</footer>
+<a id="sm-home" href="https://springmk.net" aria-label="springmk 대문으로 가기" title="대문으로">
+<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
+</a>
+<style>
+#sm-home{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:2147483000;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#fffdf7;color:#1d2a22;border:1.5px solid rgb(29 42 34/.18);box-shadow:0 4px 14px -4px rgb(0 0 0/.35);text-decoration:none;transition:transform .15s,background .15s}
+#sm-home:hover{transform:scale(1.08);background:#2f7d4f;color:#fff}
+#sm-home:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+@media print{#sm-home{display:none}}
+@media (prefers-reduced-motion:reduce){#sm-home{transition:none}}
+</style>
+<style>@media(max-width:800px){body{position:relative}#sm-home{position:absolute!important}}</style>
+</body>
+</html>
