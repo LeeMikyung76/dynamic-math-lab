@@ -81,9 +81,10 @@ html{scroll-padding-top:72px}
 .rg{flex:1 1 260px;display:flex;gap:10px;align-items:center}
 .rg input{width:100%;accent-color:var(--brass);height:44px;margin:0;display:block}
 .rw{flex:1;position:relative;padding-bottom:18px}
-.tk{position:absolute;left:0;right:0;bottom:0;height:16px;pointer-events:none}
+.tk{position:absolute;left:54px;right:54px;bottom:0;height:16px;pointer-events:none}
 .tk span{position:absolute;transform:translateX(-50%);font-size:12px;color:#cdb9a3;white-space:nowrap}
 .tk span::before{content:"";position:absolute;left:50%;top:-6px;width:1px;height:5px;background:#9c7b60}
+@media(max-width:560px){.rw{padding-bottom:32px}.tk{height:30px}.tk span:nth-child(4){top:14px}.tk span:nth-child(4)::before{top:-20px;height:19px}}
 .tk .off{color:#7d6250}
 .frac{display:flex;gap:6px;align-items:center}
 .frac input{width:120px;min-height:44px;border-radius:10px;border:1px solid #7a5640;background:#2c1b10;color:var(--pale);padding:0 12px;font-size:16px}
@@ -325,7 +326,7 @@ fig.addEventListener('keydown',e=>{
  else if(e.key==='ArrowRight'||e.key==='ArrowUp'){e.preventDefault();setFree(L+.005,.002)}
  else if(e.key==='Enter'||e.key===' '){e.preventDefault();pluck()}
 });
-$('rng').addEventListener('input',e=>setFree(e.target.value/1000,.006));
+$('rng').addEventListener('input',e=>setFree(e.target.value/1000,e.target.dataset.fine?1e-9:.006));
 $('rng').addEventListener('change',pluck);
 $('pluck').addEventListener('click',pluck);
 $('ff').addEventListener('submit',e=>{
@@ -400,5 +401,6 @@ addEventListener('hashchange',route);route();
 @media print{#sm-home{display:none}}
 @media (prefers-reduced-motion:reduce){#sm-home{transition:none}}
 </style>
+<script src="fine.js" data-for="#rng"></script>
 </body>
 </html>

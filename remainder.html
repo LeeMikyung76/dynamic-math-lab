@@ -188,7 +188,7 @@ function renderEx(){
   else if(s===1)nt=`내리기: 첫 계수 ${nm(cs[0])}을(를) 그대로 아래로 내려요.`;
   else if(s%2===0){const j=s/2;nt=`곱하기: ${nm(r[j-1])} × ${A<0?`(${nm(A)})`:A} = ${nm(p[j])} 을(를) 다음 칸 아래에 써요.`}
   else{const j=(s-1)/2;nt=`더하기: ${nm(cs[j])} + ${p[j]<0?`(${nm(p[j])})`:p[j]} = ${nm(r[j])}`+(j===n-1?' — 마지막 수가 나머지예요.':'')}
-  $('#note').textContent=nt;
+  $('#note').innerHTML=nt;
   $('#dots').innerHTML=Array.from({length:N+1},(_,i)=>`<span class="${i<=s?'on':''}"></span>`).join('');
   $('#prev').disabled=$('#first').disabled=s===0;$('#next').disabled=$('#all').disabled=s===N;
   const res=$('#res');res.hidden=s!==N;
@@ -306,4 +306,5 @@ renderEx();newProb();route();
 @media print{#sm-home{display:none}}
 @media (prefers-reduced-motion:reduce){#sm-home{transition:none}}
 </style>
+<script src="fine.js" data-for="#ra"></script>
 </body></html>

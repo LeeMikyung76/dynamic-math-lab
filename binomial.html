@@ -57,6 +57,7 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;marg
 @media(min-width:901px){.card{max-height:calc(100dvh - 98px);overflow:auto}}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}canvas{height:min(66dvh,500px)}.play canvas{height:min(44dvh,400px)}.play .sign{padding:0 4px 6px}.play .sign strong{font-size:20px}.play main{padding-top:10px;gap:12px}}
 @media(max-width:620px){.tb{flex-wrap:wrap}.tb nav{margin:0;flex-basis:100%}.tb nav a{flex:1;justify-content:center}.bulbs{display:none}.ctl{grid-template-columns:7.6em minmax(0,1fr) 2.6em}.coins{gap:5px}.coins button{font-size:16px}}
+.nud{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin:8px 0 12px}.nud span{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px}.nud button{width:46px;min-height:44px;padding:0;font-size:22px;font-weight:700}
 </style>
 </head>
 <body>
@@ -185,7 +186,8 @@ function body(){
  const s=G.st,b=$('body');
  if(G.phase==='ask'){
   if(s.kind==='p')b.innerHTML=`<button class="fire" id="act">구슬 ${s.d}개 떨어뜨리기</button>`;
-  else b.innerHTML=`<p class="pick" aria-live="polite">${G.lo==null?'아직 고르지 않았어요':s.kind==='top'?`${G.lo}번 칸으로 예측`:`${G.lo}~${G.hi}번 그물 ${G.hi-G.lo+1}칸 (그물 값 ${COST*(G.hi-G.lo+1)}점)`}</p><button class="fire" id="act"${G.lo==null?' disabled':''}>구슬 ${DROP}개 발사!</button><p class="mute">키보드: 왼쪽·오른쪽 화살표로 칸 선택${s.kind==='net'?', Shift를 누르면 그물 넓히기':''}</p>`;
+  else b.innerHTML=`<p class="pick" aria-live="polite">${G.lo==null?'아직 고르지 않았어요':s.kind==='top'?`${G.lo}번 칸으로 예측`:`${G.lo}~${G.hi}번 그물 ${G.hi-G.lo+1}칸 (그물 값 ${COST*(G.hi-G.lo+1)}점)`}</p><div class="nud" id="nud">${(s.kind==='top'?[['고른 칸','t']]:[['왼쪽 끝','l'],['오른쪽 끝','r']]).map(([t,k])=>`<span role="group" aria-label="${t}"><button data-k="${k}" data-d="-1" aria-label="${t} 한 칸 왼쪽으로">−</button>${t}<button data-k="${k}" data-d="1" aria-label="${t} 한 칸 오른쪽으로">+</button></span>`).join('')}</div><button class="fire" id="act"${G.lo==null?' disabled':''}>구슬 ${DROP}개 발사!</button><p class="mute">키보드: 왼쪽·오른쪽 화살표로 칸 선택${s.kind==='net'?', Shift를 누르면 그물 넓히기':''}</p>`;
+  if($('nud'))$('nud').onclick=e=>{const z=e.target.closest('button');if(!z)return;wake();nudge(z.dataset.k,+z.dataset.d);$('nud').querySelector(`[data-k="${z.dataset.k}"][data-d="${z.dataset.d}"]`).focus({preventScroll:true})};
   $('act').onclick=()=>{G.phase='run';body();drop(s.d||DROP,()=>{if(G.st!==s||mode!=='game')return;if(s.kind==='p'){G.phase='guess';body()}else judge()})}}
  else if(G.phase==='run')b.innerHTML='<p class="pick">구슬이 떨어지는 중…</p>';
  else if(G.phase==='guess'){b.innerHTML=`<div class="ctl"><b>내가 추리한 p</b><input type="range" id="gp" min="0.05" max="0.95" step="0.01" value="${G.guess}" aria-label="추리한 p"><output id="gO">${G.guess.toFixed(2)}</output></div><button class="fire" id="act">이 값으로 결정!</button><p class="mute">실마리: 기계 위쪽의 ‘평균’을 보세요. 평균은 np에 가까워요.</p>`;$('gp').oninput=e=>{G.guess=+e.target.value;$('gO').textContent=G.guess.toFixed(2)};$('act').onclick=judge}
@@ -205,6 +207,8 @@ function party(){if(still)return;for(let i=0;i<90;i++)conf.push({x:W/2,y:H*.35,v
 /* 칸 고르기 */
 const kAt=e=>{const r=cv.getBoundingClientRect(),{bw}=geo();return Math.max(0,Math.min(n,Math.round((e.clientX-r.left-W/2)/bw+n/2)))};
 let drag=null;
+/* 단추로 한 칸씩 옮기기 */
+function nudge(k,d){const c=x=>Math.max(0,Math.min(n,x));if(G.lo==null)return choose(Math.round(n/2));if(k==='t')return choose(c(G.lo+d));let a=G.lo,b=G.hi;if(k==='l')a=Math.min(b,c(a+d));else b=Math.max(a,c(b+d));choose(b,a)}
 function choose(k,ext){if(mode==='free'){sel=F.sel=k;led()}else{if(G.phase!=='ask'||!G.st||G.st.kind==='p'||G.i>5)return;if(ext!=null&&G.st.kind==='net'){G.lo=Math.min(ext,k);G.hi=Math.max(ext,k)}else G.lo=G.hi=k;beep(500+k*20,.04);body()}draw()}
 cv.onpointerdown=e=>{wake();drag=kAt(e);cv.setPointerCapture(e.pointerId);choose(drag)};
 cv.onpointermove=e=>{if(drag!=null){const k=kAt(e);choose(k,drag)}};cv.onpointerup=cv.onpointercancel=()=>drag=null;
@@ -228,5 +232,6 @@ addEventListener('hashchange',route);$('n').value=10;route();
 @media print{#sm-home{display:none}}
 @media (prefers-reduced-motion:reduce){#sm-home{transition:none}}
 </style>
+<script src="fine.js" data-for="#n,#p,#gp"></script>
 </body>
 </html>
