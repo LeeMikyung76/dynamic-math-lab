@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>동적 수학 실험실 — 직접 움직이며 발견하는 수학</title>
+<title>수학을 실험해봐! — 직접 움직이며 발견하는 수학</title>
 <meta name="description" content="직접 끌고 돌리고 쌓아 보며 수학 원리를 발견하는 무료 수학 실험 앱 모음. 삼각수, 파스칼의 삼각형, 이차곡선의 자취, 나머지 정리, 도함수, 이항분포 등을 설치 없이 브라우저에서 바로 실험할 수 있습니다.">
 <link rel="canonical" href="https://lab.springmk.net/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="동적 수학 실험실">
-<meta property="og:title" content="동적 수학 실험실 — 직접 움직이며 발견하는 수학">
+<meta property="og:site_name" content="수학을 실험해봐!">
+<meta property="og:title" content="수학을 실험해봐! — 직접 움직이며 발견하는 수학">
 <meta property="og:description" content="직접 끌고 돌리고 쌓아 보며 수학 원리를 발견하는 무료 수학 실험 앱 모음. 삼각수, 파스칼의 삼각형, 이차곡선의 자취, 나머지 정리, 도함수, 이항분포 등을 설치 없이 브라우저에서 바로 실험할 수 있습니다.">
 <meta property="og:url" content="https://lab.springmk.net/">
 <meta name="claude:search" content="직접 움직이며 수학 원리를 발견하는 수학 실험 앱 모음의 메인 화면. 피타고라스 음계, 황금나선, 피타고라스 수, 삼각수, 파스칼의 삼각형, 프랙탈(코흐 눈송이, 피타고라스 나무), 원·수직이등분선·외심의 자취, 포물선·타원·쌍곡선·아폴로니우스의 원의 자취, 좌표평면 게임, 일차방정식 게임, 직선의 기울기 게임, 제곱근과 무리수, 몬티홀 문제, 삼각비, 로그의 뜻과 쓰임, 아르키메데스의 원주율, 오일러 수 e와 자연로그, 이차함수 표준형 만들기, 나머지 정리, CT 원리 체험 격자 퍼즐(연립방정식), 도함수, 접선 게임, 정적분과 넓이 게임, 이항분포 게임, 모비율 추정과 신뢰구간 앱을 카드 목록으로 보여 주고 누르면 해당 앱이 열린다. 주제별로 거르고 이름으로 찾을 수 있는 연한 베이지 종이 위 흰 카드 갤러리.">
@@ -40,7 +40,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .hd{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;padding-bottom:clamp(24px,3.5vw,44px);background:var(--hdbg);box-shadow:0 0 0 100vmax var(--hdbg);clip-path:inset(0 -100vmax);border-bottom:1px solid var(--hdline)}
 .hd p{color:light-dark(#4a5570,#a9b5cc)!important}
 .hd h1{font-size:clamp(38px,6vw,64px);font-weight:700;letter-spacing:-.01em}
-/* 움직이는 제목: 동적=속도선 산호, 수학=기울어진 타일, 실험실=거품이 올라오는 남색 */
+/* 움직이는 제목: 수학을=기울어진 타일, 실험=거품이 올라오는 남색, 해봐!=속도선 산호 */
 .fun{display:flex;flex-wrap:wrap;align-items:center;gap:.08em .32em;padding-top:.15em}
 .fun .w{display:inline-flex;white-space:nowrap;position:relative}
 .fun i{display:inline-block;font-style:normal;cursor:default;animation:pop .7s cubic-bezier(.3,1.6,.5,1) backwards,wave 7s ease-in-out infinite;animation-delay:calc(var(--n)*70ms),calc(var(--n)*110ms + 1.4s);transition:scale .2s cubic-bezier(.3,1.6,.5,1)}
@@ -50,7 +50,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .fun .w1 i{color:var(--c);transform:skewX(-10deg);text-shadow:-.09em 0 0 color-mix(in srgb,var(--c) 30%,transparent),-.18em 0 0 color-mix(in srgb,var(--c) 14%,transparent)}
 .fun .w2{gap:.06em}
 .fun .w2 i{color:#fff;background:var(--a);padding:0 .14em .04em;border-radius:.16em;rotate:-5deg;box-shadow:0 .07em 0 color-mix(in srgb,var(--ink) 40%,transparent)}
-.fun .w2 i+i{background:var(--b);rotate:6deg}
+.fun .w2 i+i{background:var(--b);rotate:6deg}.fun .w2 .eul{background:none;box-shadow:none;color:var(--ink);padding:0;rotate:0deg}.fun .w1{margin-left:.12em}
 .fun .w3 i{color:var(--ink)}
 .fun .w3::before,.fun .w3::after{content:"";position:absolute;width:.17em;height:.17em;border-radius:50%;background:var(--ok);top:.05em;right:.15em;animation:bub 3.2s ease-in infinite}
 .fun .w3::before{width:.12em;height:.12em;background:var(--d);right:auto;left:38%;animation-delay:1.6s}
@@ -61,7 +61,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .stat span{font-size:14px;color:var(--mute)}
 </style>
 <div>
- <h1 class="fun" aria-label="동적 수학 실험실"><span class="w w1"><i style="--n:0">동</i><i style="--n:1">적</i></span><span class="w w2"><i style="--n:2">수</i><i style="--n:3">학</i></span><span class="w w3"><i style="--n:4">실</i><i style="--n:5">험</i><i style="--n:6">실</i></span></h1>
+ <h1 class="fun" aria-label="수학을 실험해봐!"><span class="w w2"><i style="--n:0">수</i><i style="--n:1">학</i><i class="eul" style="--n:2">을</i></span><span class="w"><span class="w w3"><i style="--n:3">실</i><i style="--n:4">험</i></span><span class="w w1"><i style="--n:5">해</i><i style="--n:6">봐</i><i style="--n:7">!</i></span></span></h1>
  <p>끌고, 돌리고, 쌓아 보며 수학의 원리를 스스로 발견하는 실험 앱 모음입니다. 카드를 누르면 앱이 열려요. 앱마다 위쪽 메뉴로 실험 화면을 오가고, ‘← 실험실’로 이곳에 돌아옵니다.</p>
  <div class="stat"><div><b id="nApps">8</b><span>실험 앱</span></div><div><b>6</b><span>주제</span></div></div>
 </div>

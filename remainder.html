@@ -1,18 +1,18 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>나머지 정리 실험실 | 동적 수학 실험실</title>
+<title>나머지 정리 실험실 | 수학을 실험해봐!</title>
 <meta name="description" content="조립제법을 한 칸씩 채워 나머지를 구하고, a를 움직이며 그래프 위 점 (a, f(a))의 높이가 곧 나머지임을 확인한 뒤 인수정리까지 연습합니다.">
 <link rel="canonical" href="https://lab.springmk.net/remainder.html">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="동적 수학 실험실">
-<meta property="og:title" content="나머지 정리 실험실 | 동적 수학 실험실">
+<meta property="og:site_name" content="수학을 실험해봐!">
+<meta property="og:title" content="나머지 정리 실험실 | 수학을 실험해봐!">
 <meta property="og:description" content="조립제법을 한 칸씩 채워 나머지를 구하고, a를 움직이며 그래프 위 점 (a, f(a))의 높이가 곧 나머지임을 확인한 뒤 인수정리까지 연습합니다.">
 <meta property="og:url" content="https://lab.springmk.net/remainder.html">
 <meta name="claude:search" content="다항식 f(x)를 x−a로 나눈 나머지가 f(a)와 같다는 나머지 정리를 조립제법 단계별 보기와 그래프로 탐구하는 수업용 도구. a를 슬라이더로 움직이면 그래프 위의 점 (a, f(a))와 나머지가 함께 바뀌고, f(x)−R 그래프를 겹쳐 인수정리로 이어진다. 연습 모드에서 대입으로 나머지를 예측하고 조립제법 빈칸을 채우며, 인수정리로 미지수를 구한다. 조립제법, 인수정리, 다항식의 나눗셈 연습장.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 차분하고 또렷한 수업 도구 — 동적 수학 실험실의 한 앱
+/* VOICE: 차분하고 또렷한 수업 도구 — 수학을 실험해봐!의 한 앱
    IDEA: 모눈종이 위의 조립제법 표와 그래프
    PICTURE: 한 칸씩 채워지는 조립제법 표 + 점 (a, f(a))가 움직이는 그래프
    COLOUR/TYPE: 실험실 베이지 바탕 + 흰 카드, 파랑(f), 산호(a와 나머지), 노랑 강조, Noto Sans KR + STIX 수식
@@ -47,7 +47,7 @@ mark{background:color-mix(in srgb,var(--gold) 70%,transparent);color:inherit;bor
 html{scroll-padding-top:72px}
 @media(max-width:760px){.tb{flex-wrap:wrap}.tb .ttl{flex:1 1 0;font-size:17px}.tb nav{justify-content:flex-start;flex-basis:100%}}
 </style>
-<header class="tb"><a class="home" href="index.html" title="동적 수학 실험실로 돌아가기">← 실험실</a><span class="ttl">나머지 정리 실험실</span><nav aria-label="실험 메뉴"><a href="#explore" id="tabE">1. 단계별 탐구</a><a href="#practice" id="tabP">2. 연습하기</a></nav></header>
+<header class="tb"><a class="home" href="index.html" title="수학을 실험해봐! 첫 화면으로 돌아가기">← 실험실</a><span class="ttl">나머지 정리 실험실</span><nav aria-label="실험 메뉴"><a href="#explore" id="tabE">1. 단계별 탐구</a><a href="#practice" id="tabP">2. 연습하기</a></nav></header>
 <div class="band" style="padding-bottom:14px"><p class="lead"><i>f</i>(<i>x</i>) = (<i>x</i> − a)<i>Q</i>(<i>x</i>) + <i>R</i> &nbsp;⇒&nbsp; <i>R</i> = <i>f</i>(a)</p></div>
 
 <style>
