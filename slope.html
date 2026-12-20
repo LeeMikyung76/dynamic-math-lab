@@ -115,14 +115,14 @@ function make(){
   const dx=B[0]-A[0],dy=B[1]-A[1];if(!dx&&!dy)continue;m=red(dy,dx);const[a,b]=m;
   if(kind===3){const z=lv===3?[0,1,2,1,0,2,0,1][k]:R(0,1);if(z===2){if(!a||!b||Math.abs(a)>3||b>2||Math.hypot(dx,dy)<2.2)continue}else if(z?dx:dy)continue;if(Math.abs(dx)+Math.abs(dy)<2)continue}
   else{if(!a||!b||Math.hypot(dx,dy)<2.2*s||kind<3&&[...A,...B].includes(0))continue;
-   if(kind===0&&(a<0||b!==1||a>4))continue;/* 1단계는 정수 기울기만 */
-   if(kind===1&&(a>0||(k<5?b!==1||a<-4:a!==-1&&b!==1)))continue;
+   if(kind===0&&(a<0||b!==1||a>4))continue;/* 1·2단계는 정수 기울기만 */
+   if(kind===1&&(a>0||b!==1||a<-4))continue;
    if(kind===2&&(b<2||Math.abs(a)<2&&Math.random()<.7||k>3&&Math.abs(dx)===b&&n<400))continue}
   if(prev&&eq(prev,m)&&kind!==3&&n<300)continue;
   break}
  prev=m;const o={A,B,ans:m,kind,s};
  /* 처음 직선: 정답과 충분히 다른 기울기 */
- const L=[[0,1],[1,1],[-1,1],[2,1],[-2,1],[1,2],[-1,2],[3,1],[-3,1]].filter(c=>{if(kind===0&&c[1]>1)return false;let d=Math.abs(ang(c)-ang(m))%180;d=Math.min(d,180-d);return d>17});o.cur=one(L);return o}
+ const L=[[0,1],[1,1],[-1,1],[2,1],[-2,1],[1,2],[-1,2],[3,1],[-3,1]].filter(c=>{if(kind<2&&c[1]>1)return false;let d=Math.abs(ang(c)-ang(m))%180;d=Math.min(d,180-d);return d>17});o.cur=one(L);return o}
 const beam=a=>$('beam').setAttribute('transform',`translate(${pos(q.A).join(' ')}) rotate(${-a})`);
 function label(txt,x,y,c,anchor='middle'){return`<text x="${x}" y="${y}" font-size=".46" fill="${c}" text-anchor="${anchor}" stroke="#13203f" stroke-width=".16" paint-order="stroke">${txt}</text>`}
 function points(lit){const[a,b]=pos(q.A),[c,d]=pos(q.B),big=q.s>1;
