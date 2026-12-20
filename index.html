@@ -144,7 +144,7 @@ const APPS=[
  {c:'미적분Ⅰ',t:'미적분',col:'var(--ok)',pic:'tangent',name:'접선 롤러코스터',url:'tangent.html',ex:[['secant','두 점을 가까이'],['slope','접선의 기울기'],['line','접선의 방정식'],['game','별 맞히기 60초']],d:'함수의 그래프를 레일로 달리는 열차로 접선을 배웁니다. 두 점을 가까이 가져가 순간변화율을 보고, 접선의 기울기와 방정식을 구한 뒤, 접선을 따라 날아가 별을 맞히는 60초 게임에 도전합니다.',tags:['접선','미분계수','평균변화율','순간변화율','도함수','삼각함수','지수함수','로그함수']},
  {c:'미적분Ⅰ',t:'미적분',col:'var(--ok)',pic:'deriv',name:'도함수 스케치북',url:'derivative.html',ex:[],d:'도함수 f′(x)의 개형을 직접 그리면 원함수 f(x)의 개형이 바로 나타나, 증가·감소, 극대·극소, 변곡점의 관계를 확인합니다.',tags:['도함수','극대·극소','변곡점','적분상수']},
  {c:'미적분Ⅰ',t:'미적분',col:'var(--ok)',pic:'area',name:'넓이 채우기',url:'area.html',ex:[['fill','직사각형 채우기'],['calc','정적분 구하기'],['between','두 곡선 사이'],['game','물감 채우기 60초']],d:'곡선 아래를 직사각형으로 채우며 합이 정적분에 다가가는 것을 봅니다. 정적분의 값과 두 곡선 사이의 넓이를 구하고, 목표 넓이만큼 물감을 칠하는 60초 게임에 도전합니다.',tags:['정적분','넓이','구분구적법','부정적분','두 곡선 사이의 넓이']},
- {c:'확률과 통계',t:'패턴',col:'var(--a)',pic:'pascal',name:'파스칼의 삼각형 탐구',url:'pascal.html',ex:[['build','만드는 규칙'],['pattern','숨은 규칙 찾기'],['fractal','나머지로 색칠하기']],d:'위의 두 수를 더해 삼각형을 만들고, 조합·이항전개·하키스틱·피보나치·시에르핀스키 무늬를 찾습니다.',tags:['경우의 수','조합','이항정리']},
+ {c:'확률과 통계',t:'확률',t2:'패턴',col:'var(--e)',pic:'pascal',name:'파스칼의 삼각형 탐구',url:'pascal.html',ex:[['build','만드는 규칙'],['pattern','숨은 규칙 찾기'],['fractal','나머지로 색칠하기']],d:'위의 두 수를 더해 삼각형을 만들고, 조합·이항전개·하키스틱·피보나치·시에르핀스키 무늬를 찾습니다.',tags:['경우의 수','조합','이항정리']},
  {c:'확률과 통계',t:'확률',col:'var(--e)',pic:'binom',name:'이항분포 머신',url:'binomial.html',ex:[['free','자유 실험'],['game','도전 게임']],d:'구슬이 핀에 부딪히며 떨어지는 기계로 이항분포를 직접 쌓아 보고 이론값·정규분포와 비교합니다. 꼭대기 칸 맞히기, 그물 놓기, 숨은 확률 추리로 600점에 도전하는 게임도 있습니다.',tags:['이항분포','평균과 분산','정규분포','큰수의 법칙']},
  {c:'확률과 통계',t:'확률',col:'var(--e)',pic:'net',name:'표본으로 맞혀라',url:'sample.html',ex:[['draw','표본 뽑기'],['net','그물 던지기'],['quiz','신뢰구간 문제'],['game','그물 게임']],d:'속이 안 보이는 상자에서 구슬을 뽑아 모비율을 추정합니다. 신뢰구간을 그물처럼 던져 물고기(모비율)를 잡으며 신뢰도 95%의 뜻을 확인하고, 문제와 게임으로 연습합니다.',tags:['통계적 추정','모비율','표본비율','신뢰구간','신뢰도']},
  {c:'미적분Ⅱ',t:'패턴',col:'var(--a)',pic:'fractal',name:'프랙탈 실험실',url:'fractal.html',ex:[['koch','코흐 눈송이'],['tree','피타고라스 나무'],['sierpinski','시에르핀스키'],['make','내가 만들기']],d:'코흐 눈송이, 피타고라스 나무, 시에르핀스키 삼각형을 한 단계씩 키우고 끝없이 확대하며 자기 닮음을 확인합니다. 선분의 규칙을 직접 그려 나만의 프랙탈도 만듭니다.',tags:['자기 닮음','등비수열','극한','차원','코흐 눈송이','피타고라스 나무']},
@@ -159,7 +159,7 @@ const NAME={'패턴':'수와 패턴','자취':'도형의 자취','식':'식과 �
 function render(){
  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.t===topic));
  const k=q.trim().toLowerCase();
- const list=APPS.filter(a=>(!topic||a.t===topic)&&(!k||(a.c+' '+a.name+a.d+a.tags.join(' ')).toLowerCase().includes(k)));
+ const list=APPS.filter(a=>(!topic||a.t===topic||a.t2===topic)&&(!k||(a.c+' '+a.name+a.d+a.tags.join(' ')).toLowerCase().includes(k)));
  $('grid').innerHTML=list.length?list.map(a=>`<article class="app"><a class="main" href="${a.url}" title="${a.d}"><div class="pic">${S[a.pic]}</div><div class="body"><span class="topic" style="color:${a.col}"><b>${a.c}</b>${NAME[a.t]===a.c?'':`<i>${NAME[a.t]}</i>`}</span><h3>${a.name}</h3><p>${a.d}</p></div></a></article>`).join(''):'<p class="empty" style="grid-column:1/-1">찾는 앱이 없어요. 다른 낱말로 찾아보세요.</p>';
 }
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){topic=b.dataset.t;render()}});
