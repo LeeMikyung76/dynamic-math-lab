@@ -43,6 +43,7 @@ main{max-width:1080px;margin:auto;padding:16px max(3vw,12px) 0}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .eq{position:relative;min-height:112px;border:0;border-radius:16px;background:#fffdf3;color:#14213d;box-shadow:0 6px 0 #c9b98f;padding:10px 6px;display:grid;place-content:center;justify-items:center;gap:4px;transition:translate .12s,background .2s}
 .eq .m{font:700 clamp(19px,2.5vw,25px)/1.25 "Noto Serif KR","Times New Roman",serif;white-space:nowrap}.eq .m{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 .28em;max-width:100%}.eq .m>span{white-space:nowrap}
+.mv{font-weight:inherit;color:#7a2fd1;background:#efe3ff;border-radius:6px;padding:0 .14em;box-decoration-break:clone;-webkit-box-decoration-break:clone}.eq.ok .mv,.eq.bad .mv,.eq.miss .mv{background:#fff9}.sol li>span .mv,.eq small .mv,.say .mv{font-weight:700}.q small{display:block;font-weight:500;opacity:.92;margin-top:2px}.q small .mv{font-weight:700;color:#7a2fd1}
 .eq small{overflow-wrap:anywhere;font-size:13.5px;line-height:1.35;font-weight:500}
 .eq:not([disabled]):hover{translate:0 -3px}.eq:not([disabled]):active{translate:0 4px;box-shadow:0 2px 0 #c9b98f}.eq[disabled]{cursor:default}
 .eq.ok{background:#c9f2d5;color:#0b4a2c;box-shadow:0 6px 0 #57b37c;animation:pop .4s}.eq.bad{background:#ffd5c9;color:#6e1c08;box-shadow:0 6px 0 #e2876c;animation:shake .4s}.eq.miss{background:#ffe9a8;color:#4d3500;box-shadow:0 6px 0 #d3a52c}.eq.off{opacity:.62}
@@ -80,30 +81,44 @@ const S=(a,b,c,d,why)=>C(lin(a,b),lin(c,d),[a,b],[c,d],why);
 const root=c=>{const k=c.L[0]-c.R[0];return Math.abs(k)<1e-9?null:(c.R[1]-c.L[1])/k};
 const W={sign:'이항할 때 부호를 바꾸지 않았어요',once:'한쪽 변에만 더했어요',part:'상수항에는 곱하지 않았어요',ans:'이 방정식의 해(답)예요'};
 /* ---------- 다섯 단계 ---------- */
+/* ---------- 이항 과정을 보여 주는 식 ----------
+   항을 [계수, x항인가, 옮겨 온 항인가]로 두고, 옮겨 온 항은 보라색으로 칠한다 */
+const tm=(c,x=0,mv=0)=>({c,x,mv});
+const tTxt=(t,first)=>{const a=Math.abs(t.c),b=t.x?(a===1?'':N(a))+'<i>x</i>':N(a);return t.c<0?(first?'−':'− ')+b:(first?'':'+ ')+b};
+const side=ts=>!ts.length?'0':ts.map((t,i)=>{const h=tTxt(t,!i);return(i?' ':'')+(t.mv?`<span class="mv">${h}</span>`:h)}).join('');
+const sum=ts=>ts.reduce((p,t)=>t.x?[p[0]+t.c,p[1]]:[p[0],p[1]+t.c],[0,0]);
+const CT=(Lt,Rt,why)=>C(side(Lt),side(Rt),sum(Lt),sum(Rt),why);
+/* 설명에 쓰는 항: +5, −3x (기호를 늘 붙임) */
+const tw=t=>(t.c<0?'−':'+')+(t.x?(Math.abs(t.c)===1?'':N(Math.abs(t.c)))+'x':N(Math.abs(t.c)));
+const eul=w=>w+(/x$/.test(w)?'를':JO[w.slice(-1)]||'을');
+const neg=t=>({...t,c:-t.c,mv:1});
+/* 옮기기 설명: t를 dir(좌변/우변)으로 이항 → 부호가 바뀐 항 */
+const mvw=(t,dir)=>{const w=eul(tw(t));return`<span class="mv">${tw(t)}</span>${w.slice(-1)} ${dir}으로 이항 → <span class="mv">${tw(neg(t))}</span>`};
+const nsw=(t,dir)=>`${eul(tw(t))} ${dir}으로 옮기며 부호를 바꾸지 않았어요`;
 const LV=[
-{name:'이항',make(){const s=nz(-6,9),a=nz(-9,9),b=s+a,k=R(2,4),m=R(2,5);return{s,t:S(1,a,0,b),
- ok:[C('<i>x</i>',N(b)+pm(-a),[1,0],[0,s],`${N(a)}을(를) 이항했어요`),S(k,k*a,0,k*b,`양변에 ${k}를 곱했어요`),S(1,a+m,0,b+m,`양변에 ${m}를 더했어요`),S(0,b,1,a,'좌변과 우변을 바꿨어요'),S(-1,-a,0,-b,'양변에 −1을 곱했어요'),S(1,a-b,0,0,'우변을 모두 이항했어요')],
- no:[C('<i>x</i>',N(b)+pm(a),[1,0],[0,b+a],W.sign),S(k,a,0,k*b,W.part),S(1,a+m,0,b,W.once),S(1,0,0,-s,'답의 부호가 반대예요'),S(-1,a,0,-b,'a'&&'상수항의 부호를 바꾸지 않았어요'),S(1,a+b,0,0,W.sign)],
- sol:[[S(1,a,0,b),'주어진 방정식'],[C('<i>x</i>',N(b)+pm(-a)),`${N(a)}을(를) 우변으로 이항`]]}}},
-{name:'계수',make(){const s=nz(-6,7),a=one([2,3,4,5,-2,-3]),b=nz(-9,9),c=a*s+b,k=R(2,3),m=R(2,5),e=c-b;return{s,t:S(a,b,0,c),
- ok:[C(X(a),N(c)+pm(-b),[a,0],[0,e],`${N(b)}을(를) 이항했어요`),S(a,0,0,e,'상수항을 이항해 정리했어요'),S(k*a,k*b,0,k*c,`양변에 ${k}를 곱했어요`),S(a,b-c,0,0,'우변을 모두 이항했어요'),S(a,b+m,0,c+m,`양변에 ${m}를 더했어요`),S(-a,-b,0,-c,'양변에 −1을 곱했어요')],
- no:[S(a,0,0,c+b,W.sign),S(1,0,0,e-a,'계수로 나눠야 하는데 뺐어요'),S(k*a,b,0,k*c,W.part),S(a+b,0,0,c,'x항과 상수항은 더할 수 없어요'),S(-a,0,0,e,'좌변의 부호만 바꿨어요'),S(a,b+m,0,c,W.once),S(1,0,0,-s,'답의 부호가 반대예요')],
- sol:[[S(a,b,0,c),'주어진 방정식'],[S(a,0,0,e),`${N(b)}을(를) 이항해 정리`],]}}},
-{name:'양변에 x',make(){const s=nz(-5,6);let a,c;do{a=nz(-4,7);c=nz(-5,5)}while(Math.abs(a-c)<2);const b=nz(-9,9),d=a*s+b-c*s;if(!d)return this.make();const p=a-c,e=d-b;return{s,t:S(a,b,c,d),
- ok:[S(p,0,0,e,'x항은 좌변, 상수항은 우변으로 모았어요'),C(X(a)+(c<0?` + ${X(-c)}`:` − ${X(c)}`),N(d)+pm(-b),[p,0],[0,e],'두 항을 이항했어요'),S(p,b,0,d,`${X(c)}를 이항했어요`),S(2*a,2*b,2*c,2*d,'양변에 2를 곱했어요'),S(a,b-d,c,0,`${N(d)}을(를) 이항했어요`),S(c,d,a,b,'좌변과 우변을 바꿨어요')],
- no:[S(p,0,0,d+b,W.sign),S(a+c,0,0,e,'x항의 부호를 바꾸지 않았어요'),S(a+c,b,0,d,'x항의 부호를 바꾸지 않았어요'),S(2*a,b,2*c,d,W.part),S(1,0,0,e-p,'계수로 나눠야 하는데 뺐어요'),S(1,0,0,-s,'답의 부호가 반대예요'),S(a,b+d,c,0,W.sign)],
- sol:[[S(a,b,c,d),'주어진 방정식'],[S(p,b,0,d),`${X(c)}를 이항`],[S(p,0,0,e),`${N(b)}을(를) 이항`]]}}},
+{name:'이항',make(){const s=nz(-6,9),a=nz(-9,9),b=s+a;if(!b)return this.make();const X1=tm(1,1),A=tm(a),B=tm(b);return{s,t:CT([X1,A],[B]),
+ ok:[CT([X1],[B,neg(A)],mvw(A,'우변')),CT([X1,A,neg(B)],[],mvw(B,'좌변')),CT([A],[B,neg(X1)],mvw(X1,'우변')),CT([A,neg(B)],[neg(X1)],'두 항을 함께 이항했어요'),CT([neg(B)],[neg(X1),neg(A)],'좌변과 우변의 항을 맞바꿔 이항했어요')],
+ no:[CT([X1],[B,{...A,mv:1}],nsw(A,'우변')),CT([X1,A,{...B,mv:1}],[],nsw(B,'좌변')),CT([A],[B,{...X1,mv:1}],nsw(X1,'우변')),CT([X1,A],[B,neg(A)],'옮긴 항을 좌변에서 지우지 않았어요'),S(1,0,0,-s,'답의 부호가 반대예요')],
+ sol:[[CT([X1,A],[B]),'주어진 방정식'],[CT([X1],[B,neg(A)]),jo(mvw(A,'우변'))]]}}},
+{name:'계수',make(){const s=nz(-6,7),a=one([2,3,4,5,-2,-3]),b=nz(-9,9),c=a*s+b,e=c-b;if(!c||!e)return this.make();const AX=tm(a,1),B=tm(b),Cc=tm(c);return{s,t:CT([AX,B],[Cc]),
+ ok:[CT([AX],[Cc,neg(B)],mvw(B,'우변')),CT([AX,B,neg(Cc)],[],mvw(Cc,'좌변')),CT([AX,neg(Cc)],[neg(B)],'두 상수항을 서로 반대쪽으로 이항했어요'),CT([B,neg(Cc)],[neg(AX)],'x항은 우변, 상수항은 좌변으로 이항했어요'),S(a,0,0,e,'이항한 뒤 상수항을 계산했어요')],
+ no:[CT([AX],[Cc,{...B,mv:1}],nsw(B,'우변')),CT([AX,B,{...Cc,mv:1}],[],nsw(Cc,'좌변')),CT([B,neg(Cc)],[{...AX,mv:1}],nsw(AX,'우변')),CT([AX,B],[Cc,neg(B)],'옮긴 항을 좌변에서 지우지 않았어요'),S(1,0,0,e-a,'계수로 나눠야 하는데 뺐어요'),S(a+b,0,0,c,'x항과 상수항은 더할 수 없어요'),S(1,0,0,-s,'답의 부호가 반대예요')],
+ sol:[[CT([AX,B],[Cc]),'주어진 방정식'],[CT([AX],[Cc,neg(B)]),jo(mvw(B,'우변'))],[S(a,0,0,e),'우변을 계산']]}}},
+{name:'양변에 x',make(){const s=nz(-5,6);let a,c;do{a=nz(-4,7);c=nz(-5,5)}while(Math.abs(a-c)<2);const b=nz(-9,9),d=a*s+b-c*s;if(!d||d===b)return this.make();const p=a-c,e=d-b,AX=tm(a,1),B=tm(b),CX=tm(c,1),D=tm(d);return{s,t:CT([AX,B],[CX,D]),
+ ok:[CT([AX,neg(CX)],[D,neg(B)],'x항은 좌변, 상수항은 우변으로 이항했어요'),CT([AX,neg(CX),B],[D],mvw(CX,'좌변')),CT([AX],[CX,D,neg(B)],mvw(B,'우변')),CT([B,neg(D)],[CX,neg(AX)],'x항은 우변, 상수항은 좌변으로 이항했어요'),S(p,0,0,e,'이항한 뒤 동류항끼리 계산했어요')],
+ no:[CT([AX,{...CX,mv:1}],[D,neg(B)],nsw(CX,'좌변')),CT([AX,neg(CX)],[D,{...B,mv:1}],nsw(B,'우변')),CT([AX,neg(CX),B],[CX,D],'옮긴 항을 우변에서 지우지 않았어요'),CT([B,{...D,mv:1}],[CX,neg(AX)],nsw(D,'좌변')),S(a+c,0,0,e,'x항의 부호를 바꾸지 않고 더했어요'),S(1,0,0,-s,'답의 부호가 반대예요')],
+ sol:[[CT([AX,B],[CX,D]),'주어진 방정식'],[CT([AX,neg(CX)],[D,neg(B)]),'x항은 좌변, 상수항은 우변으로 이항'],[S(p,0,0,e),'동류항끼리 계산']]}}},
 {name:'괄호',make(){const s=nz(-5,6),a=one([2,3,4,5,-2,-3]);let b;do b=nz(-6,6);while(s+b===0);const c=a*(s+b),P=(q,u)=>C(par(q,b),N(u),[q,q*b],[0,u]);const w=(x,y)=>({...x,why:y});return{s,t:P(a,c),
- ok:[S(a,a*b,0,c,'분배법칙으로 괄호를 풀었어요'),S(1,b,0,s+b,`양변을 ${N(a)}${Math.abs(a)===3?'으':''}로 나눴어요`),S(a,0,0,c-a*b,'괄호를 풀고 이항했어요'),w(P(2*a,2*c),'양변에 2를 곱했어요'),w(P(-a,-c),'양변에 −1을 곱했어요')],
- no:[S(a,b,0,c,'괄호 안의 상수항에도 곱해야 해요'),S(1,a*b,0,c,'x에도 곱해야 해요'),S(1,b,0,c-a,'나눠야 하는데 뺐어요'),S(a,0,0,c+a*b,W.sign),S(1,0,0,s+2*b,W.sign),S(a,-a*b,0,c,'괄호를 풀 때 부호가 틀렸어요'),S(1,0,0,-s,'답의 부호가 반대예요')],
+ ok:[S(a,a*b,0,c,'분배법칙으로 괄호를 풀었어요'),S(1,b,0,s+b,`양변을 ${N(a)}${Math.abs(a)===3?'으':''}로 나눴어요`),CT([tm(a,1)],[tm(c),neg(tm(a*b))],'괄호를 풀고 '+mvw(tm(a*b),'우변')),w(P(2*a,2*c),'양변에 2를 곱했어요'),w(P(-a,-c),'양변에 −1을 곱했어요')],
+ no:[S(a,b,0,c,'괄호 안의 상수항에도 곱해야 해요'),S(1,a*b,0,c,'x에도 곱해야 해요'),S(1,b,0,c-a,'나눠야 하는데 뺐어요'),CT([tm(a,1)],[tm(c),{...tm(a*b),mv:1}],'괄호를 푼 뒤 '+nsw(tm(a*b),'우변')),S(1,0,0,s+2*b,W.sign),S(a,-a*b,0,c,'괄호를 풀 때 부호가 틀렸어요'),S(1,0,0,-s,'답의 부호가 반대예요')],
  sol:[[P(a,c),'주어진 방정식'],[S(1,b,0,s+b),`양변을 ${N(a)}${Math.abs(a)===3?'으':''}로 나누기`]]}}},
 {name:'분수·소수',make(){if(Math.random()<.5){const a=R(2,5),t=nz(-4,5),s=a*t,b=nz(-6,6),c=t+b,F=(top,q,u,y)=>C(fr(top,a)+(q?pm(q):''),N(u),[(top==='<i>x</i>'?1:2)/a,q],[0,u],y),x='<i>x</i>',x2='2<i>x</i>';return{s,t:F(x,b,c),
   ok:[F(x,0,t,`${N(b)}을(를) 이항했어요`),S(1,a*b,0,a*c,`양변에 ${a}를 곱했어요`),...(a===2||a===4?[]:[F(x2,2*b,2*c,'양변에 2를 곱했어요')]),F(x,b-c,0,'우변을 모두 이항했어요'),C(x,`${a} × ${t<0?`(${N(t)})`:t}`,[1,0],[0,s],`이항한 뒤 ${a}를 곱했어요`)],
   no:[S(1,b,0,a*c,'상수항에도 곱해야 해요'),S(1,a*b,0,c,'우변에도 곱해야 해요'),F(x,0,c+b,W.sign),S(1,0,0,t-a,'곱해야 하는데 뺐어요'),C(x,(t<0?'−':'')+fr(Math.abs(t),a),[1,0],[0,t/a],'곱해야 하는데 나눴어요'),S(1,0,0,-s,'답의 부호가 반대예요')],
   sol:[[F(x,b,c),'주어진 방정식'],[S(1,a*b,0,a*c),`양변에 ${a}를 곱하기`]]}}
  let a,s,b,c;do{a=R(2,6);s=nz(-5,6);b=nz(-9,9);c=a*s+b}while(!c||c%10===0);const e=c-b,D=(p,q,r,y)=>S(p/10,q/10,0,r/10,y);return{s,t:D(a,b,c),
-  ok:[S(a,b,0,c,'양변에 10을 곱했어요'),D(a,0,e,`${N(b/10)}을(를) 이항했어요`),S(a,0,0,e,'10을 곱하고 이항했어요'),D(a,b-c,0,'우변을 모두 이항했어요'),D(2*a,2*b,2*c,'양변에 2를 곱했어요')],
-  no:[S(a,b/10,0,c,'상수항에도 10을 곱해야 해요'),S(a,b,0,c/10,'우변에도 10을 곱해야 해요'),D(a,0,c+b,W.sign),S(a,0,0,c+b,W.sign),S(1,0,0,-s,'답의 부호가 반대예요'),S(1,0,0,e-a,'계수로 나눠야 하는데 뺐어요')],
+  ok:[S(a,b,0,c,'양변에 10을 곱했어요'),CT([tm(a/10,1)],[tm(c/10),neg(tm(b/10))],mvw(tm(b/10),'우변')),S(a,0,0,e,'10을 곱하고 이항했어요'),D(a,b-c,0,'우변을 모두 이항했어요'),D(2*a,2*b,2*c,'양변에 2를 곱했어요')],
+  no:[S(a,b/10,0,c,'상수항에도 10을 곱해야 해요'),S(a,b,0,c/10,'우변에도 10을 곱해야 해요'),CT([tm(a/10,1)],[tm(c/10),{...tm(b/10),mv:1}],nsw(tm(b/10),'우변')),S(a,0,0,c+b,W.sign),S(1,0,0,-s,'답의 부호가 반대예요'),S(1,0,0,e-a,'계수로 나눠야 하는데 뺐어요')],
   sol:[[D(a,b,c),'주어진 방정식'],[S(a,b,0,c),'양변에 10을 곱하기'],[S(a,0,0,e),`${N(b)}을(를) 이항`]]}}}
 ];
 const key=c=>c.l+'='+c.r;
@@ -140,7 +155,7 @@ function nav(){$('nav').innerHTML=LV.map((l,i)=>`<a href="#s${i+1}"${i===lv?' ar
 function draw(){
  $('board').innerHTML=`<div class="hud"><span class="dots" role="img" aria-label="${ROUNDS}문제 중 ${no+1}번째">${Array.from({length:ROUNDS},(_,i)=>`<i class="${i<no?'ok':i===no?'now':''}"></i>`).join('')}</span><span>${no+1} / ${ROUNDS} 문제</span><span class="sp">점수 <output id="sc">${score}</output></span><button id="snd">${snd?'소리 켬':'소리 끔'}</button></div>
  <div class="scale" id="scale"><div class="post"></div><div class="beam"></div><div class="hub" id="hub">=</div><div class="pan l"><span><em>${q.t.l}</em></span></div><div class="pan r"><span><em>${q.t.r}</em></span></div></div>
- <p class="q">이 방정식과 <b>같은 방정식</b>을 모두 누르세요. 답도 들어 있어요! <b id="left"></b></p>
+ <p class="q">이 방정식과 <b>같은 방정식</b>을 모두 누르세요. 답도 들어 있어요! <b id="left"></b><small><span class="mv">보라색 항</span>은 다른 변으로 옮겨 온(이항한) 항이에요. 부호가 맞게 바뀌었나요?</small></p>
  <div class="grid" id="grid">${q.cards.map((c,i)=>`<button class="eq" data-i="${i}"><span class="m"><span>${c.l}</span><span>= ${c.r}</span></span></button>`).join('')}</div>
  <div class="say" id="say" aria-live="polite">카드를 눌러 시작해요.</div><div style="text-align:center"><button class="row sub" id="show" style="background:#0003;color:#fff;border:1px solid #fff7">모르겠어요, 정답 보기</button></div>`;
  $('snd').onclick=e=>{snd=!snd;save('eq-snd',snd);e.target.textContent=snd?'소리 켬':'소리 끔';beep(660)};
