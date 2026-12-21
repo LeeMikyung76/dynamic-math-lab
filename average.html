@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>평균, 중앙값, 최빈값 | 만지는 수학 실험실</title>
+<meta name="description" content="책을 고르게 나누고 시소의 받침점을 옮기며 평균을, 줄을 세워 가운데를 찾으며 중앙값을, 가장 높은 기둥으로 최빈값을 만납니다. 극단값과 같은 대푯값 다른 자료로 대푯값 하나만으로는 부족한 까닭도 알아봅니다.">
+<link rel="canonical" href="https://lab.springmk.net/average.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="만지는 수학 실험실">
+<meta property="og:title" content="평균, 중앙값, 최빈값 | 만지는 수학 실험실">
+<meta property="og:description" content="책을 고르게 나누고 시소의 받침점을 옮기며 평균을, 줄을 세워 가운데를 찾으며 중앙값을, 가장 높은 기둥으로 최빈값을 만납니다. 극단값과 같은 대푯값 다른 자료로 대푯값 하나만으로는 부족한 까닭도 알아봅니다.">
+<meta property="og:url" content="https://lab.springmk.net/average.html">
+<meta property="og:image" content="https://lab.springmk.net/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="만지는 수학 실험실 — 수학을 실험해봐!">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="중학교 1학년 대푯값 실험. 블록을 옮겨 고르게 나누며 평균을 만나고, 시소의 받침점을 옮겨 평균이 균형점임을 확인한다. 자료를 줄 세우고 양 끝에서 지워 중앙값을 찾고, 가장 높은 기둥으로 최빈값을 찾는다. 극단값이 있는 월급, 대푯값은 같지만 모양이 다른 두 반 점수, 점을 옮겨 세 대푯값을 바꾸는 도전으로 대푯값 하나만으로는 부족한 까닭을 이해한다. 확인 문제 포함.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--o:light-dark(#d2371d,#ff8f75);--j:light-dark(#1f5fc4,#82b4ff);--h:light-dark(#7a3fb5,#c9a0f5);--t:light-dark(#0c7a58,#4fd1a5);--dim:light-dark(#b9c4d2,#46505f);--tri:light-dark(#ffffffb0,#ffffff10);--ax:light-dark(#56697f,#9fb3c8);--w1:light-dark(#fbfdff,#142434);--w2:light-dark(#e3eff9,#0d1a27);--wl:light-dark(#9cc4da,#2c4a60);--bg:light-dark(#f6f0e4,#1a1712);--paper:light-dark(#fffdf8,#24201a);--ink:light-dark(#14213d,#e6ecf6);--mute:light-dark(#5a6680,#9aa8c0);--line:light-dark(#d5deeb,#3a3a44);--sun:#ffc93a;--ok:light-dark(#0f7a5c,#4fd1a5);--okbg:light-dark(#dff5ea,#123328);--nobg:light-dark(#ffe4db,#43231a);--sw:light-dark(#0c7a58,#4fd1a5);--st:light-dark(#b8541a,#ffac70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+button{font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;padding:0 12px;touch-action:manipulation}
+button:disabled{cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #2f6fd6;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tb{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:8px 14px;padding:8px max(3vw,12px);background:var(--bg);border-bottom:1px solid var(--line);min-height:62px}
+.tb a{flex:none;min-height:44px;display:flex;align-items:center;padding:0 13px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-size:15px;font-weight:700;white-space:nowrap}
+.tb .home{border-radius:10px}.tb b{font:600 19px "Noto Serif KR",serif}.tb nav{display:flex;gap:6px;margin-left:auto}.tb nav a{border-radius:99px}.tb nav a[aria-current]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,390px);gap:12px 22px;max-width:1180px;margin:auto;padding:14px max(3vw,12px) 0;align-items:start}
+.side{display:grid;gap:10px}.msg{border-radius:12px;background:var(--paper);border:1px solid var(--line);padding:11px 15px}.msg.ok{background:var(--okbg);border-color:transparent}.msg.no{background:var(--nobg);border-color:transparent}.msg b{font-size:17px}.msg small{display:block;font-size:15px;line-height:1.55}
+.go{border:0;background:var(--sun);color:#3d1b00;font:400 19px Jua,sans-serif;min-height:54px;box-shadow:0 4px 0 #b97900;margin-bottom:4px}.go:active{translate:0 3px;box-shadow:0 1px 0 #b97900}.go.b{background:#8fd3f4;color:#0d2c40;box-shadow:0 4px 0 #3d86ab}.go:disabled{opacity:.45}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.row{display:flex;flex-wrap:wrap;gap:7px}.row button{flex:1 1 0;min-width:max-content;padding:0 8px}.row .on{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700}
+#board{display:block;width:100%;height:calc(100svh - 96px);min-height:420px;max-height:600px;border-radius:18px;background:linear-gradient(var(--w1),var(--w2));border:3px solid var(--wl);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#board text{font-family:"Noto Sans KR",system-ui,sans-serif;font-weight:700;paint-order:stroke;stroke:var(--w1);stroke-width:4px;stroke-linejoin:round;pointer-events:none}#board .nh{stroke:none}#board *{pointer-events:none}
+.f{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.2;margin:0 3px}.f i{font-style:normal;padding:0 4px}.f i+i{border-top:1.5px solid var(--ink)}.f u{display:block;width:34px;height:30px;border:2px dashed var(--mute);border-radius:7px;margin:3px auto;text-decoration:none}
+.rr{position:relative;display:inline-block;white-space:nowrap;padding-left:.56em;line-height:1.05}.rr>svg{position:absolute;left:0;top:0;width:.58em;height:100%;overflow:visible}.rr>.h{position:absolute;opacity:0;font-size:1px}.rr>span{display:inline-block;line-height:1.02;border-top:.085em solid;padding:.06em .1em 0 .05em}
+.rg{display:grid;gap:2px;font-weight:700;font-size:15px}.rg output{font:400 22px/1 Jua,sans-serif;color:var(--o)}.rg input{width:100%;height:40px;accent-color:#d98e00;margin:0;touch-action:pan-y}
+.row.big button{font-weight:700;font-size:19px;min-height:54px}.goal{background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:8px 14px;font-weight:700;font-size:21px;text-align:center}.goal .tv{display:inline-block;font-size:16px;margin:0 6px;white-space:nowrap}
+.t{width:100%;border-collapse:collapse;background:var(--paper);border-radius:12px;overflow:hidden;font-variant-numeric:tabular-nums;text-align:center;font-size:15px}.t th,.t td{padding:6px 2px;border-bottom:1px solid var(--line)}.t thead th{font-size:13.5px}.t td:nth-child(n+4){font-weight:700}.t .now{background:light-dark(#fff1bf,#4a3a10)}
+.nt{margin:4px 2px 0;font-size:13.5px;color:var(--mute)}.t.sp{table-layout:fixed}.t.sp tr>:first-child{width:52px}.t.sp td{padding:3px;font-weight:700}.t.sp thead th,.t.sp tbody th{font-size:16px}.t.sp button{width:100%;min-height:58px;padding:2px;font-weight:700;font-size:17px;border-style:dashed;border-width:2px;color:var(--mute)}.t.sp .ok{border-style:solid;border-color:var(--ok);background:var(--okbg);color:var(--ink)}.t.sp .on{border-color:#e0a100;box-shadow:0 0 0 2px #ffc93a}
+.vals{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.vals button{padding:2px;min-height:58px;font-weight:700;font-size:17px;background:var(--sun);color:#3d1b00;border:0;box-shadow:0 3px 0 #b97900;--ink:#3d1b00}
+.v3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.v3>div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;display:grid;gap:3px;align-content:start}.v3 b{color:var(--c);font-size:15px}.v3 output{font:400 25px/1.1 Jua,sans-serif}.v3 small{font-size:14px;min-height:38px;display:grid;place-content:center;grid-auto-flow:column;align-items:center}.v3 .bar{height:9px;border-radius:9px;background:var(--line);overflow:hidden}.v3 .bar i{display:block;height:100%;background:var(--c)}
+.in{background:var(--sun);color:#3d1b00;border:0;font:400 17px Jua,sans-serif;padding:0 16px;margin-top:6px;justify-self:start}.side .row .on{background:var(--ink)}
+.dots{letter-spacing:3px;font-size:22px;line-height:1;color:var(--line)}.dots i{font-style:normal;color:#0f9a6c}.dots .so{color:#e0a100}.dots.big{font-size:40px}
+.fin{grid-column:1/-1;width:min(100%,700px);margin:auto;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:28px 18px;text-align:center}.fin h2{font:400 clamp(24px,5vw,34px)/1.3 Jua,sans-serif;margin:8px 0}.fin p{font-weight:500}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);padding-top:9px;gap:10px}.tb{position:static;flex-wrap:wrap;padding-block:6px}.tb b{flex:1}.tb nav{margin:0;flex-basis:100%;flex-wrap:wrap;gap:5px}.tb nav a{flex:1 1 auto;min-width:max-content;justify-content:center;padding:0 11px;min-height:42px}#board{height:clamp(250px,calc(100svh - 470px),330px);min-height:0}.side{gap:8px}.msg{padding:9px 13px}.rg input{height:36px}.goal{font-size:19px}.t.sp button{min-height:50px}.vals button{min-height:52px}}
+#board{--gr:light-dark(#cfdfec,#233649);--cv:light-dark(#3d5a70,#b5cadb)}
+.nw{white-space:nowrap}.v3 b small{min-height:0;font-size:13px;font-weight:500;display:block}.gr{margin:0;text-align:center;font-weight:700;font-size:15.5px}#ctl{display:grid;gap:10px}#ctl #ok{margin-top:0!important}sup{font-size:.72em;line-height:0}sub{font-size:.7em;line-height:0}.lb{font-size:14.5px}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.chips button{padding:0 2px;font-size:14px}.chips .on{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700}
+.v3 .hit{background:var(--okbg);border-color:var(--ok)}.v3 b{font-size:14px;line-height:1.3}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.t.pk td:nth-child(n+2){font-weight:500}.t.pk button{width:100%;font-weight:700;padding:0 4px}.t.pk td:last-child b{font:400 20px Jua,sans-serif}.t.pk .now button{background:var(--ink);color:var(--paper)}
+.quiz{grid-column:1/-1;width:min(100%,720px);margin:auto;display:grid;gap:12px}.qq{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;font-size:19px;font-weight:500;line-height:1.8}.ans{display:grid;gap:9px}.ans button{min-height:56px;font-size:17px;border-width:2px;padding:6px 14px}.ans .x{border-color:#e8432b;text-decoration:line-through;color:var(--mute)}.ans .o{background:var(--okbg);border-color:var(--ok);font-weight:700}
+#board{--wh:light-dark(#ffffff,#1b2c3d);--r2:light-dark(#8fb6ea,#3e6ea8)}#board *{pointer-events:none}
+.goal small{font-size:15px;color:var(--mute)}.opt{display:grid;gap:8px}.opt.r3{grid-template-columns:repeat(3,1fr)}.opt.r3 button{padding:6px 4px;font-weight:700}.opt button{min-height:52px;font-size:17px;font-weight:500;border-width:2px;padding:6px 12px}.opt .x{text-decoration:line-through;color:var(--mute);border-color:#e8432b}.opt .o{background:var(--okbg);border-color:var(--ok);font-weight:700}
+.iv{display:grid;gap:5px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:14px}.iv div{display:grid;grid-template-columns:58px 1fr max-content;gap:9px;align-items:center;color:var(--mute)}.iv .on{color:var(--ink);font-weight:700}.iv span{position:relative;height:14px;background:var(--line);border-radius:4px}.iv span i{position:absolute;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,var(--j),var(--o))}.iv span u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}.iv em{font-style:normal;font-variant-numeric:tabular-nums}
+#board{background:radial-gradient(circle at 12% 8%,light-dark(#fff3c4,#2a2a18) 0 9%,transparent 28%),radial-gradient(circle at 92% 95%,light-dark(#ffe1ec,#2a1822) 0 10%,transparent 32%),linear-gradient(light-dark(#f2f9ff,#142434),light-dark(#fffaf0,#0d1a27));border-color:light-dark(#ffcf6b,#5a4a20)}.tb b{line-height:1.3}@media(min-width:821px){.tb b{flex:1 1 220px;max-width:330px;text-wrap:balance}.tb nav{flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;gap:5px}.tb nav a{font-size:14.5px;padding:0 11px}}.row.gs button{font-weight:700;min-height:50px}.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-weight:700;font-size:15px}.key span{display:inline-flex;align-items:center;gap:5px}.key i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.ch{display:grid;gap:6px}.ch div{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:10px;background:var(--card,#0000000d);font-weight:600}.ch div.done{color:var(--t)}.ch div b{font:400 18px Jua,sans-serif;min-width:20px}
+</style>
+</head>
+<body>
+<header class="tb"><a class="home" href="index.html" title="만지는 수학 실험실 첫 화면으로 돌아가기">← 실험실</a><b>평균, 중앙값, 최빈값</b><nav id="nav" aria-label="단계"></nav></header>
+<main id="main"></main>
+<script>
+{
+const $=id=>document.getElementById(id),still=matchMedia('(prefers-reduced-motion: reduce)').matches,E=Math.E,mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const LV=[['share','고르게 나누기'],['balance','평균은 균형점'],['middle','중앙값'],['most','최빈값'],['why','하나로는 부족해'],['quiz','확인 문제']];
+/* 색의 뜻: --o 평균, --j 중앙값, --h 최빈값 */
+const cs=(k,t)=>`<span style="color:var(--${k})">${t}</span>`,fr=(a,b)=>`<span class="f"><i>${a}</i><i>${b}</i></span>`,nw=t=>`<span class="nw">${t}</span>`;
+let lv=0,run=0,ac,snd=load('avg-snd',true),W=600,H=400,sm=false,redraw=()=>{};
+const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}};
+const beep=(f,d=.12,at=0)=>{if(!snd||!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)};
+const good=()=>{[660,880].forEach((f,i)=>beep(f,.16,i*.1));confetti(28)},win=()=>{[523,659,784,1047].forEach((f,i)=>beep(f,.22,i*.09));confetti(90)},lose=()=>[300,230].forEach((f,i)=>beep(f,.22,i*.14));
+const sndBtn=()=>`<button id="snd">소리 ${snd?'켬':'끔'}</button>`,wireSnd=()=>{$('snd').onclick=()=>{snd=!snd;save('avg-snd',snd);$('snd').textContent='소리 '+(snd?'켬':'끔');au();beep(660)}};
+const say=(h,c='')=>{$('msg').className='msg '+c;$('msg').innerHTML=h},foot=(b='<button id="rs">처음부터</button>')=>`<div class="row">${b}${sndBtn()}</div>`;
+const nav=()=>$('nav').innerHTML=LV.map(([h,n],i)=>`<a href="#${h}"${i===lv?' aria-current="page"':''}>${i+1}. ${n}</a>`).join('');
+const size=()=>{const b=$('board');if(!b)return;W=b.clientWidth||340;H=b.clientHeight||280;sm=W<480;b.setAttribute('viewBox',`0 0 ${W} ${H}`)};
+const page=(label,side)=>{$('main').innerHTML=`<div><svg id="board" role="img" aria-label="${label}"></svg></div><div class="side">${side}</div>`;wireSnd();size()};
+const tx=(x,y,t,o={})=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${o.s||(sm?14:17)}" text-anchor="${o.a||'middle'}" style="fill:${o.c||'var(--ink)'}">${t}</text>`,up=(b,e)=>`${b}<tspan dy="-.42em" font-size="74%">${e}</tspan>`;
+const dot=(x,y,r=sm?12:14)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#ffc93a" stroke="#8a5a00" stroke-width="2.5"/>`,ln=(p,q,c,w=2,d='')=>`<path d="M${p}L${q}" style="stroke:${c}" stroke-width="${w}" stroke-linecap="round" ${d?`stroke-dasharray="${d}"`:''}/>`;
+/* 좌표 상자 */
+function box(x0,x1,y0,y1){const l=sm?34:52,r=sm?14:26,t=sm?14:22,b=sm?28:38,X=x=>l+(W-l-r)*(x-x0)/(x1-x0),Y=y=>t+(H-t-b)*(y1-y)/(y1-y0);return{X,Y,x0,x1,y0,y1,l,r,t,b,ix:p=>x0+(p-l)/(W-l-r)*(x1-x0),
+ curve:(f,c,w=4,a=x0,z=x1,d='')=>{const s=[];for(let i=0;i<=120;i++){const x=a+(z-a)*i/120,y=f(x);if(y<=y1+(y1-y0)*.2&&y>=y0-(y1-y0)*.2)s.push((s.length?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1))}return`<path d="${s.join('')}" fill="none" style="stroke:${c}" stroke-width="${w}" stroke-linecap="round" ${d?`stroke-dasharray="${d}"`:''}/>`},
+ grid:(xs,ys,fx=v=>v<0?'−'+-v:v,fy=v=>v<0?'−'+-v:v)=>xs.map(v=>ln([X(v),Y(y1)],[X(v),Y(y0)],'var(--gr)',1)+tx(X(v),Y(Math.max(0,y0))+(sm?17:21),fx(v),{s:sm?12:14,c:'var(--ax)'})).join('')+ys.map(v=>ln([X(x0),Y(v)],[X(x1),Y(v)],'var(--gr)',1)+tx(X(Math.max(x0,Math.min(0,x1)))-6,Y(v)+5,fy(v),{s:sm?12:14,c:'var(--ax)',a:'end'})).join('')}}
+const clip=s=>`<clipPath id="cp"><rect width="${W}" height="${H}" rx="15"/></clipPath><g clip-path="url(#cp)">${s}</g>`;
+function drag(mv,near=()=>true){const b=$('board'),at=e=>{const r=b.getBoundingClientRect();return[e.clientX-r.left-3,e.clientY-r.top-3]};let on=false;b.onpointerdown=e=>{const p=at(e);if(e.button||!near(p))return;on=true;au();b.setPointerCapture(e.pointerId);mv(p)};b.onpointermove=e=>{const p=at(e);if(on)mv(p);else b.style.cursor=near(p)?'grab':''};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>on=false;b.addEventListener('touchstart',e=>{if(on)e.preventDefault()},{passive:false})}
+const josa=(v,a,b)=>'013678'.includes(String(v).slice(-1))?a:b,clamp=(a,v,b)=>Math.max(a,Math.min(b,v));
+
+const tween=async(ms,f)=>{const id=run,t0=performance.now();return new Promise(r=>{const s=t=>{if(id!==run)return r(false);const u=still?1:clamp(0,(t-t0)/ms,1);f(u);u<1?requestAnimationFrame(s):r(true)};requestAnimationFrame(s)})},ease=u=>1-(1-u)**3,wait=ms=>new Promise(r=>setTimeout(r,still?0:ms));
+/* 보기 고르기: opts[0]이 정답 */
+function choose(opts,hint,ok){const o=$('op');o.hidden=false;o.className='opt';o.innerHTML=mix(opts.map((_,i)=>i)).map(i=>`<button data-i="${i}">${opts[i]}</button>`).join('');o.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;au();if(+b.dataset.i){b.disabled=true;b.className='x';lose();return say(`<b>다시 생각해 봐요</b><small>${hint}</small>`,'no')}o.hidden=true;good();ok()}}
+const more=(t,f)=>{$('mo').hidden=false;$('mo').disabled=false;$('mo').innerHTML=t;$('mo').onclick=()=>{au();beep(520);f()}};
+const sumA=a=>a.reduce((p,v)=>p+v,0),mean=a=>sumA(a)/a.length,sorted=a=>[...a].sort((p,q)=>p-q);
+const median=a=>{const s=sorted(a),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2};
+const modes=a=>{const c=new Map;a.forEach(v=>c.set(v,(c.get(v)||0)+1));const m=Math.max(...c.values());return m<2?[]:[...c].filter(([,k])=>k===m).map(([v])=>v).sort((p,q)=>p-q)};
+const r1=v=>Math.round(v*10)/10,num=v=>{const t=r1(v);return(t<0?'−':'')+Math.abs(t).toLocaleString('ko-KR')};
+const tap=f=>{const b=$('board');b.onclick=e=>{const r=b.getBoundingClientRect();f(e.clientX-r.left-3,e.clientY-r.top-3)}};
+/* 수직선: 왼쪽 l, 오른쪽 r 여백 */
+const line=(a,b,l=sm?22:40,r=sm?22:40)=>{const X=v=>l+(W-l-r)*(v-a)/(b-a);return{X,ix:p=>a+(p-l)/(W-l-r)*(b-a),
+ axis:(y,step,f=v=>v)=>{let s=ln([l-8,y],[W-r+8,y],'var(--ax)',2.5);for(let v=a;v<=b+1e-9;v+=step)s+=ln([X(v),y],[X(v),y+6],'var(--ax)',2)+tx(X(v),y+(sm?21:25),f(r1(v)),{s:sm?12:14,c:'var(--ax)'});return s}}};
+/* 대푯값 표시: 평균 ▲(주황), 중앙값 ◆(파랑), 최빈값 ●(보라) */
+const mark=(k,x,y0,y1,t,ty)=>{const c=`var(--${k})`;return ln([x,y0],[x,y1],c,3,k==='o'?'':k==='j'?'8 5':'2 6')+(t?tx(x,ty,t,{s:sm?13:15,c}):'')};
+/* 귀여운 얼굴: mood 'ok' 웃음, 'wow' 놀람, 'sad' 시무룩 */
+const PAL=['#ffc93a','#ff8fa3','#7fd3ff','#8be3a8','#c9a7ff','#ffb169','#6fe0d0','#ffd86b'],DARK={'#ffc93a':'#8a5a00','#ff8fa3':'#a3324c','#7fd3ff':'#1d6a94','#8be3a8':'#2b7a48','#c9a7ff':'#5b3a9e','#ffb169':'#9a4a10','#6fe0d0':'#1d7a6e','#ffd86b':'#8a6400','#ff8a65':'#8a2e10','#a9b8cc':'#3f4f66'};
+function face(x,y,r,c='#ffc93a',mood='ok',lab=''){const k=DARK[c]||'#5a4a2a',e=r*.36,ey=y-r*(lab?.32:.12),f=v=>v.toFixed(1);
+ let m=mood==='wow'?`<ellipse cx="${f(x)}" cy="${f(ey+r*.42)}" rx="${f(r*.14)}" ry="${f(r*.18)}" fill="${k}"/>`:mood==='sad'?`<path d="M${f(x-r*.26)} ${f(ey+r*.5)}Q${f(x)} ${f(ey+r*.3)} ${f(x+r*.26)} ${f(ey+r*.5)}" fill="none" stroke="${k}" stroke-width="${f(r*.1)}" stroke-linecap="round"/>`:`<path d="M${f(x-r*.28)} ${f(ey+r*.3)}Q${f(x)} ${f(ey+r*.58)} ${f(x+r*.28)} ${f(ey+r*.3)}" fill="none" stroke="${k}" stroke-width="${f(r*.1)}" stroke-linecap="round"/>`;
+ if(lab!==''){m='';}
+ return`<g><circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${c}" stroke="${k}" stroke-width="${f(Math.max(1.6,r*.12))}"/><circle cx="${f(x-e)}" cy="${f(ey)}" r="${f(r*.1)}" fill="${k}"/><circle cx="${f(x+e)}" cy="${f(ey)}" r="${f(r*.1)}" fill="${k}"/><circle cx="${f(x-e*1.45)}" cy="${f(ey+r*.26)}" r="${f(r*.12)}" fill="#ff6b8b" opacity=".35"/><circle cx="${f(x+e*1.45)}" cy="${f(ey+r*.26)}" r="${f(r*.12)}" fill="#ff6b8b" opacity=".35"/>${m}${lab!==''?`<text x="${f(x)}" y="${f(y+r*.55)}" font-size="${f(r*.78)}" text-anchor="middle" style="fill:${k};font-weight:800">${lab}</text>`:''}</g>`}
+/* 추: 고리가 달린 사다리꼴 쇳덩이 */
+const weight=(x,y,r,c,lab,hi)=>{const k=DARK[c]||'#5a4a2a',f=v=>v.toFixed(1);return`<g><circle cx="${f(x)}" cy="${f(y-r*.95)}" r="${f(r*.32)}" fill="none" stroke="${k}" stroke-width="${f(r*.16)}"/><path d="M${f(x-r*.62)} ${f(y-r*.72)}L${f(x+r*.62)} ${f(y-r*.72)}L${f(x+r)} ${f(y+r)}L${f(x-r)} ${f(y+r)}Z" fill="${c}" stroke="${hi?'#d8361f':k}" stroke-width="${f(hi?3:Math.max(1.8,r*.12))}" stroke-linejoin="round"/><text x="${f(x)}" y="${f(y+r*.5)}" font-size="${f(r*.95)}" text-anchor="middle" style="fill:${k};font-weight:800">${lab}</text></g>`};
+/* 사람: 머리와 어깨 */
+const person=(x,y,r,c,hi)=>{const k=DARK[c]||'#5a4a2a',f=v=>v.toFixed(1);return`<g><circle cx="${f(x)}" cy="${f(y-r*.42)}" r="${f(r*.42)}" fill="${c}" stroke="${hi?'#d8361f':k}" stroke-width="${f(hi?2.6:1.6)}"/><path d="M${f(x-r*.82)} ${f(y+r)}Q${f(x-r*.82)} ${f(y+r*.06)} ${f(x)} ${f(y+r*.06)}Q${f(x+r*.82)} ${f(y+r*.06)} ${f(x+r*.82)} ${f(y+r)}Z" fill="${c}" stroke="${hi?'#d8361f':k}" stroke-width="${f(hi?2.6:1.6)}" stroke-linejoin="round"/></g>`};
+/* 운동화 */
+const shoe=(x,y,r,c)=>{const k=DARK[c]||'#5a4a2a',f=v=>v.toFixed(1),X=a=>f(x+a*r),Y=b=>f(y+b*r);return`<g><path d="M${X(-1)} ${Y(.75)}L${X(-1)} ${Y(-.55)}Q${X(-.55)} ${Y(-.75)} ${X(-.2)} ${Y(-.55)}L${X(-.05)} ${Y(-.15)}Q${X(.6)} ${Y(-.05)} ${X(.95)} ${Y(.3)}Q${X(1.05)} ${Y(.75)} ${X(.7)} ${Y(.75)}Z" fill="${c}" stroke="${k}" stroke-width="1.6" stroke-linejoin="round"/><path d="M${X(-1)} ${Y(.5)}L${X(1)} ${Y(.5)}" stroke="#fff" stroke-width="${f(r*.2)}" opacity=".85"/></g>`};
+/* 네모 칸 */
+const tile=(x,y,r,c,hi)=>`<rect x="${(x-r).toFixed(1)}" y="${(y-r).toFixed(1)}" width="${2*r}" height="${2*r}" rx="${r*.35}" fill="${c}" stroke="${hi?'#d8361f':DARK[c]||'#5a4a2a'}" stroke-width="${hi?3:1.8}"/>`;
+/* 맞혔을 때 터지는 색종이 */
+function confetti(n=40){if(still)return;const c=document.createElement('canvas'),x=c.getContext('2d'),W0=innerWidth,H0=innerHeight,dp=Math.min(2,devicePixelRatio||1);c.width=W0*dp;c.height=H0*dp;Object.assign(c.style,{position:'fixed',inset:0,width:'100%',height:'100%',pointerEvents:'none',zIndex:50});document.body.appendChild(c);x.scale(dp,dp);
+ const b=$('board')?.getBoundingClientRect()||{left:W0/2,top:H0/3,width:0,height:0},P=Array.from({length:n},()=>({x:b.left+b.width*(.2+.6*Math.random()),y:b.top+b.height*.35,vx:(Math.random()-.5)*9,vy:-5-Math.random()*8,r:Math.random()*6.28,vr:(Math.random()-.5)*.4,s:5+Math.random()*6,c:PAL[Math.floor(Math.random()*PAL.length)]})),t0=performance.now();
+ const f=t=>{const k=(t-t0)/1400;x.clearRect(0,0,W0,H0);P.forEach(p=>{p.vy+=.32;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.globalAlpha=Math.max(0,1-k);x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);x.restore()});k<1?requestAnimationFrame(f):c.remove()};requestAnimationFrame(f)}
+const KEY=`<div class="key"><span><i style="background:var(--o)"></i>평균</span><span><i style="background:var(--j)"></i>중앙값</span><span><i style="background:var(--h)"></i>최빈값</span></div>`;
+
+/* 눕혀 놓은 책: 옆에서 본 등(표지 색)과 오른쪽 끝의 종이 */
+const book=(x,y,w,h,c,up,cut)=>{const k=DARK[c]||'#5a4a2a',f=v=>v.toFixed(1),l=x-w/2,r=Math.min(h*.45,8),t=Math.max(1.6,h*.17),pl=l+w*.62,dash=cut?' stroke-dasharray="4 3"':'';
+ /* 등(왼쪽, 둥글게) + 앞뒤 표지 */
+ return`<path d="M${f(l+r)} ${f(y)}H${f(l+w)}V${f(y+h)}H${f(l+r)}Q${f(l)} ${f(y+h)} ${f(l)} ${f(y+h/2)}Q${f(l)} ${f(y)} ${f(l+r)} ${f(y)}Z" fill="${c}" stroke="${up?'#d8361f':k}" stroke-width="${up?3:1.5}"${dash}/>`+
+ /* 종이(오른쪽, 표지 사이로 보이는 크림색) */
+ `<rect x="${f(pl)}" y="${f(y+t)}" width="${f(l+w-pl-1)}" height="${f(h-2*t)}" fill="#fffaf0"/>`+(h>10?[.35,.5,.65].map(q=>`<path d="M${f(pl+1)} ${f(y+h*q)}H${f(l+w-2)}" stroke="#c9b48a" stroke-width=".7"/>`).join(''):'')+
+ /* 등에 붙은 띠와 제목 */
+ `<path d="M${f(l+w*.12)} ${f(y+1)}V${f(y+h-1)}M${f(l+w*.5)} ${f(y+1)}V${f(y+h-1)}" stroke="${k}" stroke-width="1.2" opacity=".45"/><rect x="${f(l+w*.2)}" y="${f(y+h*.34)}" width="${f(w*.22)}" height="${f(Math.max(2,h*.32))}" rx="1.5" fill="#fff" opacity=".6"/>`};
+/* ---------- 1. 고르게 나누기 ---------- */
+const KIDS=['민지','준호','서연','도윤','하은'];
+let A1;
+function s1(){A1={c:[7,3,5,2,8],sel:-1,mv:0,done:0,part:0};
+ page('다섯 학생이 읽은 책을 블록으로 쌓은 그림. 블록을 옮겨 높이를 고르게 만든다',`<div class="msg" id="msg" role="status"></div><button class="go" id="mo" hidden></button><button class="go b" id="au">대신 나눠 줘</button>${foot()}`);
+ $('rs').onclick=()=>{run++;s1()};
+ const G=()=>{const n=A1.c.length,l=sm?14:40,cw=(W-2*l)/n,top=sm?54:70,bot=sm?46:58,s=Math.min(cw*.5,(H-top-bot)/9.2);return{n,l,cw,s,bw:Math.min(cw*.9,s*2.5),yb:H-bot,X:i=>l+cw*(i+.5)}};
+ const fin=()=>{A1.done=1;$('au').hidden=true;const c0=[7,3,5,2,8];win();d();
+  say(`<b>모두 5권으로 같아졌어요!${A1.mv?` (${A1.mv}번 옮김)`:''}</b><small>블록을 옮겨도 전체 개수 ${sumA(c0)}권은 그대로예요. 그래서 고르게 나눈 높이는 <b>${sumA(c0)} ÷ 5 = 5</b>로 바로 구할 수 있어요. 이 값을 <b>평균</b>이라고 해요.<br>평균 = (자료 값의 합) ÷ (자료의 개수)</small>`,'ok');
+  more('나누어떨어지지 않으면?',part)};
+ const part=async()=>{$('mo').hidden=true;A1={c:[4,6,3,5,4],sel:-1,mv:0,done:1,part:1,f:0};d();say('<b>이번에는 4, 6, 3, 5, 4권이에요</b><small>합은 22권이에요. 5명이 똑같이 나누면 한 사람이 몇 권일까요?</small>');
+  await wait(900);for(const[a,b]of[[1,2],[1,0]]){A1.c[a]--;A1.c[b]++;beep(500);d();await wait(500)}
+  /* 4,4,4,5,5 → 남는 2개를 다섯 조각씩 잘라 나눈다 */
+  const ok=await tween(1400,u=>{A1.f=ease(u);d()});if(!ok)return;good();
+  say('<b>한 사람에 4.4권</b><small>4권씩 나누고 남은 블록 2개를 5조각씩 잘라 나누면 한 사람에 <b>0.4</b>권씩 더 가요. 22 ÷ 5 = 4.4. 평균은 실제 자료에 없는 값이어도 괜찮아요.</small>','ok');more('평균을 다르게 보기: 균형점',()=>location.hash='balance')};
+ $('au').onclick=async()=>{if(A1.done||A1.busy)return;au();A1.busy=1;A1.sel=-1;while(Math.max(...A1.c)>Math.min(...A1.c)){const a=A1.c.indexOf(Math.max(...A1.c)),b=A1.c.indexOf(Math.min(...A1.c));A1.c[a]--;A1.c[b]++;beep(480);d();await wait(380);if(!$('au'))return}A1.busy=0;A1.mv=0;fin()};
+ tap((x,y)=>{if(A1.done||A1.busy)return;const g=G(),i=Math.floor((x-g.l)/g.cw);if(i<0||i>=g.n)return;au();
+  if(A1.sel<0){if(!A1.c[i])return;A1.sel=i;beep(600);d();return say(`<b>${KIDS[i]}의 맨 위 블록을 들었어요</b><small>옮길 학생의 기둥을 누르세요. 같은 기둥을 다시 누르면 내려놓아요.</small>`)}
+  if(i===A1.sel){A1.sel=-1;d();return say('<b>내려놓았어요</b><small>다른 기둥의 블록을 들어 보세요.</small>')}
+  A1.c[A1.sel]--;A1.c[i]++;A1.sel=-1;A1.mv++;beep(440);d();
+  if(Math.max(...A1.c)===Math.min(...A1.c))return fin();say(`<b>${A1.mv}번 옮겼어요</b><small>계속해서 모든 기둥의 높이를 같게 만들어 보세요.</small>`)});
+ const d=()=>{const g=G(),s=[],z=sm?13:16;s.push(tx(W/2,sm?28:40,A1.part?'읽은 책 (권)':'이번 달에 읽은 책 (권)',{s:z+2}));
+  A1.c.forEach((v,i)=>{const x=g.X(i);for(let k=0;k<v;k++){const up=i===A1.sel&&k===v-1,fade=A1.part&&A1.f&&k===4;{const yy=g.yb-(k+1)*g.s-(up?g.s*.45:0),c=PAL[(i+k)%PAL.length],kk=DARK[c];s.push(`<g opacity="${fade?1-A1.f:1}">${book(x+((i*7+k*5)%5-2)*g.s*.04,yy,g.bw,g.s-2,c,up)}</g>`)}}
+   if(A1.part&&A1.f){const h=.4*g.s;s.push(`<g opacity="${A1.f}">${book(x,g.yb-4*g.s-h,g.bw,h-1,'#ffd86b',0,1)}</g>`)}
+   s.push(tx(x,g.yb+(sm?20:24),KIDS[i],{s:z}),tx(x,g.yb-v*g.s-(i===A1.sel?g.s*.6:8),A1.done&&(!A1.part||A1.f)?'':v,{s:z+1,c:'var(--mute)'}))});
+  s.push(ln([g.l-4,g.yb],[W-g.l+4,g.yb],'var(--ax)',2.5));
+  if(A1.done){const m=A1.part?(A1.f>.99?4.4:null):5;if(m!=null)s.push(ln([g.l-4,g.yb-m*g.s],[W-g.l+4,g.yb-m*g.s],'var(--o)',3,'9 6'),tx(W-g.l,g.yb-m*g.s-8,'평균 '+m,{a:'end',c:'var(--o)',s:z+1}))}
+  $('board').innerHTML=clip(s.join(''))};
+ redraw=d;d();say('<b>다섯 친구가 이번 달에 읽은 책이에요</b><small>책을 나누어 모두 똑같은 권수가 되게 해 볼까요? 기둥을 눌러 맨 위 블록을 들고, 옮길 기둥을 누르세요.</small>')}
+
+const cloud=(x,y,k)=>`<g opacity=".85" fill="#fff"><ellipse cx="${x}" cy="${y}" rx="${34*k}" ry="${15*k}"/><ellipse cx="${x-18*k}" cy="${y+4*k}" rx="${20*k}" ry="${11*k}"/><ellipse cx="${x+20*k}" cy="${y+5*k}" rx="${22*k}" ry="${10*k}"/></g>`;
+/* ---------- 2. 평균은 균형점 ---------- */
+let B2;
+function s2(){B2={v:[2,3,3,7,10],p:8,ph:0,g:null,ok:0,mode:'f',re:0};
+ page('수직선 위의 시소. 자료 값 자리에 추가 있고 받침점을 옮겨 균형을 맞춘다',`<div class="msg" id="msg" role="status"></div><div class="goal" id="goal"></div><button class="go" id="mo" hidden></button>${foot()}`);
+ $('rs').onclick=()=>{run++;s2()};
+ const L=()=>line(0,12),T=()=>sumA(B2.v.map(v=>v-B2.p)),YB=()=>H*.46,side=t=>t>0?'오른쪽':'왼쪽';
+ const d=()=>{const l=L(),s=[],z=sm?13:16,yb=YB(),ya=H-(sm?52:68),m=mean(B2.v),tq=T(),ang=B2.ok||Math.abs(tq)<1e-9?0:Math.sign(tq)*clamp(.07,Math.abs(tq)*.025,.22),px=l.X(B2.p),rot=(x,y)=>[px+(x-px)*Math.cos(ang)-(y-yb)*Math.sin(ang),yb+(x-px)*Math.sin(ang)+(y-yb)*Math.cos(ang)];
+  s.push(cloud(W*.18,sm?40:56,sm?.7:1),cloud(W*.8,sm?30:44,sm?.55:.8),l.axis(ya,1));
+  /* 받침점 */
+  s.push(`<path d="M${px} ${yb+6}L${px-(sm?20:26)} ${ya-6}L${px+(sm?20:26)} ${ya-6}Z" fill="#ff7a59" stroke="#9a2e14" stroke-width="2.5" stroke-linejoin="round"/>`,`<circle cx="${px}" cy="${yb+4}" r="${sm?5:7}" fill="#fff" stroke="#9a2e14" stroke-width="2"/>`);
+  const a=rot(l.X(0)-10,yb),b=rot(l.X(12)+10,yb);s.push(`<path d="M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}" stroke="#8a5a00" stroke-width="${sm?9:12}" stroke-linecap="round"/>`);
+  const cnt={};B2.v.forEach((v,i)=>{const k=cnt[v]=(cnt[v]||0)+1,r=sm?13:17,[x,y]=rot(l.X(v),yb-(sm?6:8)-r-(k-1)*(2*r+2));s.push(weight(x,y+r*.1,r,'#a9b8cc','',B2.g===i&&B2.mode==='w'));if(k===1&&B2.ph!==1)s.push(ln([x,y+r*1.2],[l.X(v),ya-3],'#8a5a00',1.5,'3 4'));if(B2.ph!==1)s.push(ln([l.X(v),ya-2],[l.X(v),ya+2],'#8a5a00',5))});
+  if(B2.ok){const ty=sm?26:36;s.push(tx(l.X(m),ty,'균형점 = 평균 '+num(m),{s:z+2,c:'var(--o)'}),ln([l.X(m),ty+8],[l.X(m),ya],'var(--o)',2,'6 5'))
+   if(B2.ph===1){/* 떨어진 거리 */const lf=B2.v.filter(v=>v<m),rt=B2.v.filter(v=>v>m),y0=ya-(sm?22:28);let k=0;[...lf,...rt].forEach(v=>{const y=y0-k*(sm?9:11);k++;s.push(ln([l.X(v),y],[l.X(m),y],v<m?'var(--j)':'var(--h)',3))})}}
+  else s.push(tx(W/2,sm?26:36,Math.abs(tq)>.05?side(tq)+'으로 기울어요':'',{s:z+1,c:'var(--mute)'}));
+  $('board').innerHTML=clip(s.join(''));
+  $('goal').innerHTML=B2.ok?`평균 ${cs('o',num(m))} <small class="nw">= ${sumA(B2.v)} ÷ ${B2.v.length}</small>`:`받침점 ${cs('o',num(B2.p))}`};
+ const bal=()=>{B2.ok=1;B2.p=mean(B2.v);good();
+  if(!B2.ph){B2.ph=1;B2.last=B2.v.join();d();const m=mean(B2.v),lf=B2.v.filter(v=>v<m),rt=B2.v.filter(v=>v>m);
+   say(`<b>수평이 됐어요! 받침점은 ${num(m)}</b><small>(2 + 3 + 3 + 7 + 10) ÷ 5 = 5, 바로 <b>평균</b>이에요. 추의 무게가 모두 같으니 (무게 × 거리) 대신 거리만 비교해도 돼요. 평균에서 떨어진 거리를 재면 왼쪽은 ${lf.map(v=>num(m-v)).join(' + ')} = ${num(sumA(lf.map(v=>m-v)))}, 오른쪽은 ${rt.map(v=>num(v-m)).join(' + ')} = ${num(sumA(rt.map(v=>v-m)))}로 같아요. 그래서 평균은 자료의 <b>균형점</b>이에요.</small>`,'ok');
+   return more('추를 옮기면 어떻게 될까?',()=>{B2.ph=2;$('mo').hidden=true;d();say('<b>이제 추를 끌어서 옮겨 보세요</b><small>추 하나를 다른 자리로 옮기면 시소는 어떻게 될까요? 10에 있는 추를 더 멀리 보내 보세요.</small>')})}
+  const m=mean(B2.v),same=B2.last===B2.v.join();d();if(same)return say(`<b>다시 수평이에요</b><small>자료가 그대로이니 균형점도 그대로 평균 ${num(m)}${josa(num(m),'이에요','예요')}. 이번에는 추를 옮겨 보세요.</small>`,'ok');B2.last=B2.v.join();B2.re++;
+  say(`<b>다시 수평! 새 균형점은 ${num(m)}</b><small>(${B2.v.join(' + ')}) ÷ 5 = ${num(m)}, 바뀐 자료의 <b>새 평균</b>이에요. ${B2.v.some(v=>v>=11)&&m>5?'추 하나를 멀리 보냈을 뿐인데 균형점이 그쪽으로 끌려갔어요. 평균은 <b>모든 값</b>을 반영하기 때문에 아주 큰 값 하나에도 크게 움직여요.':'추가 움직이면 균형점인 평균도 함께 움직여요.'}${B2.re<2?' 다른 추도 옮겨 보세요.':''}</small>`,'ok');
+  if(B2.re>=2&&$('mo').hidden)more('가운데 값으로 대표하기: 중앙값',()=>location.hash='middle')};
+ drag(([x])=>{const l=L();
+  if(B2.mode==='f'){if(B2.ph===1)return;const np=clamp(0,Math.round(l.ix(x)*10)/10,12),m=mean(B2.v),near=Math.abs(np-m)<.15;
+   /* 수평을 찾은 뒤에도 손을 떼기 전까지는 균형점에 붙어 있게 한다 */
+   if(B2.ok&&Math.abs(np-m)<.4)return;B2.p=np;if(near)return bal();
+   if(B2.ok){B2.ok=0;say('<b>받침점이 균형점에서 벗어났어요</b><small>다시 수평이 되는 곳을 찾아보세요.</small>','no')}return d()}
+  const o=B2.v[B2.g];B2.v[B2.g]=clamp(0,Math.round(l.ix(x)),12);if(B2.v[B2.g]===o)return;
+  B2.ok=Math.abs(B2.p-mean(B2.v))<1e-9?1:0;d();
+  if(!B2.ok){const t=T();say(`<b>${side(t)}으로 기울었어요!</b><small>추를 옮기자 균형이 깨졌어요. 받침점(▲)을 끌어서 다시 수평이 되는 곳을 찾아보세요.</small>`,'no')}},
+  ([x,y])=>{if(B2.ph===1)return false;B2.g=null;
+   if(B2.ph===2&&y<YB()+6){const l=L();let best=1e9;B2.v.forEach((v,i)=>{const dd=Math.abs(l.X(v)-x);if(dd<best){best=dd;B2.g=i}});if(best<(sm?22:28)){B2.mode='w';return true}}
+   B2.mode='f';return true});
+ redraw=d;d();say('<b>수직선 시소 위에 추 5개가 있어요</b><small><b>무게가 똑같은</b> 추 5개가 자료 2, 3, 3, 7, 10의 자리에 놓여 있어요(3에는 두 개). 받침점(▲)을 끌어서 시소가 수평이 되는 곳을 찾아보세요.</small>')}
+
+/* ---------- 3. 중앙값 ---------- */
+let C3;
+function s3(){C3={v:[12,5,30,8,15,10,20],pos:null,ph:0,off:new Set,pick:new Set};C3.pos=C3.v.map((_,i)=>i);
+ page('학생들의 통학 시간 카드. 줄을 세우고 가운데 값을 찾는다',`<div class="msg" id="msg" role="status"></div><div class="goal" id="goal"></div><div class="opt" id="op" role="group" aria-label="답 고르기" hidden></div><button class="go" id="mo" hidden></button>${foot()}`);
+ $('rs').onclick=()=>{run++;s3()};
+ const G=()=>{const n=C3.v.length,l=sm?8:30,cw=(W-2*l)/n,w=Math.min(cw-(sm?5:10),sm?44:74),h=sm?58:84;return{n,l,cw,w,h,y:H*.5-h/2,X:p=>l+cw*(p+.5)}};
+ const sortAnim=async()=>{const s=C3.v.map((v,i)=>[v,i]).sort((a,b)=>a[0]-b[0]),to=[];s.forEach(([,i],p)=>to[i]=p);const fr=[...C3.pos];beep(400);beep(500,.1,.1);const ok=await tween(800,u=>{C3.pos=fr.map((p,i)=>p+(to[i]-p)*ease(u));d()});if(!ok)return;C3.pos=to;C3.ph=1;d()};
+ const cross=async()=>{const n=C3.v.length,ord=C3.v.map((v,i)=>[C3.pos[i],i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);for(let k=0;k<Math.floor((n-1)/2);k++){C3.off.add(ord[k]);C3.off.add(ord[n-1-k]);beep(300+k*80);d();await wait(550);if(!$('board'))return}};
+ const odd=()=>{const m=median(C3.v);C3.ph=2;d();say(`<b>통학 시간을 작은 순서로 세웠어요</b><small>7명의 한가운데, 곧 <b>4번째</b> 학생은 몇 분인가요? 가운데 카드를 눌러 보세요.</small>`)};
+ tap(async(x,y)=>{if(C3.ph!==2&&C3.ph!==4)return;const g=G();if(Math.abs(y-(g.y+g.h/2))>g.h)return;const p=Math.floor((x-g.l)/g.cw),i=C3.pos.findIndex(q=>Math.round(q)===p);if(i<0)return;au();const n=C3.v.length;
+  if(C3.ph===2){if(p!==3){lose();return say(`<b>${C3.v[i]}분은 ${p+1}번째예요</b><small>7명이면 앞에서 3명, 뒤에서 3명을 빼고 남는 <b>4번째</b>가 한가운데예요.</small>`,'no')}
+   C3.ph=3;await cross();C3.pick=new Set([i]);good();d();say(`<b>중앙값은 ${C3.v[i]}분</b><small>양 끝에서 하나씩 지워 나가면 마지막에 남는 값이에요. 이 값을 <b>중앙값</b>이라고 해요. 평균은 ${num(mean(C3.v))}분인데, 30분인 학생 한 명 때문에 커졌어요. 중앙값은 그 영향을 덜 받아요.</small>`,'ok');
+   return more('학생이 한 명 더 오면?',async()=>{$('mo').hidden=true;C3.v.push(40);C3.pos.push(7.6);C3.off=new Set;C3.pick=new Set;C3.ph=3;d();const ok=await tween(500,u=>{C3.pos[7]=7.6-.6*ease(u);d()});if(!ok)return;C3.pos[7]=7;C3.ph=4;d();
+    say('<b>40분 걸리는 학생이 왔어요. 이제 8명이에요</b><small>자료가 짝수 개이면 한가운데에 값이 두 개 있어요. 가운데 두 카드를 모두 눌러 보세요.</small>')})}
+  if(C3.ph===4){if(p!==3&&p!==4){lose();return say('<b>가운데가 아니에요</b><small>8명이면 앞에서 3명, 뒤에서 3명을 빼고 남는 <b>4번째와 5번째</b>가 가운데예요.</small>','no')}C3.pick.add(i);beep(600);d();
+   if(C3.pick.size<2)return say('<b>하나 더!</b><small>가운데 카드가 하나 더 있어요.</small>');C3.ph=5;await cross();d();
+   say('<b>가운데 값이 12와 15, 두 개예요</b><small>이럴 때 중앙값은 얼마일까요?</small>');
+   choose(['13.5분','12분','15분','17.5분'],'가운데 두 값의 한가운데를 생각해 보세요. 두 값의 평균이에요.',()=>{C3.ans=1;d();win();say(`<b>맞아요. (12 + 15) ÷ 2 = 13.5분</b><small>자료가 짝수 개이면 가운데 두 값의 평균이 중앙값이에요. 참고로 8명의 평균은 ${num(mean(C3.v))}분이에요. 오래 걸리는 두 학생 때문에 평균이 중앙값보다 훨씬 커졌어요.</small>`,'ok');more('가장 많은 값: 최빈값',()=>location.hash='most')})}});
+ const d=()=>{const g=G(),s=[],z=sm?13:16;s.push(tx(W/2,sm?30:44,'학생들의 통학 시간 (분)',{s:z+2}));
+  C3.v.forEach((v,i)=>{const x=g.X(C3.pos[i]),off=C3.off.has(i),pk=C3.pick.has(i);s.push(`<g opacity="${off?.3:1}"><rect x="${x-g.w/2}" y="${g.y}" width="${g.w}" height="${g.h}" rx="10" fill="${pk?'#d7e6ff':'var(--wh)'}" stroke="${pk?'var(--j)':'var(--ax)'}" stroke-width="${pk?4:2}"/>`,tx(x,g.y+g.h/2+(sm?8:11),v,{s:sm?22:32,c:pk?'var(--j)':'var(--ink)'}),off?ln([x-g.w/2+6,g.y+6],[x+g.w/2-6,g.y+g.h-6],'#d8361f',3):'','</g>')});
+  if(C3.ph>=1)C3.v.forEach((_,i)=>{if(Math.abs(C3.pos[i]-Math.round(C3.pos[i]))<.01)s.push(tx(g.X(C3.pos[i]),g.y+g.h+(sm?19:24),Math.round(C3.pos[i])+1+'번째',{s:sm?11:13,c:'var(--mute)'}))});
+  $('board').innerHTML=clip(s.join(''));
+  $('goal').innerHTML=C3.ph<1?'자료 7개':`중앙값 ${cs('j',C3.ph>=5&&C3.v.length===8?(C3.ans?'13.5':'?'):C3.ph>=3&&C3.pick.size?C3.v[[...C3.pick][0]]:'?')}${C3.v.length===8&&!C3.ans?'':`<small class="nw"> · 평균 ${num(mean(C3.v))}</small>`}`};
+ redraw=d;d();say('<b>7명이 학교에 오는 데 걸리는 시간이에요</b><small>이 반의 통학 시간을 가운데 값 하나로 대표해 볼까요? 먼저 작은 순서로 줄을 세워야 해요.</small>');more('작은 순서로 줄 세우기',async()=>{$('mo').hidden=true;await sortAnim();if(C3.ph===1)odd()})}
+
+const fruit=(i,x,y,r)=>i===0?`<circle cx="${x}" cy="${y}" r="${r}" fill="#ff4d4d" stroke="#a32a2a" stroke-width="2"/><path d="M${x} ${y-r}q${r*.5} ${-r*.6} ${r*.9} ${-r*.4}" fill="#4cbf6b" stroke="#2b7a48" stroke-width="2"/>`
+ :i===1?`<path d="M${x-r} ${y-r*.4}Q${x} ${y+r*1.3} ${x+r} ${y-r*.4}Q${x} ${y+r*.5} ${x-r} ${y-r*.4}Z" fill="#ffd84d" stroke="#a07a00" stroke-width="2"/>`
+ :i===2?[[0,-.6],[-.5,-.15],[.5,-.15],[-.25,.35],[.25,.35],[0,.8]].map(([a,b])=>`<circle cx="${x+a*r}" cy="${y+b*r}" r="${r*.36}" fill="#9b6bff" stroke="#4a2a9e" stroke-width="1.6"/>`).join('')
+ :`<path d="M${x-r} ${y-r*.5}Q${x} ${y-r*.9} ${x+r} ${y-r*.5}Q${x+r*.7} ${y+r*.7} ${x} ${y+r}Q${x-r*.7} ${y+r*.7} ${x-r} ${y-r*.5}Z" fill="#ff5a7a" stroke="#a3245a" stroke-width="2"/><path d="M${x-r*.5} ${y-r*.7}L${x} ${y-r*.45}L${x+r*.5} ${y-r*.7}" fill="none" stroke="#2b7a48" stroke-width="2.5"/>`;
+/* ---------- 4. 최빈값 ---------- */
+const SZ=[230,235,240,245,250,255,260];
+let D4;
+function s4(){D4={c:[1,3,5,8,4,2,1],ph:0,pick:new Set};
+ page('반 학생들의 신발 크기를 점으로 쌓은 그림',`<div class="msg" id="msg" role="status"></div><div class="goal" id="goal"></div><div class="opt" id="op" role="group" aria-label="답 고르기" hidden></div><button class="go" id="mo" hidden></button>${foot()}`);
+ $('rs').onclick=()=>{run++;s4()};
+ const FR=[['사과',7],['바나나',4],['포도',9],['딸기',5]];
+ const G=()=>{const n=D4.ph===2?4:7,l=sm?16:44,cw=(W-2*l)/n,top=sm?64:80,yb=H-(sm?50:62),r=Math.min(cw*.32,(yb-top)/20,sm?11:15);return{n,l,cw,r,yb,X:i=>l+cw*(i+.5)}};
+ const data=()=>D4.c.flatMap((k,i)=>Array(k).fill(SZ[i]));
+ tap((x)=>{if(D4.ph!==0&&D4.ph!==3)return;const g=G(),i=Math.floor((x-g.l)/g.cw);if(i<0||i>=7)return;au();const mx=Math.max(...D4.c);
+  if(D4.c[i]<mx){lose();return say(`<b>${SZ[i]}mm는 ${D4.c[i]}명이에요</b><small>가장 높이 쌓인 기둥을 찾아보세요.</small>`,'no')}
+  D4.pick.add(i);beep(600);d();
+  if(D4.ph===0){D4.ph=1;good();d();const m=mean(data());say(`<b>최빈값은 245mm</b><small>가장 많은 학생(8명)이 신는 크기예요. 자료에서 가장 많이 나타나는 값을 <b>최빈값</b>이라고 해요. 신발 가게가 가장 많이 준비해야 할 크기도 245mm예요. 평균 ${num(m)}mm짜리 신발은 팔지 않으니까요!</small>`,'ok');
+   return more('숫자가 아닌 자료라면?',()=>{D4.ph=2;$('mo').hidden=true;d();say('<b>우리 반이 좋아하는 과일을 조사했어요</b><small>이 자료를 하나의 값으로 대표하려면 무엇을 써야 할까요?</small>');
+    choose(['최빈값','평균','중앙값'],'사과와 포도를 더하거나 크기 순서로 세울 수 있을까요?',()=>{win();say('<b>맞아요. 최빈값, 포도!</b><small>과일 이름은 더할 수도, 크기 순서로 세울 수도 없어요. 그래서 평균과 중앙값은 구할 수 없고 <b>최빈값</b>만 쓸 수 있어요.</small>','ok');
+     more('다른 반의 신발 크기는?',()=>{D4.ph=3;D4.c=[1,2,6,3,6,2,0];D4.pick=new Set;$('mo').hidden=true;d();say('<b>옆 반의 신발 크기예요</b><small>이번에는 최빈값을 모두 찾아 눌러 보세요.</small>')})})})}
+  const tops=D4.c.map((k,j)=>k===mx?j:-1).filter(j=>j>=0);
+  if(tops.every(j=>D4.pick.has(j))){D4.ph=4;win();d();say('<b>최빈값이 240mm와 250mm, 두 개예요</b><small>가장 많이 나타나는 값이 여러 개이면 최빈값도 여러 개예요. 평균이나 중앙값과 달리 하나로 딱 정해지지 않을 수 있어요.</small>','ok');more('왜 하나로는 부족할까?',()=>location.hash='why')}
+  else say('<b>좋아요, 또 있어요!</b><small>같은 높이의 기둥을 더 찾아보세요.</small>')});
+ const d=()=>{const g=G(),s=[],z=sm?12:15;
+  if(D4.ph===2){const mx=10,u=(g.yb-(sm?70:90))/mx;s.push(tx(W/2,sm?30:42,'좋아하는 과일 (명)',{s:z+3}));FR.forEach(([n,k],i)=>{const x=g.X(i),bw=g.cw*.55,c=['#ff6b6b','#ffd84d','#9b6bff','#ff7aa8'][i],top=g.yb-k*u;s.push(`<rect x="${x-bw/2}" y="${top}" width="${bw}" height="${k*u}" rx="8" fill="${c}" fill-opacity=".85" stroke="${['#a32a2a','#a07a00','#4a2a9e','#a3245a'][i]}" stroke-width="2"/>`,fruit(i,x,top-(sm?19:26),sm?11:18),tx(x,top-(sm?44:60),k,{s:z+2}),tx(x,g.yb+(sm?19:24),n,{s:z+1}))});s.push(ln([g.l,g.yb],[W-g.l,g.yb],'var(--ax)',2.5))}
+  else{s.push(tx(W/2,sm?30:42,D4.ph>=3?'옆 반의 신발 크기 (mm)':'우리 반의 신발 크기 (mm)',{s:z+3}));
+   D4.c.forEach((k,i)=>{const x=g.X(i),on=D4.pick.has(i);if(on)s.push(`<rect x="${x-g.cw*.42}" y="${g.yb-k*(2*g.r+3)-10}" width="${g.cw*.84}" height="${k*(2*g.r+3)+12}" rx="10" fill="var(--h)" fill-opacity=".18" stroke="var(--h)" stroke-width="2.5"/>`);for(let j=0;j<k;j++)s.push(shoe(x,g.yb-g.r-2-j*(2*g.r+3),g.r,on?'#c9a7ff':PAL[(i*3+j)%PAL.length]));s.push(tx(x,g.yb+(sm?19:24),SZ[i],{s:z}))});
+   s.push(ln([g.l,g.yb],[W-g.l,g.yb],'var(--ax)',2.5))}
+  $('board').innerHTML=clip(s.join(''));$('goal').innerHTML=D4.ph===2?'자료: 과일 이름 25개':`최빈값 ${cs('h',D4.pick.size?[...D4.pick].sort().map(i=>SZ[i]).join(', '):'?')} <small class="nw">· ${sumA(D4.c)}명</small>`};
+ redraw=d;d();say('<b>우리 반 학생 24명의 신발 크기예요</b><small>점 하나가 학생 한 명이에요. 가장 많은 학생이 신는 크기는 무엇일까요? 그 기둥을 눌러 보세요.</small>')}
+
+/* ---------- 5. 하나로는 부족해 ---------- */
+let E5;
+const PAY=[210,230,240,250,250,260,280,300,320];
+function s5(){E5={sc:0,boss:1500,mv:0,v:[2,3,4,5,5,6,8],ch:0,g:null};
+ page('자료와 평균, 중앙값, 최빈값을 함께 나타낸 그림',`${KEY}<div class="msg" id="msg" role="status"></div><div class="goal" id="goal" hidden></div><div class="ch" id="ch" hidden></div><div class="opt" id="op" role="group" aria-label="답 고르기" hidden></div><button class="go" id="mo" hidden></button>${foot()}`);
+ $('rs').onclick=()=>{run++;s5()};
+ const CH=[['평균이 중앙값보다 <b>크게</b>',v=>mean(v)-median(v)>=.3],['평균이 중앙값보다 <b>작게</b>',v=>median(v)-mean(v)>=.3],['평균, 중앙값, 최빈값을 모두 <b>같게</b>',v=>{const m=modes(v);return m.length===1&&Math.abs(mean(v)-median(v))<1e-9&&m[0]===median(v)}]];
+ const pay=()=>[...PAY,E5.boss];
+ const sceneA=()=>{E5.sc=0;d();say('<b>어느 가게 직원 10명의 월급이에요 (단위: 만 원)</b><small>오른쪽 끝의 점은 사장님이에요. 사장님 점을 끌어 월급을 바꿔 보세요. 평균과 중앙값은 어떻게 움직이나요?</small>')};
+ const askA=()=>{$('mo').hidden=true;if(E5.boss<1000){E5.boss=1500;d()}say('<b>이 가게에서 일하려는 사람에게 \'보통\' 월급을 알려 주려면?</b><small>어떤 대푯값이 알맞을까요?</small>');
+  choose(['중앙값','평균','최빈값'],'평균은 사장님 한 명 때문에 직원 대부분의 월급보다 훨씬 커요. 250만 원은 두 명뿐이라 최빈값도 대표하기 어려워요.',()=>{good();say(`<b>맞아요. 중앙값 ${num(median(pay()))}만 원</b><small>평균 ${num(mean(pay()))}만 원은 10명 중 9명보다 커서 '보통'이라고 하기 어려워요. 이렇게 <b>아주 크거나 작은 값(극단값)</b>이 있으면 평균은 크게 흔들리고 중앙값은 거의 그대로예요.</small>`,'ok');more('대푯값이 같으면 자료도 같을까?',sceneB)})};
+ const sceneB=()=>{E5.sc=1;$('mo').hidden=true;d();say('<b>두 반의 수학 점수예요</b><small>두 반 모두 평균 70점, 중앙값 70점이에요. 그럼 두 반의 성적은 비슷하다고 할 수 있을까요?</small>');
+  choose(['아니다. 점수가 흩어진 모양이 전혀 다르다','그렇다. 평균과 중앙값이 같으니 비슷하다'],'그림에서 두 반의 점들이 어떻게 놓여 있는지 비교해 보세요.',()=>{good();say('<b>맞아요. 대푯값이 같아도 자료는 전혀 다를 수 있어요</b><small>1반은 모두 70점 가까이에 모여 있고, 2반은 40점부터 100점까지 넓게 흩어져 있어요. 대푯값은 자료를 수 <b>하나로 줄인 것</b>이라 놓치는 정보가 있어요. 그래서 대푯값 여러 개와 그래프를 함께 봐야 해요.</small>','ok');more('직접 만들어 보기',sceneC)})};
+ const sceneC=()=>{E5.sc=2;E5.ch=0;$('mo').hidden=true;$('ch').hidden=false;$('goal').hidden=false;d();chk(true)};
+ const chk=(first)=>{$('ch').innerHTML=CH.map(([t],i)=>`<div class="${i<E5.ch?'done':''}"><b>${i<E5.ch?'✓':i+1}</b><span>${t}</span></div>`).join('');
+  if(E5.ch>=CH.length)return;
+  if(!first&&CH[E5.ch][1](E5.v)){E5.ch++;good();$('ch').innerHTML=CH.map(([t],i)=>`<div class="${i<E5.ch?'done':''}"><b>${i<E5.ch?'✓':i+1}</b><span>${t}</span></div>`).join('');
+   if(E5.ch>=CH.length){win();say('<b>세 가지 도전 성공!</b><small>점 하나만 옮겨도 평균은 바로 움직이지만 중앙값은 가운데 순서가 바뀌어야 움직여요. 최빈값은 같은 값이 몇 개인지에 따라 정해져요. 세 대푯값은 각자 다른 것을 보여 주기 때문에 <b>자료에 맞는 대푯값을 고르고, 여러 개를 함께 보는 것</b>이 좋아요.</small>','ok');return more('확인 문제 풀기',()=>location.hash='quiz')}}
+  say(`<b>도전 ${E5.ch+1}: ${CH[E5.ch][0]} 만들어 보세요</b><small>점을 끌어 옮기세요. 점은 0부터 10까지 자연수 자리에 놓여요.</small>`)};
+ drag(([x,y])=>{const L0=E5.sc===0?line(0,1600):line(0,10);
+  if(E5.sc===0){E5.boss=clamp(100,Math.round(L0.ix(x)/10)*10,1600);E5.mv++;d();if(E5.mv===8&&$('mo').hidden)more('질문에 답하기',askA);return}
+  if(E5.sc!==2||E5.ch>=CH.length)return;if(E5.g==null){let b=1e9;E5.v.forEach((v,i)=>{const dd=Math.abs(L0.X(v)-x);if(dd<b){b=dd;E5.g=i}})}E5.v[E5.g]=clamp(0,Math.round(L0.ix(x)),10);d()},
+  ([x])=>{E5.g=null;if(E5.sc===0)return Math.abs(line(0,1600).X(E5.boss)-x)<50;return E5.sc===2});
+ {const b=$('board'),pu=b.onpointerup;b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{pu(e);if(E5.sc===2&&E5.g!=null){E5.g=null;chk()}}}
+ const markers=(v,L,y0,y1,ty,unit='')=>{const m=mean(v),md=median(v),mo=modes(v),s=[];mo.forEach(q=>s.push(mark('h',L.X(q),y0,y1)));s.push(mark('j',L.X(md),y0,y1),mark('o',L.X(m),y0,y1));
+  const lab=[[L.X(m),'평균 '+num(m)+unit,'o'],[L.X(md),'중앙값 '+num(md)+unit,'j'],...(mo.length===1?[[L.X(mo[0]),'최빈값 '+num(mo[0])+unit,'h']]:[])].sort((a,b)=>a[0]-b[0]);
+  const rows=[];lab.forEach(([x,t,k])=>{const w=(sm?7.5:9)*t.length+10;let r=0;while(rows[r]!=null&&x-w/2<rows[r])r++;rows[r]=x+w/2;s.push(tx(clamp(w/2+2,x,W-w/2-2),ty-r*(sm?17:20),t,{s:sm?12:14,c:`var(--${k})`}))});return s.join('')};
+ const both=(v,L,y0,y1)=>{const x=L.X(mean(v));return mark('j',x,y0,y1)+mark('o',x,y0,y1)+tx(x,y0-8,'평균 = 중앙값 = '+num(mean(v))+'점',{s:sm?12:14,c:'var(--o)'})};
+ const dots=(v,L,yb,r,col='#ffc93a')=>{const c={};return v.map((q,i)=>{const k=c[q]=(c[q]||0)+1;const y=yb-r-2-(k-1)*(2*r+2),cl=PAL[(i*3)%PAL.length];return E5.sc===2?tile(L.X(q),y,r,cl,E5.g===i):person(L.X(q),y,r,cl)}).join('')};
+ const d=()=>{const s=[],z=sm?13:16,r=sm?9:12;
+  if(E5.sc===0){const L=line(0,1600),yb=H*.62,v=pay();s.push(tx(W/2,sm?28:40,'직원 10명의 월급 (만 원)',{s:z+2}),L.axis(yb,200,q=>q),dots(PAY,L,yb,r),person(L.X(E5.boss),yb-r-6,r+4,'#ff8a65'),`<path d="M${L.X(E5.boss)-r} ${yb-2*r-6}l${r*.4} ${-r*.9}l${r*.6} ${r*.6}l${r*.6} ${-r*.6}l${r*.4} ${r*.9}z" fill="#ffd34d" stroke="#a07a00" stroke-width="2" stroke-linejoin="round"/>`,tx(L.X(E5.boss),yb-3*r-16,'사장님',{s:z,c:'#c2401e'}),markers(v,L,yb-r*6,yb+2,yb-r*6-12))}
+  else if(E5.sc===1){const L=line(30,100),A=[66,68,69,70,70,71,72,74],B=[40,45,50,60,80,90,95,100],y1=H*.42,y2=H*.84;s.push(tx(sm?12:24,y1-(sm?66:80),'1반',{a:'start',s:z+2}),L.axis(y1,10),dots(A,L,y1,r),both(A,L,y1-r*6,y1+2),tx(sm?12:24,y2-(sm?66:80),'2반',{a:'start',s:z+2}),L.axis(y2,10),dots(B,L,y2,r),both(B,L,y2-r*5,y2+2))}
+  else{const L=line(0,10),yb=H*.66;s.push(tx(W/2,sm?28:40,'점을 끌어 자료를 바꿔 보세요',{s:z+1,c:'var(--mute)'}),L.axis(yb,1),dots(E5.v,L,yb,sm?11:14),markers(E5.v,L,yb-(sm?110:150),yb+2,yb-(sm?110:150)-12));
+   const mo=modes(E5.v);$('goal').innerHTML=`${cs('o','평균 '+num(mean(E5.v)))} · ${cs('j','중앙값 '+num(median(E5.v)))} · ${cs('h','최빈값 '+(mo.length?mo.join(', '):'없음'))}`}
+  $('board').innerHTML=clip(s.join(''))};
+ redraw=d;sceneA()}
+
+/* ---------- 6. 확인 문제 ---------- */
+const Q=[
+ ['자료 3, 5, 6, 8, 8의 평균은?',['6','8','5','7'],'(3 + 5 + 6 + 8 + 8) ÷ 5 = 30 ÷ 5 = 6이에요.','모두 더해서 개수로 나눠 보세요.'],
+ ['자료 9, 2, 7, 4, 5의 중앙값은?',['5','7','4','2'],'작은 순서로 세우면 2, 4, 5, 7, 9이고 한가운데는 5예요.','먼저 작은 순서로 줄을 세워 보세요.'],
+ ['자료 1, 3, 4, 6, 8, 10의 중앙값은?',['5','4','6','7'],'가운데 두 값 4와 6의 평균 (4 + 6) ÷ 2 = 5예요.','자료가 짝수 개이면 가운데 값이 두 개예요.'],
+ ['자료 2, 3, 3, 5, 5, 5, 7의 최빈값은?',['5','3','7','4'],'5가 세 번으로 가장 많이 나와요.','가장 많이 나오는 값을 찾아보세요.'],
+ ['자료 10, 11, 12, 13, 99에 대한 설명으로 옳은 것은?',['평균이 중앙값보다 크다','중앙값이 평균보다 크다','평균과 중앙값이 같다','최빈값은 99이다'],'평균은 29로 99 하나 때문에 커졌고, 중앙값은 12예요.','99처럼 아주 큰 값은 평균과 중앙값 중 어느 쪽을 더 끌어당길까요?'],
+ ['반 친구들이 가장 좋아하는 운동을 조사했어요. 대푯값으로 알맞은 것은?',['최빈값','평균','중앙값','모두 알맞다'],'운동 이름은 더하거나 순서대로 세울 수 없어서 최빈값만 쓸 수 있어요.','축구와 농구를 더할 수 있을까요?'],
+ ['대푯값에 대한 설명으로 옳은 것은?',['평균과 중앙값이 같아도 두 자료의 모양은 다를 수 있다','평균은 언제나 자료 안에 있는 값이다','최빈값은 언제나 하나뿐이다','극단값이 있으면 중앙값이 가장 크게 변한다'],'대푯값은 자료를 수 하나로 줄인 것이라, 흩어진 모양까지 알려 주지는 않아요.','두 반 수학 점수 장면을 떠올려 보세요.']];
+let Z;
+const dots=()=>Q.map((_,i)=>Z.d[i]?`<i class="${Z.d[i]===2?'so':''}">★</i>`:'★').join('');
+function sq(){Z={i:0,d:[]};redraw=()=>{};ask()}
+function ask(){const[q,o,w,h]=Q[Z.i];let miss=0;$('main').innerHTML=`<div class="quiz"><div class="dots" role="img" aria-label="${Q.length}문제 중 ${Z.i+1}번째">${dots()}</div><div class="qq">${q}</div><div class="ans">${mix(o.map((_,i)=>i)).map(i=>`<button data-i="${i}">${o[i]}</button>`).join('')}</div><div class="msg" id="msg" role="status"><small>하나를 골라 보세요.</small></div><button class="go" id="nx" hidden>${Z.i<Q.length-1?'다음 문제':'결과 보기'}</button></div>`;
+ document.querySelector('.ans').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;au();if(+b.dataset.i){miss++;b.className='x';b.disabled=true;lose();return say(`<b>다시 생각해 봐요</b><small>${h}</small>`,'no')}b.className='o';document.querySelectorAll('.ans button').forEach(x=>x.disabled=true);good();Z.d.push(miss?2:1);document.querySelector('.dots').innerHTML=dots();say(`<b>맞아요!</b><small>${w}</small>`,'ok');$('nx').hidden=false;$('nx').focus({preventScroll:true})};
+ $('nx').onclick=()=>{if(++Z.i<Q.length)return ask();win();const g=Z.d.filter(x=>x===1).length;$('main').innerHTML=`<div class="fin"><div class="dots big">${dots()}</div><h2>${Q.length}문제 중 ${g}문제를 한 번에 맞혔어요!</h2><p>평균은 고르게 나눈 값이자 균형점, 중앙값은 한가운데 값, 최빈값은 가장 많은 값이에요. 자료의 모양을 보고 알맞은 대푯값을 골라요.</p><div class="row"><button class="go" id="a1">다시 풀기</button><button class="go b" id="a2">처음 화면으로</button></div></div>`;$('a1').onclick=sq;$('a2').onclick=()=>location.hash='share'}}
+
+const start=i=>{lv=i;run++;nav();scrollTo(0,0);[s1,s2,s3,s4,s5,sq][i]()},route=()=>start(Math.max(0,LV.findIndex(l=>'#'+l[0]===location.hash)));
+addEventListener('hashchange',route);addEventListener('resize',()=>{if($('board')){size();redraw()}});route();
+}
+</script>
+
+<footer id="sm-home-space" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:center;padding:14px 72px;font-size:15px;font-weight:700;line-height:1.4;text-align:center">© 2026 springmk</footer>
+<a id="sm-home" href="https://springmk.net" aria-label="springmk 대문으로 가기" title="대문으로">
+<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
+</a>
+<style>
+#sm-home{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:2147483000;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#fffdf7;color:#1d2a22;border:1.5px solid rgb(29 42 34/.18);box-shadow:0 4px 14px -4px rgb(0 0 0/.35);text-decoration:none;transition:transform .15s,background .15s}
+#sm-home:hover{transform:scale(1.08);background:#2f7d4f;color:#fff}
+#sm-home:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+@media print{#sm-home{display:none}}
+@media (prefers-reduced-motion:reduce){#sm-home{transition:none}}
+</style>
+<style>@media(max-width:800px){body{position:relative}#sm-home{position:absolute!important}}</style>
+</body>
+</html>
