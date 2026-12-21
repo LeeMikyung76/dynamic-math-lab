@@ -43,7 +43,7 @@ main{max-width:1080px;margin:auto;padding:16px max(3vw,12px) 0}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .eq{position:relative;min-height:112px;border:0;border-radius:16px;background:#fffdf3;color:#14213d;box-shadow:0 6px 0 #c9b98f;padding:10px 6px;display:grid;place-content:center;justify-items:center;gap:4px;transition:translate .12s,background .2s}
 .eq .m{font:700 clamp(19px,2.5vw,25px)/1.25 "Noto Serif KR","Times New Roman",serif;white-space:nowrap}.eq .m{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 .28em;max-width:100%}.eq .m>span{white-space:nowrap}
-.mv{font-weight:inherit;color:#7a2fd1;background:#efe3ff;border-radius:6px;padding:0 .14em;box-decoration-break:clone;-webkit-box-decoration-break:clone}.eq.ok .mv,.eq.bad .mv,.eq.miss .mv{background:#fff9}.sol li>span .mv,.eq small .mv,.say .mv{font-weight:700}.q small{display:block;font-weight:500;opacity:.92;margin-top:2px}.q small .mv{font-weight:700;color:#7a2fd1}
+.mv{font-weight:inherit;color:#7a2fd1;background:#efe3ff;border-radius:6px;padding:0 .14em;box-decoration-break:clone;-webkit-box-decoration-break:clone}.eq:not(.ok):not(.bad):not(.miss) .mv{color:inherit;background:none;padding:0}.eq.ok .mv,.eq.bad .mv,.eq.miss .mv{background:#fff9}.sol li>span .mv,.eq small .mv,.say .mv{font-weight:700}.q small{display:block;font-weight:500;opacity:.92;margin-top:2px}.q small .mv{font-weight:700;color:#7a2fd1}
 .eq small{overflow-wrap:anywhere;font-size:13.5px;line-height:1.35;font-weight:500}
 .eq:not([disabled]):hover{translate:0 -3px}.eq:not([disabled]):active{translate:0 4px;box-shadow:0 2px 0 #c9b98f}.eq[disabled]{cursor:default}
 .eq.ok{background:#c9f2d5;color:#0b4a2c;box-shadow:0 6px 0 #57b37c;animation:pop .4s}.eq.bad{background:#ffd5c9;color:#6e1c08;box-shadow:0 6px 0 #e2876c;animation:shake .4s}.eq.miss{background:#ffe9a8;color:#4d3500;box-shadow:0 6px 0 #d3a52c}.eq.off{opacity:.62}
@@ -155,7 +155,7 @@ function nav(){$('nav').innerHTML=LV.map((l,i)=>`<a href="#s${i+1}"${i===lv?' ar
 function draw(){
  $('board').innerHTML=`<div class="hud"><span class="dots" role="img" aria-label="${ROUNDS}문제 중 ${no+1}번째">${Array.from({length:ROUNDS},(_,i)=>`<i class="${i<no?'ok':i===no?'now':''}"></i>`).join('')}</span><span>${no+1} / ${ROUNDS} 문제</span><span class="sp">점수 <output id="sc">${score}</output></span><button id="snd">${snd?'소리 켬':'소리 끔'}</button></div>
  <div class="scale" id="scale"><div class="post"></div><div class="beam"></div><div class="hub" id="hub">=</div><div class="pan l"><span><em>${q.t.l}</em></span></div><div class="pan r"><span><em>${q.t.r}</em></span></div></div>
- <p class="q">이 방정식과 <b>같은 방정식</b>을 모두 누르세요. 답도 들어 있어요! <b id="left"></b><small><span class="mv">보라색 항</span>은 다른 변으로 옮겨 온(이항한) 항이에요. 부호가 맞게 바뀌었나요?</small></p>
+ <p class="q">이 방정식과 <b>같은 방정식</b>을 모두 누르세요. 답도 들어 있어요! <b id="left"></b></p>
  <div class="grid" id="grid">${q.cards.map((c,i)=>`<button class="eq" data-i="${i}"><span class="m"><span>${c.l}</span><span>= ${c.r}</span></span></button>`).join('')}</div>
  <div class="say" id="say" aria-live="polite">카드를 눌러 시작해요.</div><div style="text-align:center"><button class="row sub" id="show" style="background:#0003;color:#fff;border:1px solid #fff7">모르겠어요, 정답 보기</button></div>`;
  $('snd').onclick=e=>{snd=!snd;save('eq-snd',snd);e.target.textContent=snd?'소리 켬':'소리 끔';beep(660)};
