@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>지수법칙과 다항식의 계산 | 만지는 수학 실험실</title>
+<meta name="description" content="문자를 세어 지수법칙을 확인하고, 그 규칙으로 다항식을 곱하고 나눕니다. 곱셈표를 직접 채우고, 다항식의 나눗셈을 한 단계씩 진행해 A = BQ + R로 검산합니다.">
+<link rel="canonical" href="https://lab.springmk.net/expoly.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="만지는 수학 실험실">
+<meta property="og:title" content="지수법칙과 다항식의 계산 | 만지는 수학 실험실">
+<meta property="og:description" content="문자를 세어 지수법칙을 확인하고, 그 규칙으로 다항식을 곱하고 나눕니다. 곱셈표를 직접 채우고, 다항식의 나눗셈을 한 단계씩 진행해 A = BQ + R로 검산합니다.">
+<meta property="og:url" content="https://lab.springmk.net/expoly.html">
+<meta name="claude:search" content="중학교 지수법칙과 다항식의 곱셈, 다항식÷단항식을 복습하고 고등학교 다항식의 곱셈과 나눗셈으로 이어 가는 수업용 실험 앱. 문자 타일로 지수법칙 a^m×a^n, (a^m)^n, a^m÷a^n, (ab)^n을 세어 보고, 곱셈표(분배법칙)로 다항식을 곱하며 칸마다 지수법칙을 쓰고 동류항을 모으며, 다항식÷단항식을 항마다 나누고, 다항식의 나눗셈을 나누기-곱하기-빼기 단계로 진행해 A=BQ+R로 검산한다. 실험마다 더 깊이 생각해 보기 점프 과제가 있다. 공통수학1 다항식의 연산, 예비 고1 이음 수업.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 차분하고 또렷한 수업 도구 — 만지는 수학 실험실의 한 앱
+   IDEA: 모눈종이 위 대수 타일 작업대
+   PICTURE: x² 정사각형·x 막대·1 작은 정사각형으로 채운 직사각형
+   COLOUR/TYPE: 실험실 베이지 바탕 + 흰 카드, 파랑(x²)·산호(x)·노랑(1), Noto Sans KR + STIX 수식
+   LAYOUT: 왼쪽(좁으면 위) 조작과 단계, 오른쪽 타일 그림 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f0e4,#1a1712);--grid:light-dark(#ece4d4,#221e18);--card:light-dark(#fffdf8,#24201a);--ink:light-dark(#14213d,#e6ecf6);--mute:light-dark(#5a6680,#9aa8c0);--line:light-dark(#d5deeb,#2a3650);--sq:light-dark(#2f6fd6,#6fa3f5);--x:light-dark(#e2553a,#ff8a6e);--gold:light-dark(#f2b632,#e3b51f);--ok:light-dark(#0f7a5c,#4fd1a5);--bad:light-dark(#c4352a,#ff7b6f);--d3:light-dark(#7a4fd0,#b49af5);--d4:light-dark(#0f7a5c,#4fd1a5)}
+:root{--pri:light-dark(#2f7d4f,#4fbf87);--soft:var(--card);--acc:var(--x);--sup:var(--sq);--d0:var(--mute);--d1:var(--pri);--d2:var(--x);--d3:var(--sq);--d4:light-dark(#c98a00,#e3b51f);--d5:var(--d3c);--d6:light-dark(#d6336c,#f783ac);--d3c:light-dark(#7a4fd0,#b49af5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,14px);max-width:1240px;margin:0 auto}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sq);outline-offset:2px}
+.pri{background:var(--sq);border-color:var(--sq);color:#fff}
+i{font-family:"STIX Two Text",serif;font-style:italic}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><style id="nozoom">html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
+<script id="nozoom-js">(()=>{const s=e=>e.preventDefault(),o={passive:false};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,s,o));document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},o)})();</script>
+</head><body>
+<style>
+.tb{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:8px 14px;padding:8px max(3vw,12px);background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);min-height:62px}
+.tb .home{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap}
+.tb .ttl{flex:0 1 auto;font-family:"Noto Serif KR",serif;font-weight:700;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb nav{display:flex;gap:6px;overflow-x:auto;flex:1 1 auto;justify-content:flex-end;scrollbar-width:thin}
+.tb nav a{flex:none;min-height:44px;display:flex;align-items:center;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;white-space:nowrap}
+.tb nav a:hover{border-color:var(--ink)}
+.tb nav a[aria-current=page]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.tb a:focus-visible{outline:3px solid var(--sq);outline-offset:2px}
+.lead{margin:0;color:var(--mute);font-family:"STIX Two Text",serif;font-size:19px}
+html{scroll-padding-top:72px}
+@media(max-width:760px){.tb{flex-wrap:wrap}.tb .ttl{flex:1 1 0;font-size:17px}.tb nav{justify-content:flex-start;flex-basis:100%}}
+</style>
+<header class="tb"><a class="home" href="index.html" title="만지는 수학 실험실 첫 화면으로 돌아가기">← 실험실</a><span class="ttl">지수법칙과 다항식의 계산</span><nav aria-label="실험 메뉴" id="tabs"><a href="#exp">1. 지수법칙</a><a href="#mul">2. 곱셈</a><a href="#mono">3. ÷ 단항식</a><a href="#div">4. ÷ 다항식</a></nav></header>
+<div class="band" style="padding-bottom:14px"><p class="lead" id="lead"></p></div>
+<style>
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+button:hover{border-color:var(--ink)}
+button.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+button.pri:hover{filter:brightness(1.08)}
+button:disabled{opacity:.4;cursor:default}
+input[type=text]{width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card)}
+.ctl{background:transparent}
+.ctl h2{font-family:"Noto Serif KR",serif;font-weight:700;font-size:clamp(24px,2.8vw,31px)}
+.stage{background:var(--card);border:1.5px solid var(--line);border-radius:16px}
+.say,.lines>div,.grid td{background:var(--bg)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.t{font-family:"STIX Two Text",serif}
+.jump{background:var(--card);border-color:var(--x)}
+.jump .tag{background:var(--x)}
+.jump summary{color:var(--x)}
+.ok{color:var(--ok)}.no{color:var(--bad)}
+.scroll{overflow-x:auto}
+main.band{padding-top:12px}
+h2,h3{line-height:1.2;margin:0}
+.katex{font-size:1.1em}
+.lab{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)!important;gap:20px!important;align-items:start}
+@media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr)!important}}
+.ctl{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:clamp(14px,2.4vw,22px);gap:12px!important}
+.ctl h2{font-family:"Noto Sans KR",sans-serif!important;font-weight:700!important;font-size:17px!important;line-height:1.4}
+.ctl .desc{margin:0;color:var(--mute);font-size:15px}
+.stage{padding:clamp(14px,2.4vw,22px)!important;gap:16px!important}
+input[type=text]{background:var(--bg)!important;font-family:"STIX Two Text","Noto Sans KR",serif!important;font-size:20px!important;letter-spacing:.02em}
+input[type=text]::placeholder{font-family:"Noto Sans KR",sans-serif;font-size:15px}
+label.f{font-size:15px!important}
+.chips button,.presets button{border-radius:999px!important}
+.jump{display:block!important;margin-top:20px!important;border:1.5px dashed var(--x)!important;border-radius:16px!important;padding:clamp(14px,2.4vw,22px)!important}
+.jump .tag{display:inline-block;margin-bottom:6px;padding:3px 12px!important;border-radius:999px!important;font-size:13px!important;font-weight:700!important;line-height:1.4!important}
+.jump .tag br{display:none}
+.jump h3{font-size:17px!important}
+details.teach{border:1px dashed var(--line);border-radius:12px;padding:4px 12px;display:grid;gap:10px}
+details.teach[open]{padding-bottom:12px}
+details.teach summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:36px;display:flex;align-items:center}
+.presets .on{border-color:var(--ink)!important;background:var(--bg)!important}
+.qbox[hidden]{display:none!important}
+.qbox{border:1.5px solid var(--pri);border-radius:14px;padding:14px;background:color-mix(in srgb,var(--pri) 5%,var(--card));display:grid;gap:10px}
+.qbox .qq{font-size:18px;text-align:center}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts button{min-height:56px;font-weight:500;background:var(--card);font-size:17px;padding:6px 10px}
+.opts button.right:disabled{opacity:1}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--card));opacity:.75}
+.grid td button.cellq{min-height:40px;min-width:56px;border-style:dashed;font-weight:700;color:var(--mute);background:var(--card)}
+.grid td.sel{outline:3px solid var(--pri);outline-offset:1px}
+@media(max-width:560px){.opts{grid-template-columns:1fr}}
+@media(max-width:760px){.tb nav{gap:4px}.tb nav a{padding:0 10px;font-size:14px}}
+.step{font-size:13px!important}
+.tip{font-size:14px!important}
+.tx{font-family:"STIX Two Text",serif;font-size:1.12em;white-space:nowrap}.tx i{font-style:italic}.tx sup{font-size:.7em}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.85em;line-height:1.15}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+</style>
+<style>
+main section[hidden]{display:none}
+.lab{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+@media(max-width:820px){.lab{grid-template-columns:minmax(0,1fr)}}
+.ctl{display:flex;flex-direction:column;gap:16px}
+.ctl h2{font-size:clamp(26px,3vw,34px);font-weight:900}
+.ctl .lead{margin:0;color:var(--mute)}
+label.f{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:40px;padding:0 12px;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tip{font-size:14px;color:var(--mute);margin:0}
+.stage{background:var(--soft);border-radius:18px;padding:clamp(16px,3vw,32px);display:flex;flex-direction:column;gap:20px}
+.big{font-size:clamp(18px,2.4vw,24px);overflow-x:auto;overflow-y:hidden;padding-block:4px}
+.step{font-size:14px;font-weight:700;color:var(--mute);margin:0 0 6px}
+.msg{min-height:1.6em;font-weight:500}
+.ok{color:#14a37f}.no{color:var(--acc)}
+.jump{margin-top:clamp(28px,4vw,48px);border:2px solid var(--acc);border-radius:18px;padding:clamp(18px,3vw,28px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 20px}
+.jump .tag{grid-row:span 3;background:var(--acc);color:#fff;font-weight:900;border-radius:12px;padding:10px 12px;line-height:1.2;text-align:center;align-self:start}
+.jump h3{font-size:19px}
+.jump p{margin:4px 0 0}
+.jump details{margin-top:8px}
+.jump summary{cursor:pointer;font-weight:700;color:var(--acc);min-height:44px;display:flex;align-items:center}
+@media(max-width:560px){.jump{grid-template-columns:minmax(0,1fr)}.jump .tag{grid-row:auto;justify-self:start}}
+</style>
+<main class="band"><div style="max-width:1240px;margin:0 auto">
+
+<!-- ========== 1. 지수법칙 ========== -->
+<style>
+.tiles{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:20px}
+.t{display:inline-grid;place-items:center;width:36px;height:40px;border-radius:8px;color:#fff;font-weight:700;font-style:italic;font-family:"Times New Roman",Times,serif;font-size:20px;transition:transform .25s}
+.t.x{opacity:.35;text-decoration:line-through;text-decoration-thickness:3px}
+.br{font-size:30px;color:var(--mute);font-weight:300}
+.op{font-weight:700;padding:0 4px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;gap:8px}
+.frac hr{width:100%;border:0;border-top:3px solid var(--ink);margin:0}
+.count{font-weight:900;color:var(--acc)}
+.rec td{font-family:"STIX Two Text",serif;font-size:17px}.rec td b{font-weight:700}.rec td i{font-style:italic}
+.rf{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;font-size:.9em}.rf>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
+.grp{display:inline-flex;flex-wrap:nowrap;align-items:center;gap:3px}
+.mx{color:var(--mute);font-size:13px;font-weight:700;line-height:1}
+.tiles{gap:4px 3px!important}
+@media(max-width:560px){.t{width:26px!important;height:31px!important;font-size:16px!important;border-radius:6px!important}.mx{font-size:11px}.br{font-size:24px!important}}
+.ex{align-self:flex-start;margin:-6px 4px 0 -4px;font:700 19px "STIX Two Text",serif;color:var(--ink)}
+table.rec{border-collapse:collapse;width:100%;font-size:15px}
+.rec th,.rec td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:center}
+.rec th{color:var(--mute);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
+</style>
+<section id="p-exp">
+  <div class="lab">
+    <div class="ctl">
+      <h2>문자를 세면 지수가 보여요</h2>
+      <p class="desc">지수는 같은 문자를 몇 번 곱했는지 세는 수예요. 법칙을 고르고 m, n을 바꿔 보세요.</p>
+      <div class="row chips" id="expMode" role="group" aria-label="지수법칙 고르기">
+        <button data-m="mul" aria-pressed="true">a<sup>m</sup>×a<sup>n</sup></button>
+        <button data-m="pow" aria-pressed="false">(a<sup>m</sup>)<sup>n</sup></button>
+        <button data-m="div" aria-pressed="false">a<sup>m</sup>÷a<sup>n</sup></button>
+        <button data-m="ab" aria-pressed="false">(ab)<sup>n</sup></button>
+      </div>
+      <label class="f" id="lm"><span>m = <output id="om">3</output></span><input type="range" id="em" min="1" max="6" value="3"></label>
+      <label class="f"><span>n = <output id="on">2</output></span><input type="range" id="en" min="1" max="6" value="2"></label>
+      <div class="row"><button class="pri" id="recBtn">결과 기록하기</button><button id="recClr">기록 지우기</button></div>
+      <p class="tip">여러 번 기록한 뒤 m, n과 결과 지수 사이의 규칙을 찾아보세요.</p>
+    </div>
+    <div class="stage">
+      <div><p class="step">펼쳐 쓰기</p><div class="tiles" id="expOpen"></div></div>
+      <div><p class="step">다시 묶기</p><div class="tiles" id="expMerge"></div></div>
+      <div class="big" id="expTex"></div>
+      <div class="scroll"><table class="rec"><thead><tr><th>법칙</th><th>m</th><th>n</th><th>결과</th></tr></thead><tbody id="recBody"><tr><td colspan="4" class="tip">아직 기록이 없어요</td></tr></tbody></table></div>
+    </div>
+  </div>
+  <div class="jump">
+    <div class="tag">점프 과제</div>
+    <h3>더 깊이 생각해 보기 · a<sup>0</sup>은 얼마일까?</h3>
+    <p>÷ 법칙에서 m = n으로 두면 결과는 1이에요. 그런데 a<sup>m</sup>÷a<sup>n</sup> = a<sup>m−n</sup>이 이때도 성립한다면 a<sup>0</sup>은 얼마여야 할까요? 같은 생각으로 m &lt; n일 때 a<sup>−2</sup>는 어떤 뜻으로 정하면 좋을지 설명해 보세요.</p>
+    <details><summary>생각의 실마리</summary><p>m = 2, n = 4로 두고 타일을 지워 보세요. 남은 결과와 a<sup>2−4</sup>를 나란히 써 보면 어떤 약속이 자연스러운지 보여요.</p></details>
+  </div>
+</section>
+
+<!-- ========== 2. 곱셈 ========== -->
+<style>
+.grid{border-collapse:separate;border-spacing:6px;margin-inline:auto}
+.grid th{font-weight:700;padding:6px 10px;color:var(--mute);font-size:18px;white-space:nowrap}
+.grid td{min-width:92px;height:64px;border-radius:12px;text-align:center;font-size:18px;background:var(--bg);border:2px solid color-mix(in srgb,var(--dc) 55%,transparent);padding:4px 8px;white-space:nowrap}
+.grid td.on{background:color-mix(in srgb,var(--dc) 18%,var(--bg))}
+.grid td input{width:100px;text-align:center;min-height:40px;padding:4px 6px}
+.grid td.bad{border-color:var(--acc);border-style:dashed}
+.groups{display:flex;flex-direction:column;gap:8px}
+.groups div{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:18px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--dc) 14%,var(--bg));border-left:6px solid var(--dc)}
+.groups small{color:var(--mute);font-size:14px}
+.presets button{min-height:40px;font-size:15px}
+</style>
+<section id="p-mul" hidden>
+  <div class="lab">
+    <div class="ctl">
+      <h2>표로 곱하면 빠짐없이</h2>
+      <p class="desc">한 식의 항마다 다른 식의 모든 항을 곱해요(분배법칙). 칸마다 단항식의 곱 — 지수법칙 a<sup>m</sup>×a<sup>n</sup>이 쓰여요.</p>
+      <p class="step" style="margin:0">곱할 식 고르기</p>
+      <div class="row presets" id="mPre"></div>
+      <details class="teach"><summary>선생님용 · 식 직접 넣기</summary>
+      <label class="f">첫째 식 A<input type="text" id="mA" value="2x-3" autocomplete="off" spellcheck="false"></label>
+      <label class="f">둘째 식 B<input type="text" id="mB" value="x^2+x-1" autocomplete="off" spellcheck="false"></label>
+      <p class="tip">지수는 ^ 다음에 숫자를 쳐요. x^2 라고 치면 x²로 바뀌어요. (괄호 없이 한 식씩)</p></details>
+      <div class="row"><button class="pri" id="mFill">칸마다 골라 채우기</button><button id="mShow">모두 보기</button></div>
+      <div class="msg" id="mMsg" role="status"></div>
+    </div>
+    <div class="stage">
+      <div class="scroll"><table class="grid" id="mGrid"></table></div>
+      <div class="qbox" id="mQ" hidden></div>
+      <div><p class="step">동류항끼리 모으기 (같은 색끼리)</p><div class="groups" id="mGroups"></div></div>
+      <div class="big" id="mRes"></div>
+    </div>
+  </div>
+  <div class="jump">
+    <div class="tag">점프 과제</div>
+    <h3>더 깊이 생각해 보기 · 전개하지 않고 계수 구하기</h3>
+    <p>(x+1)(x+2)(x+3)을 전개하면 항은 처음에 모두 몇 개 생길까요? 끝까지 전개하지 않고 상수항과 x<sup>2</sup>의 계수만 구할 수 있을까요? 그 이유를 표의 원리로 설명해 보세요.</p>
+    <details><summary>생각의 실마리</summary><p>각 괄호에서 항을 하나씩 골라 곱한 것이 전개식의 한 항이 돼요. x<sup>2</sup>이 나오려면 세 괄호에서 무엇을 골라야 할까요? 먼저 (x+1)(x+2)를 표로 곱한 뒤, 그 결과와 x+3을 다시 곱해 확인해 보세요.</p></details>
+  </div>
+</section>
+
+<!-- ========== 3. 다항식 ÷ 단항식 ========== -->
+<style>
+.lines{display:flex;flex-direction:column;gap:14px}
+.lines>div{background:var(--bg);border-radius:12px;padding:12px 16px}
+.warn{color:var(--acc);font-weight:700;font-size:15px}
+</style>
+<section id="p-mono" hidden>
+  <div class="lab">
+    <div class="ctl">
+      <h2>항마다 나누기</h2>
+      <p class="desc">다항식 ÷ 단항식은 각 항을 단항식으로 나눠 더해요. 계수는 계수끼리, 문자는 지수법칙 a<sup>m</sup>÷a<sup>n</sup>으로.</p>
+      <p class="step" style="margin:0">문제 고르기</p>
+      <div class="row presets" id="dPre"></div>
+      <details class="teach"><summary>선생님용 · 식 직접 넣기</summary>
+      <label class="f">다항식<input type="text" id="dA" value="6x^4y^2-4x^3y^3+2x^2y" autocomplete="off" spellcheck="false"></label>
+      <label class="f">나누는 단항식<input type="text" id="dB" value="2x^2y" autocomplete="off" spellcheck="false"></label>
+      <p class="tip">지수는 ^ 다음에 숫자를 쳐요. x^2 라고 치면 x²로 바뀌어요. (괄호 없이 한 식씩)</p></details>
+      <p class="step" style="margin:4px 0 0">답 고르기</p>
+      <div class="opts" id="dOpts"></div>
+      <div class="row"><button id="dStep" class="pri">풀이 한 단계씩</button></div>
+      <div class="msg" id="dMsg" role="status"></div>
+    </div>
+    <div class="stage">
+      <div class="big" id="dQ"></div>
+      <div class="lines" id="dLines"></div>
+    </div>
+  </div>
+  <div class="jump">
+    <div class="tag">점프 과제</div>
+    <h3>더 깊이 생각해 보기 · 언제나 다항식이 될까?</h3>
+    <p>(x<sup>3</sup>+x)÷x<sup>2</sup>의 결과는 다항식일까요? 실험에서 골라 보고, 다항식을 단항식으로 나눈 결과가 항상 다항식이 되려면 나누는 단항식이 어떤 조건을 갖춰야 하는지 말로 정리해 보세요.</p>
+    <details><summary>생각의 실마리</summary><p>각 항에서 문자마다 '나누어지는 식의 지수 − 나누는 식의 지수'가 음수가 되는 순간을 찾아보세요. 이 질문은 다음 실험(다항식 ÷ 다항식)에서 나머지가 생기는 이유와도 이어져요.</p></details>
+  </div>
+</section>
+
+<!-- ========== 4. 다항식 ÷ 다항식 ========== -->
+<style>
+.ld{border-collapse:collapse;margin-inline:auto;font-size:18px}
+.ld td{padding:6px 10px;text-align:right;white-space:nowrap;min-width:64px}
+.ld td.dv{text-align:right;padding-right:4px;color:var(--mute);min-width:0}
+.ld tr.q td{color:var(--acc);font-weight:700}
+.ld tr.a td.c{border-top:3px solid var(--ink)}
+.ld tr.a td.dv{border-right:3px solid var(--ink);border-top:0}
+.ld tr.sub td.c.u{border-top:2px solid var(--ink)}
+.ld .z{opacity:.4}
+@media(max-width:600px){.ld{font-size:16px}.ld td{min-width:44px;padding:5px 5px}}
+.ld .new{background:color-mix(in srgb,var(--acc) 16%,transparent);border-radius:8px}
+.ld td.mk{color:var(--acc);font-weight:900;text-align:center;min-width:0}
+.say{background:var(--bg);border-radius:12px;padding:14px 18px;font-size:17px;min-height:64px}
+.say b{color:var(--acc)}
+.prog{display:flex;gap:4px}
+.prog i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.prog i.on{background:var(--acc)}
+</style>
+<section id="p-div" hidden>
+  <div class="lab">
+    <div class="ctl">
+      <h2>나눗셈은 거꾸로 하는 곱셈</h2>
+      <p class="desc">최고차항끼리 나누고 → 곱하고 → 빼기를 나머지의 차수가 나누는 식보다 낮아질 때까지 반복해요.</p>
+      <p class="step" style="margin:0">나눌 식 고르기</p>
+      <div class="row presets" id="vPre"></div>
+      <details class="teach"><summary>선생님용 · 식 직접 넣기</summary>
+      <label class="f">나누어지는 식 A<input type="text" id="vA" value="2x^3-3x^2+4x-5" autocomplete="off" spellcheck="false"></label>
+      <label class="f">나누는 식 B<input type="text" id="vB" value="x-1" autocomplete="off" spellcheck="false"></label>
+      <p class="tip">지수는 ^ 다음에 숫자를 쳐요. x^2 라고 치면 x²로 바뀌어요. (괄호 없이 한 식씩)</p></details>
+      <div class="row"><button id="vBack">◀ 이전</button><button class="pri" id="vNext">다음 단계 ▶</button><button id="vAll">끝까지</button></div>
+      <div class="msg" id="vMsg" role="status"></div>
+    </div>
+    <div class="stage">
+      <div class="prog" id="vProg"></div>
+      <div class="say" id="vSay"></div>
+      <div class="scroll"><table class="ld" id="vTab"></table></div>
+      <div id="vEnd" hidden>
+        <p class="step">검산: A = BQ + R</p>
+        <div class="big" id="vTex"></div>
+        <div class="row" style="margin-top:12px"><button id="vToMul">곱셈 실험실에서 B×Q 확인하기</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="jump">
+    <div class="tag">점프 과제</div>
+    <h3>더 깊이 생각해 보기 · 나누지 않고 나머지 구하기</h3>
+    <p>x<sup>3</sup>−2x+5를 x−1로 나눈 나머지를 이 실험실에서 구해 보세요. 그다음 나눗셈을 하지 않고 같은 나머지를 얻는 방법을 찾아보세요. 이 방법으로 x<sup>100</sup>을 x−1로 나눈 나머지도 구할 수 있을까요?</p>
+    <details><summary>생각의 실마리</summary><p>A = (x−1)Q + R은 x에 어떤 수를 넣어도 성립하는 항등식이에요. Q를 몰라도 되게 만드는 x의 값은 무엇일까요?</p></details>
+  </div>
+</section>
+
+</div></main>
+
+<script src="fine.js" data-for="#em,#en"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+// KaTeX를 불러오지 못할 때(학교 인터넷 차단 등) 쓰는 간단한 수식 표시
+function tx(t) {
+  let s = String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), prev;
+  s = s.replace(/\\left\(/g, '(').replace(/\\right\)/g, ')');
+  s = s.replace(/\\[;,!]/g, ' ');
+  do {
+    prev = s;
+    s = s.replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>').replace(/\^(\d)/g, '<sup>$1</sup>')
+      .replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g, '<span class="fr"><span>$1</span><span>$2</span></span>')
+      .replace(/\\underbrace\{([^{}]*)\}_\{([^{}]*)\}/g, '$1');
+  } while (s !== prev);
+  return '<span class="tx">' + s.replace(/\\times/g, '×').replace(/\\div/g, '÷').replace(/\\cdot/g, '·').replace(/\\quad/g, ' ').replace(/[{}]/g, '').replace(/\\/g, '').replace(/(^|[(=\s])-/g, '$1−').replace(/(<[^>]*>)|([a-z])/gi, (m, tag, ch) => tag || '<i>' + ch + '</i>') + '</span>';
+}
+const K = (el, tex) => { try { if (window.katex) katex.render(tex, el, { throwOnError: false }); else el.innerHTML = tx(tex); } catch (e) { el.innerHTML = tx(tex); } };
+const KS = tex => { try { return window.katex ? katex.renderToString(tex, { throwOnError: false }) : tx(tex); } catch (e) { return tx(tex); } };
+const DC = d => `var(--d${Math.min(d, 6)})`;
+
+/* ---------- 분수 ---------- */
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
+const F = (n, d = 1) => { if (d < 0) { n = -n; d = -d; } const k = gcd(n, d); return { n: n / k, d: d / k }; };
+const fadd = (a, b) => F(a.n * b.d + b.n * a.d, a.d * b.d);
+const fmul = (a, b) => F(a.n * b.n, a.d * b.d);
+const fdiv = (a, b) => F(a.n * b.d, a.d * b.n);
+const fneg = a => F(-a.n, a.d);
+const ftex = a => a.d === 1 ? String(a.n) : `${a.n < 0 ? '-' : ''}\\frac{${Math.abs(a.n)}}{${a.d}}`;
+
+/* ---------- 다항식(여러 문자) ---------- */
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const ekey = e => Object.keys(e).filter(v => e[v]).sort().map(v => v + e[v]).join('');
+const tdeg = t => Object.values(t.e).reduce((s, x) => s + x, 0);
+function parse(src) {
+  let s = String(src).replace(/\s+/g, '').replace(/[−–—]/g, '-').replace(/[×*·{}]/g, '');
+  s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, m => '^' + [...m].map(c => SUP.indexOf(c)).join(''));
+  if (!s) throw '식을 입력해 주세요.';
+  if (/[()]/.test(s)) throw '괄호 없이 전개된 한 식으로 입력해 주세요.';
+  const parts = s.match(/[+-]?[^+-]+/g);
+  if (!parts || parts.join('') !== s) throw '식을 읽을 수 없어요.';
+  const out = [];
+  for (const p of parts) {
+    const m = /^([+-]?)(\d*)((?:[a-z](?:\^\d+)?)*)$/i.exec(p);
+    if (!m || (m[2] === '' && m[3] === '')) throw `'${p}' 부분을 읽을 수 없어요.`;
+    const e = {};
+    for (const v of m[3].matchAll(/([a-z])(?:\^(\d+))?/gi)) { const c = v[1].toLowerCase(); e[c] = (e[c] || 0) + (v[2] ? +v[2] : 1); }
+    out.push({ c: F((m[2] ? +m[2] : 1) * (m[1] === '-' ? -1 : 1)), e });
+  }
+  return combine(out);
+}
+// x^2 → x² : 입력칸과 메시지에서 지수를 위 첨자 글자로 보여 주기
+const toSup = str => String(str).replace(/\^(\d+)/g, (_, d) => [...d].map(c => SUP[+c]).join('')).replace(/-/g, '−');
+function supInput(el) {
+  const v = el.value, c = el.selectionStart ?? v.length;
+  if (!/\^\d|-/.test(v)) return;
+  const before = toSup(v.slice(0, c)), nv = toSup(v);
+  if (nv === v) return;
+  el.value = nv; try { el.setSelectionRange(before.length, before.length); } catch (e) { }
+}
+document.addEventListener('input', e => { if (e.target.matches('input[type=text]')) supInput(e.target); }, true);
+function combine(ts) {
+  const map = new Map();
+  for (const t of ts) {
+    const k = ekey(t.e);
+    if (map.has(k)) map.get(k).c = fadd(map.get(k).c, t.c);
+    else map.set(k, { c: t.c, e: Object.fromEntries(Object.entries(t.e).filter(([, x]) => x)) });
+  }
+  return sortT([...map.values()].filter(t => t.c.n !== 0));
+}
+const sortT = ts => ts.sort((a, b) => {
+  const d = tdeg(b) - tdeg(a); if (d) return d;
+  for (const v of 'abcdefghijklmnopqrstuvwxyz') { const x = (b.e[v] || 0) - (a.e[v] || 0); if (x) return x; }
+  return 0;
+});
+const vtex = e => Object.keys(e).filter(v => e[v]).sort().map(v => e[v] > 1 ? `${v}^{${e[v]}}` : v).join('');
+function ttex(t, lead) {
+  const neg = t.c.n < 0, a = F(Math.abs(t.c.n), t.c.d), v = vtex(t.e);
+  const c = (a.n === 1 && a.d === 1 && v) ? '' : ftex(a);
+  return (lead ? (neg ? '-' : '') : (neg ? ' - ' : ' + ')) + c + v;
+}
+const ptex = ts => ts.length ? ts.map((t, i) => ttex(t, i === 0)).join('') : '0';
+const tmul = (a, b) => { const e = { ...a.e }; for (const v in b.e) e[v] = (e[v] || 0) + b.e[v]; return { c: fmul(a.c, b.c), e }; };
+const sig = ts => ts.map(t => `${ekey(t.e)}:${t.c.n}/${t.c.d}`).join('|');
+const peq = (a, b) => sig(combine(a)) === sig(combine(b));
+const ptexP = ts => ts.length > 1 ? `\\left(${ptex(ts)}\\right)` : ptex(ts);
+
+document.querySelectorAll('input[type=text]').forEach(el => { if (el.value) el.value = toSup(el.value); });
+/* ---------- 탭 ---------- */
+const tabs = ['exp', 'mul', 'mono', 'div'];
+function route() {
+  const h = location.hash.slice(1), cur = tabs.includes(h) ? h : 'exp';
+  tabs.forEach(t => { $('p-' + t).hidden = t !== cur; });
+  document.querySelectorAll('#tabs a').forEach(a => { if (a.getAttribute('href') === '#' + cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  const LEAD = { exp: '<i>a</i><sup>m</sup> × <i>a</i><sup>n</sup> = <i>a</i><sup>m+n</sup> &nbsp; (<i>a</i><sup>m</sup>)<sup>n</sup> = <i>a</i><sup>mn</sup> &nbsp; <i>a</i><sup>m</sup> ÷ <i>a</i><sup>n</sup> = <i>a</i><sup>m−n</sup>',
+    mul: '(<i>a</i> + <i>b</i>)(<i>c</i> + <i>d</i>) = <i>ac</i> + <i>ad</i> + <i>bc</i> + <i>bd</i> &nbsp;— 항끼리 모두 곱하기',
+    mono: '(<i>A</i> + <i>B</i>) ÷ <i>C</i> = <i>A</i> ÷ <i>C</i> + <i>B</i> ÷ <i>C</i> &nbsp;— 항마다 나누기',
+    div: '<i>A</i> = <i>BQ</i> + <i>R</i> &nbsp; (<i>R</i>의 차수 &lt; <i>B</i>의 차수)' };
+  $('lead').innerHTML = LEAD[cur];
+}
+addEventListener('hashchange', route);
+route();
+
+/* ========== 1. 지수법칙 ========== */
+const PAL = ['var(--d1)', 'var(--d2)', 'var(--d3)', 'var(--d4)', 'var(--d5)', 'var(--d6)'];
+let mode = 'mul';
+const tile = (ch, col, x) => `<span class="t${x ? ' x' : ''}" style="background:${col}">${ch}</span>`;
+const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+const BR = s => `<span class="grp"><span class="br">(</span>${s}<span class="br">)</span></span>`;
+const OP = s => `<span class="op">${s}</span>`;
+let lastRes = '';
+const PW = (v, k) => k === 1 ? `<i>${v}</i>` : `<i>${v}</i><sup>${k}</sup>`;
+function drawExp() {
+  const m = +$('em').value, n = +$('en').value;
+  $('om').textContent = m; $('on').textContent = n;
+  $('lm').style.display = mode === 'ab' ? 'none' : '';
+  let open = '', merge = '', tex = '';
+  const MX = '<span class="mx">×</span>', repx = (k, f) => Array.from({ length: k }, (_, i) => f(i)).join(MX);
+  const A0 = () => tile('a', PAL[0]), A1 = () => tile('a', PAL[1]);
+  if (mode === 'mul') {
+    open = BR(repx(m, A0)) + OP('×') + BR(repx(n, A1));
+    merge = repx(m, A0) + MX + repx(n, A1) + OP(`→ a가 <span class="count">${m + n}</span>개`);
+    tex = `a^{${m}}\\times a^{${n}} = a^{${m}+${n}} = a^{${m + n}}`; lastRes = PW('a', m + n);
+  } else if (mode === 'pow') {
+    open = BR(repx(m, A0)) + `<span class="ex">${n}</span>` + OP('=') + Array.from({ length: n }, (_, j) => BR(repx(m, () => tile('a', PAL[j % 6])))).join(MX);
+    merge = Array.from({ length: n }, (_, j) => repx(m, () => tile('a', PAL[j % 6]))).join(MX) + OP(`→ a가 <span class="count">${m * n}</span>개`);
+    tex = `\\left(a^{${m}}\\right)^{${n}} = a^{${m}\\times ${n}} = a^{${m * n}}`; lastRes = PW('a', m * n);
+  } else if (mode === 'div') {
+    const k = Math.min(m, n);
+    open = `<span class="frac"><span class="tiles">${repx(m, i => tile('a', PAL[0], i < k))}</span><hr><span class="tiles">${repx(n, i => tile('a', PAL[1], i < k))}</span></span>` + OP(`← 위아래에서 a를 ${k}개씩 약분`);
+    if (m > n) { merge = repx(m - n, A0) + OP(`→ 위에 a가 <span class="count">${m - n}</span>개 남음`); tex = `a^{${m}}\\div a^{${n}} = a^{${m}-${n}} = ${m - n === 1 ? 'a' : `a^{${m - n}}`}`; lastRes = PW('a', m - n); }
+    else if (m === n) { merge = OP('<span class="count">1</span> (모두 약분됨)'); tex = `a^{${m}}\\div a^{${n}} = 1`; lastRes = '1'; }
+    else { merge = `<span class="frac"><span class="op">1</span><hr><span class="tiles">${repx(n - m, A1)}</span></span>` + OP(`→ 아래에 a가 <span class="count">${n - m}</span>개 남음`); tex = `a^{${m}}\\div a^{${n}} = \\dfrac{1}{a^{${n}-${m}}} = \\dfrac{1}{${n - m === 1 ? 'a' : `a^{${n - m}}`}}`; lastRes = '<span class="rf"><span>1</span><span>' + PW('a', n - m) + '</span></span>'; }
+  } else {
+    const AB = () => tile('a', PAL[0]) + MX + tile('b', PAL[1]);
+    open = BR(AB()) + `<span class="ex">${n}</span>` + OP('=') + Array.from({ length: n }, () => BR(AB())).join(MX);
+    merge = repx(n, A0) + MX + repx(n, () => tile('b', PAL[1])) + OP(`→ a <span class="count">${n}</span>개, b <span class="count">${n}</span>개`);
+    tex = `(ab)^{${n}} = a^{${n}}b^{${n}}`; lastRes = PW('a', n) + PW('b', n);
+  }
+  $('expOpen').innerHTML = open; $('expMerge').innerHTML = merge; K($('expTex'), tex);
+}
+const recs = [];
+const LAWN = { mul: '<i>a</i><sup><i>m</i></sup> × <i>a</i><sup><i>n</i></sup>', pow: '(<i>a</i><sup><i>m</i></sup>)<sup><i>n</i></sup>', div: '<i>a</i><sup><i>m</i></sup> ÷ <i>a</i><sup><i>n</i></sup>', ab: '(<i>ab</i>)<sup><i>n</i></sup>' };
+function drawRec() {
+  $('recBody').innerHTML = recs.length ? recs.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><b>${r[3]}</b></td></tr>`).join('') : '<tr><td colspan="4" class="tip">아직 기록이 없어요</td></tr>';
+}
+$('expMode').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  mode = b.dataset.m;
+  $('expMode').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  drawExp();
+});
+['em', 'en'].forEach(i => $(i).addEventListener('input', drawExp));
+$('recBtn').addEventListener('click', () => { recs.unshift([LAWN[mode], mode === 'ab' ? '–' : $('em').value, $('en').value, lastRes]); if (recs.length > 10) recs.pop(); drawRec(); });
+$('recClr').addEventListener('click', () => { recs.length = 0; drawRec(); });
+drawExp();
+
+/* ========== 2. 곱셈 ========== */
+const MPRE = [['2x-3', 'x^2+x-1', '예제 2'], ['x^2-2x+3', 'x+2', '문제 3'], ['x+3', 'x+2'], ['x+1', 'x^2-x+1'], ['a+b', 'a^2-ab+b^2']];
+$('mPre').innerHTML = MPRE.map((p, i) => `<button data-i="${i}">${p[2] ? '<b>' + p[2] + '</b> ' : ''}(${toSup(p[0])})(${toSup(p[1])})</button>`).join('');
+let mFillMode = false, mA = [], mB = [], mDone = new Set(), mSel = null;
+function drawMul() {
+  $('mMsg').textContent = '';
+  try { mA = parse($('mA').value); mB = parse($('mB').value); }
+  catch (err) { $('mMsg').textContent = err; $('mMsg').className = 'msg no'; return; }
+  if (!mA.length || !mB.length) { $('mMsg').textContent = '0이 아닌 식을 입력해 주세요.'; return; }
+  let h = `<tr><th>${KS('\\times')}</th>${mB.map(t => `<th>${KS(ttex(t, true))}</th>`).join('')}</tr>`;
+  mA.forEach((a, i) => {
+    h += `<tr><th>${KS(ttex(a, true))}</th>` + mB.map((b, j) => {
+      const p = tmul(a, b), d = tdeg(p);
+      const key = i + ',' + j;
+      return (mFillMode && !mDone.has(key))
+        ? `<td class="${mSel === key ? 'sel' : ''}" style="--dc:${DC(d)}" data-i="${i}" data-j="${j}"><button class="cellq" aria-label="${i + 1}행 ${j + 1}열 고르기">?</button></td>`
+        : `<td class="on" style="--dc:${DC(d)}">${KS(ttex(p, true))}</td>`;
+    }).join('') + '</tr>';
+  });
+  $('mGrid').innerHTML = h;
+  drawGroups(!mFillMode || mDone.size === mA.length * mB.length);
+  drawQ();
+}
+function drawGroups(show) {
+  if (!show) { $('mGroups').innerHTML = '<div style="--dc:var(--d0)"><small>표를 모두 채우면 동류항이 색깔별로 모여요.</small></div>'; $('mRes').innerHTML = ''; return; }
+  const prods = mA.flatMap(a => mB.map(b => tmul(a, b)));
+  const g = new Map();
+  prods.forEach(p => { const k = ekey(p.e); if (!g.has(k)) g.set(k, []); g.get(k).push(p); });
+  const keys = sortT([...g.values()].map(v => ({ c: F(1), e: v[0].e, list: v })));
+  $('mGroups').innerHTML = keys.map(k => {
+    const sum = combine(k.list), d = tdeg(k);
+    const lhs = k.list.map((t, i) => ttex(t, i === 0)).join('');
+    const rhs = sum.length ? ttex(sum[0], true) : '0';
+    return `<div style="--dc:${DC(d)}">${KS(k.list.length > 1 ? `${lhs} = ${rhs}` : lhs)}${k.list.length > 1 ? `<small>${k.list.length}개 모음</small>` : ''}</div>`;
+  }).join('');
+  const res = combine(prods);
+  K($('mRes'), `${ptexP(mA)}${ptexP(mB)} = ${ptex(res)}`);
+  $('mMsg').className = 'msg';
+  $('mMsg').textContent = `곱한 항 ${mA.length}×${mB.length} = ${prods.length}개 → 동류항 정리 후 ${res.length}개`;
+}
+/* 보기 만들기: 학생들이 자주 하는 실수로 틀린 보기를 만든다 */
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function mulOptions(a, b) {
+  const right = tmul(a, b), vars = [...new Set([...Object.keys(a.e), ...Object.keys(b.e)])], c = [];
+  const eMul = {}, eMax = {}; vars.forEach(v => { const x = a.e[v] || 0, y = b.e[v] || 0; eMul[v] = x && y ? x * y : x + y; eMax[v] = Math.max(x, y); });
+  c.push({ t: { c: right.c, e: eMul }, why: '같은 문자끼리 곱할 때는 지수를 곱하지 않고 더해요. a<sup>m</sup> × a<sup>n</sup> = a<sup>m+n</sup>' });
+  c.push({ t: { c: fadd(a.c, b.c), e: right.e }, why: '계수(숫자)는 더하지 않고 곱해요.' });
+  c.push({ t: { c: right.c, e: eMax }, why: '같은 문자를 곱하면 지수가 커져요. 지수끼리 더해 보세요.' });
+  c.push({ t: { c: fneg(right.c), e: right.e }, why: '부호를 다시 확인해 보세요. (−) × (+) = (−), (−) × (−) = (+)' });
+  c.push({ t: { c: fmul(right.c, F(2)), e: right.e }, why: '계수끼리 곱한 값을 다시 계산해 보세요.' });
+  const seen = new Set([sig([right])]), wrong = [];
+  for (const o of c) { const k = sig([o.t]); if (!seen.has(k) && o.t.c.n) { seen.add(k); wrong.push(o); } if (wrong.length === 3) break; }
+  return shuffle([{ t: right, ok: true }, ...wrong]);
+}
+function drawQ() {
+  const box = $('mQ');
+  if (!mFillMode || !mSel) { box.hidden = true; return; }
+  const [i, j] = mSel.split(',').map(Number), a = mA[i], b = mB[j];
+  const opts = mulOptions(a, b);
+  box.hidden = false;
+  box.innerHTML = `<div class="qq">${KS(`\\left(${ttex(a, true)}\\right)\\times\\left(${ttex(b, true)}\\right) = \\;?`)}</div><div class="opts">${opts.map((o, k) => `<button data-k="${k}">${KS(ttex(o.t, true))}</button>`).join('')}</div>`;
+  box.querySelectorAll('.opts button').forEach(bt => bt.onclick = () => {
+    const o = opts[+bt.dataset.k];
+    if (o.ok) {
+      if (mDone.has(mSel)) return;
+      box.querySelectorAll('.opts button').forEach(x => x.disabled = true);
+      bt.classList.add('right'); mDone.add(mSel);
+      const total = mA.length * mB.length;
+      $('mMsg').className = 'msg ok'; $('mMsg').textContent = `맞았어요! (${mDone.size}/${total})`;
+      setTimeout(() => { mSel = nextCell(); drawMul(); if (mDone.size === total) { $('mMsg').className = 'msg ok'; $('mMsg').textContent = '표를 모두 채웠어요! 이제 같은 색끼리 모아 볼까요?'; } }, 450);
+    } else { bt.classList.add('wrong'); bt.disabled = true; $('mMsg').className = 'msg no'; $('mMsg').innerHTML = o.why; }
+  });
+}
+function nextCell() { for (let i = 0; i < mA.length; i++) for (let j = 0; j < mB.length; j++) if (!mDone.has(i + ',' + j)) return i + ',' + j; return null; }
+$('mGrid').addEventListener('click', e => {
+  const td = e.target.closest('td[data-i]'); if (!td || !mFillMode) return;
+  mSel = td.dataset.i + ',' + td.dataset.j; $('mMsg').className = 'msg'; $('mMsg').textContent = ''; drawMul();
+});
+$('mFill').addEventListener('click', () => { mFillMode = true; mDone = new Set(); mSel = '0,0'; drawMul(); $('mMsg').className = 'msg'; $('mMsg').textContent = '파란 테두리 칸의 곱을 아래 보기에서 골라요. 다른 ? 칸을 눌러 순서를 바꿔도 돼요.'; });
+$('mShow').addEventListener('click', () => { mFillMode = false; mSel = null; drawMul(); });
+$('mPre').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; [$('mA').value, $('mB').value] = MPRE[+b.dataset.i].slice(0, 2).map(toSup); $('mPre').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); mDone = new Set(); mSel = mFillMode ? '0,0' : null; drawMul(); });
+['mA', 'mB'].forEach(i => $(i).addEventListener('input', () => { mDone = new Set(); mSel = mFillMode ? '0,0' : null; drawMul(); }));
+drawMul();
+
+/* ========== 3. 다항식 ÷ 단항식 ========== */
+let dStage = 0, dData = null;
+const RND = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[RND(0, a.length - 1)];
+function solveMono() {
+  dData = null; $('dMsg').textContent = ''; $('dMsg').className = 'msg';
+  let A, B;
+  try { A = parse($('dA').value); B = parse($('dB').value); }
+  catch (err) { $('dMsg').textContent = err; $('dMsg').className = 'msg no'; $('dQ').innerHTML = ''; $('dLines').innerHTML = ''; return; }
+  if (B.length !== 1) { $('dMsg').textContent = '나누는 식은 단항식(항이 하나)이어야 해요.'; $('dMsg').className = 'msg no'; return; }
+  const b = B[0], vars = [...new Set([...A.flatMap(t => Object.keys(t.e)), ...Object.keys(b.e)])].sort();
+  const parts = A.map(t => {
+    const e = {}; let negE = false;
+    vars.forEach(v => { e[v] = (t.e[v] || 0) - (b.e[v] || 0); if (e[v] < 0) negE = true; });
+    return { t, c: fdiv(t.c, b.c), e, negE };
+  });
+  dData = { A, b, vars, parts, res: combine(parts.filter(p => !p.negE).map(p => ({ c: p.c, e: p.e }))) };
+  drawDOpts();
+  K($('dQ'), `${ptexP(A)} \\div ${b.c.n < 0 ? `\\left(${ttex(b, true)}\\right)` : ttex(b, true)}`);
+  drawMono();
+}
+function drawMono() {
+  if (!dData) return;
+  const { A, b, vars, parts, res } = dData, bt = ttex(b, true);
+  const L = [];
+  L.push(['① 항마다 분수로 쓰기', A.map((t, i) => (i ? ' + ' : '') + `\\dfrac{${ttex(t, true)}}{${bt}}`).join('')]);
+  L.push(['② 계수끼리, 같은 문자끼리 (지수의 뺄셈)', parts.map((p, i) => {
+    const vs = vars.map(v => { const x = p.t.e[v] || 0, y = b.e[v] || 0; return (x || y) ? `${v}^{${x}-${y}}` : ''; }).join('');
+    return (i ? ' + ' : '') + `\\left(\\dfrac{${ftex(p.t.c)}}{${ftex(b.c)}}\\right)${vs}`;
+  }).join('')]);
+  const anyNeg = parts.some(p => p.negE);
+  L.push(['③ 정리하기', anyNeg ? parts.map((p, i) => {
+    const pos = {}, neg = {}; for (const v in p.e) { if (p.e[v] > 0) pos[v] = p.e[v]; if (p.e[v] < 0) neg[v] = -p.e[v]; }
+    const t = ttex({ c: p.c, e: pos }, i === 0);
+    return Object.keys(neg).length ? `${t}\\cdot\\dfrac{1}{${vtex(neg)}}` : t;
+  }).join('') : ptex(res)]);
+  $('dLines').innerHTML = L.slice(0, dStage).map(([h, t]) => `<div><p class="step">${h}</p><div class="big">${KS(t)}</div></div>`).join('')
+    + (dStage >= 3 && anyNeg ? '<p class="warn">어떤 항은 분모에 문자가 남아요. 이 결과는 다항식이 아니에요! (점프 과제와 연결해 보세요)</p>' : '');
+  $('dStep').textContent = dStage >= 3 ? '풀이 숨기기' : '풀이 한 단계씩';
+}
+function newMono() {
+  const vs = pick([['x', 'y'], ['a', 'b']]);
+  const e = { [vs[0]]: RND(0, 2), [vs[1]]: RND(0, 2) }; if (!e[vs[0]] && !e[vs[1]]) e[vs[0]] = 1;
+  const b = { c: F(pick([2, 3, 4, -2, -3, 5])), e };
+  const seen = new Set(), terms = [], n = RND(2, 3);
+  while (terms.length < n) {
+    const q = { c: F(pick([1, 2, 3, 4, -1, -2, -3])), e: { [vs[0]]: RND(0, 2), [vs[1]]: RND(0, 2) } };
+    const k = ekey(q.e); if (seen.has(k)) continue; seen.add(k); terms.push(tmul(q, b));
+  }
+  const fmt = ts => toSup(ptex(sortT(ts)).replace(/\^\{(\d+)\}/g, '^$1').replace(/\s/g, '').replace(/\\frac\{(\d+)\}\{(\d+)\}/g, '$1/$2'));
+  $('dA').value = fmt(terms); $('dB').value = fmt([b]); dStage = 0; solveMono();
+}
+$('dStep').addEventListener('click', () => { dStage = dStage >= 3 ? 0 : dStage + 1; drawMono(); });
+['dA', 'dB'].forEach(i => $(i).addEventListener('input', () => { dStage = 0; solveMono(); }));
+function monoOptions() {
+  const { A, b, parts, res } = dData, c = [];
+  const pos = e => Object.fromEntries(Object.entries(e).filter(([, x]) => x > 0));
+  // ① 지수를 빼지 않음 ② 계수를 나누지 않음 ③ 나머지 1인 항을 0으로 ④ 둘째 항 부호 실수 ⑤ 지수를 나눔(뺄셈 대신)
+  c.push({ ts: combine(parts.map(p => ({ c: p.c, e: pos(p.t.e) }))), why: '문자도 나눠야 해요. 같은 문자의 나눗셈은 지수를 빼요. a<sup>m</sup> ÷ a<sup>n</sup> = a<sup>m−n</sup>' });
+  c.push({ ts: combine(parts.map(p => ({ c: p.t.c, e: pos(p.e) }))), why: '계수(숫자)도 나누는 식의 계수로 나눠야 해요.' });
+  if (parts.some(p => !Object.values(p.e).some(x => x))) c.push({ ts: combine(parts.filter(p => Object.values(p.e).some(x => x)).map(p => ({ c: p.c, e: p.e }))), why: '나누는 식과 똑같은 항을 나누면 0이 아니라 1이 남아요.' });
+  if (res.length > 1) c.push({ ts: res.map((t, i) => i === 1 ? { c: fneg(t.c), e: t.e } : t), why: '항마다 부호를 다시 확인해 보세요.' });
+  c.push({ ts: combine(parts.map(p => { const e = {}; for (const v in p.t.e) { const y = b.e[v] || 0; e[v] = y ? Math.max(0, Math.round(p.t.e[v] / y)) : p.t.e[v]; } return { c: p.c, e: pos(e) }; })), why: '지수끼리 나누지 않고 빼요. a<sup>m</sup> ÷ a<sup>n</sup> = a<sup>m−n</sup>' });
+  c.push({ ts: res.map(t => ({ c: fmul(t.c, F(2)), e: t.e })), why: '계수끼리 나눈 값을 다시 계산해 보세요.' });
+  const seen = new Set([sig(res)]), wrong = [];
+  for (const o of c) { const k = sig(o.ts); if (o.ts.length && !seen.has(k)) { seen.add(k); wrong.push(o); } if (wrong.length === 3) break; }
+  return shuffle([{ ts: res, ok: true }, ...wrong]);
+}
+function drawDOpts() {
+  const box = $('dOpts');
+  if (!dData) { box.innerHTML = ''; return; }
+  if (dData.parts.some(p => p.negE)) {
+    box.innerHTML = '<p class="tip" style="grid-column:1/-1">이 문제는 나누면 분모에 문자가 남아서 결과가 다항식이 아니에요. <b>풀이 한 단계씩</b>으로 확인하고 점프 과제와 연결해 보세요.</p>';
+    return;
+  }
+  const opts = monoOptions();
+  box.innerHTML = opts.map((o, k) => `<button data-k="${k}">${KS(ptex(o.ts))}</button>`).join('');
+  box.querySelectorAll('button').forEach(bt => bt.onclick = () => {
+    const o = opts[+bt.dataset.k];
+    if (o.ok) { bt.classList.add('right'); box.querySelectorAll('button').forEach(x => x.disabled = true); $('dMsg').className = 'msg ok'; $('dMsg').textContent = '정답이에요! 계수는 계수끼리, 문자는 지수를 빼서 나눴어요.'; }
+    else { bt.classList.add('wrong'); bt.disabled = true; $('dMsg').className = 'msg no'; $('dMsg').innerHTML = o.why; }
+  });
+}
+const DPRE = [['6x^4y^2-4x^3y^3+2x^2y', '2x^2y', '문제 4'], ['12x^5y^3', '4x^2y', '확인 ③'], ['9x^3y-6x^2y^2', '3xy'], ['8a^3b^2+4a^2b', '4ab'], ['x^3+x', 'x^2', '점프 과제']];
+$('dPre').innerHTML = DPRE.map((p, i) => `<button data-i="${i}">${p[2] ? '<b>' + p[2] + '</b> ' : ''}${/.[+-]/.test(p[0]) ? '(' + toSup(p[0]) + ')' : toSup(p[0])} ÷ ${toSup(p[1])}</button>`).join('') + '<button id="dNew">새 문제 →</button>';
+$('dPre').addEventListener('click', e => {
+  const b = e.target.closest('button[data-i]'); if (!b) return;
+  [$('dA').value, $('dB').value] = DPRE[+b.dataset.i].slice(0, 2).map(toSup);
+  $('dPre').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); dStage = 0; solveMono();
+});
+$('dNew').addEventListener('click', () => { $('dPre').querySelectorAll('button').forEach(x => x.classList.remove('on')); newMono(); });
+solveMono();
+
+/* ========== 4. 다항식 ÷ 다항식 ========== */
+const VPRE = [['2x^3-3x^2+4x-5', 'x-1', '예제 3'], ['x^3+2x^2-5x+1', 'x+3', '문제 5'], ['x^3-2x+5', 'x-1'], ['x^4-1', 'x+1'], ['2x^3+3x^2-x+4', 'x^2+x-1']];
+$('vPre').innerHTML = VPRE.map((p, i) => `<button data-i="${i}">${p[2] ? '<b>' + p[2] + '</b> ' : ''}(${toSup(p[0])}) ÷ (${toSup(p[1])})</button>`).join('');
+const Z = F(0);
+let V = null, vStage = 0;
+function toArr(ts) {
+  const vs = new Set(ts.flatMap(t => Object.keys(t.e)));
+  if (vs.size > 1) throw '이 실험은 문자 하나(예: x)로 된 식만 다뤄요.';
+  const v = [...vs][0] || 'x', deg = ts.length ? Math.max(...ts.map(t => t.e[v] || 0)) : 0, a = Array(deg + 1).fill(Z);
+  ts.forEach(t => { a[t.e[v] || 0] = t.c; });
+  return { a, v };
+}
+const dg = a => { for (let i = a.length - 1; i >= 0; i--) if (a[i].n) return i; return -1; };
+const arrT = (a, v) => sortT(a.map((c, i) => ({ c, e: i ? { [v]: i } : {} })).filter(t => t.c.n));
+const mono = (c, k, v, lead) => ttex({ c, e: k ? { [v]: k } : {} }, lead);
+function solveDiv() {
+  V = null; $('vMsg').textContent = ''; $('vMsg').className = 'msg';
+  let A, B, v;
+  try {
+    const pa = parse($('vA').value), pb = parse($('vB').value);
+    const all = new Set([...pa, ...pb].flatMap(t => Object.keys(t.e)));
+    if (all.size > 1) throw '이 실험은 문자 하나(예: x)로 된 식만 다뤄요.';
+    v = [...all][0] || 'x';
+    A = toArr(pa).a; B = toArr(pb).a;
+  } catch (err) { $('vMsg').textContent = err; $('vMsg').className = 'msg no'; $('vTab').innerHTML = ''; $('vSay').textContent = ''; $('vEnd').hidden = true; return; }
+  const n = dg(A), m = dg(B);
+  if (m < 1) { $('vMsg').textContent = '나누는 식 B는 일차 이상이어야 해요.'; $('vMsg').className = 'msg no'; return; }
+  if (n < m) { $('vMsg').textContent = 'A의 차수가 B보다 낮으면 몫은 0, 나머지는 A 자신이에요.'; $('vMsg').className = 'msg'; return; }
+  let r = A.slice(0, n + 1); const Q = Array(n - m + 1).fill(Z), steps = [];
+  while (dg(r) >= m) {
+    const dr = dg(r), k = dr - m, q = fdiv(r[dr], B[m]);
+    Q[k] = q;
+    const prod = Array(n + 1).fill(Z);
+    for (let i = 0; i <= m; i++) prod[i + k] = fmul(B[i], q);
+    const nr = r.map((c, i) => fadd(c, fneg(prod[i]))); nr[dr] = Z;
+    steps.push({ dr, k, q, prod, before: r, after: nr });
+    r = nr;
+  }
+  V = { A, B, Q, R: r, n, m, v, steps };
+  vStage = 0; drawDiv();
+}
+function drawDiv() {
+  if (!V) return;
+  const { A, B, Q, R, n, m, v, steps } = V, S = steps.length * 3;
+  vStage = Math.max(0, Math.min(vStage, S));
+  const cols = Array.from({ length: n + 1 }, (_, i) => n - i);
+  const qShown = new Set();
+  steps.forEach((s, i) => { if (vStage > i * 3) qShown.add(s.k); });
+  const lastI = Math.floor((vStage - 1) / 3), lastSub = (vStage - 1) % 3;
+  const vp = k => k ? (k > 1 ? `${v}^{${k}}` : v) : '';
+  const cell = (c, k, lead) => `<td class="c${c.n ? '' : ' z'}">${KS(c.n ? mono(c, k, v, lead) : (lead ? '' : '+') + '0' + vp(k))}</td>`;
+  let h = `<tr class="q"><td class="dv"></td><td class="mk"></td>${cols.map(d => { const k = d - m; const on = k >= 0 && qShown.has(k); const fresh = on && lastSub === 0 && steps[lastI].k === k; return `<td class="${fresh ? 'new' : ''}">${on ? KS(mono(Q[k], k, v, k === n - m)) : ''}</td>`; }).join('')}</tr>`;
+  h += `<tr class="a"><td class="dv">${KS(ptex(arrT(B, v)))}</td><td class="mk"></td>${cols.map((d, i) => cell(A[d], d, i === 0)).join('')}</tr>`;
+  steps.forEach((s, i) => {
+    if (vStage <= i * 3 + 1) return;
+    const fresh = i === lastI && lastSub === 1;
+    h += `<tr class="sub"><td class="dv"></td><td class="mk">−</td>${cols.map(d => (d <= s.dr && d >= s.dr - m) ? `<td class="c${fresh ? ' new' : ''}">${KS(s.prod[d].n ? mono(s.prod[d], d, v, d === s.dr) : '+0' + vp(d))}</td>` : '<td></td>').join('')}</tr>`;
+    if (vStage <= i * 3 + 2) return;
+    const fr = i === lastI && lastSub === 2;
+    const top = dg(s.after);
+    h += `<tr class="sub"><td class="dv"></td><td class="mk"></td>${cols.map(d => d < s.dr ? `<td class="c u${fr ? ' new' : ''}${s.after[d].n ? '' : ' z'}">${KS(s.after[d].n ? mono(s.after[d], d, v, d === top) : (d > top ? (top < 0 && d === 0 ? '0' : '') : '+0' + vp(d)))}</td>` : (d === s.dr ? '<td class="c u"></td>' : '<td></td>')).join('')}</tr>`;
+  });
+  $('vTab').innerHTML = h;
+  $('vProg').innerHTML = Array.from({ length: S }, (_, i) => `<i class="${i < vStage ? 'on' : ''}"></i>`).join('');
+  const bt = ptex(arrT(B, v)), bl = mono(B[m], m, v, true);
+  let say;
+  if (vStage === 0) say = `A의 빈 차수는 <b>0</b>으로 채워 자리를 맞춰 두었어요. <b>다음 단계</b>를 눌러 시작하세요.`;
+  else {
+    const s = steps[lastI], rl = mono(s.before[s.dr], s.dr, v, true), ql = mono(s.q, s.k, v, true);
+    if (lastSub === 0) say = `<b>${lastI + 1}회째 ① 나누기</b> — 최고차항끼리: ${KS(`${rl} \\div ${bl} = ${ql}`)} <br>지수법칙 a<sup>m</sup>÷a<sup>n</sup>을 썼어요.`;
+    else if (lastSub === 1) say = `<b>${lastI + 1}회째 ② 곱하기</b> — ${KS(`${ql}\\times\\left(${bt}\\right) = ${ptex(arrT(s.prod, v))}`)}`;
+    else {
+      const left = arrT(s.after, v), d = dg(s.after);
+      say = `<b>${lastI + 1}회째 ③ 빼기</b> — 남은 식: ${KS(ptex(left))}<br>` + (d < m ? `남은 식의 차수(${Math.max(d, 0)})가 B의 차수(${m})보다 낮으니 <b>멈춰요</b>. 이것이 나머지예요.${d < 0 ? ' 나머지가 0이니 A는 B로 <b>나누어떨어져요</b>.' : ''}` : `아직 차수가 ${d}로 B의 차수(${m}) 이상이라 한 번 더 나눠요.`);
+    }
+  }
+  $('vSay').innerHTML = say;
+  const end = vStage === S; $('vEnd').hidden = !end;
+  if (end) {
+    const qt = ptex(arrT(Q, v)), rt = arrT(R, v);
+    K($('vTex'), `\\underbrace{${ptex(arrT(A, v))}}_{A} = \\underbrace{\\left(${bt}\\right)}_{B}\\underbrace{\\left(${qt}\\right)}_{Q}${rt.length ? ` + \\underbrace{${ptex(rt)}}_{R}` : ''}`);
+    $('vMsg').className = 'msg ok'; $('vMsg').textContent = `몫 Q = ${toSup(ptex(arrT(Q, v)).replace(/\^\{(\d+)\}/g, '^$1').replace(/\\frac\{(\d+)\}\{(\d+)\}/g, '$1/$2'))}, 나머지 R = ${toSup(ptex(rt).replace(/\^\{(\d+)\}/g, '^$1'))}`;
+  } else { $('vMsg').textContent = ''; }
+  $('vNext').disabled = end; $('vBack').disabled = vStage === 0;
+}
+$('vNext').addEventListener('click', () => { vStage++; drawDiv(); });
+$('vBack').addEventListener('click', () => { vStage--; drawDiv(); });
+$('vAll').addEventListener('click', () => { vStage = 1e9; drawDiv(); });
+$('vPre').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; [$('vA').value, $('vB').value] = VPRE[+b.dataset.i].slice(0, 2).map(toSup); $('vPre').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); solveDiv(); });
+['vA', 'vB'].forEach(i => $(i).addEventListener('input', solveDiv));
+const plain = ts => toSup(ptex(ts).replace(/\^\{(\d+)\}/g, '^$1').replace(/\s/g, '').replace(/\\frac\{(\d+)\}\{(\d+)\}/g, '$1/$2'));
+$('vToMul').addEventListener('click', () => {
+  if (!V) return;
+  $('mA').value = plain(arrT(V.B, V.v)); $('mB').value = plain(arrT(V.Q, V.v));
+  mFillMode = false; drawMul(); location.hash = '#mul'; scrollTo(0, 0);
+});
+addEventListener('keydown', e => {
+  if ($('p-div').hidden || /INPUT/.test(document.activeElement?.tagName)) return;
+  if (e.key === 'ArrowRight') $('vNext').click(); if (e.key === 'ArrowLeft') $('vBack').click();
+});
+solveDiv();
+}
+</script>
+<footer id="sm-home-space" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:center;padding:14px 72px;font-size:15px;font-weight:700;line-height:1.4;text-align:center">© 2026 springmk</footer>
+<a id="sm-home" href="https://springmk.net" aria-label="springmk 대문으로 가기" title="대문으로">
+<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
+</a>
+<style>
+#sm-home{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:2147483000;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#fffdf7;color:#1d2a22;border:1.5px solid rgb(29 42 34/.18);box-shadow:0 4px 14px -4px rgb(0 0 0/.35);text-decoration:none;transition:transform .15s,background .15s}
+#sm-home:hover{transform:scale(1.08);background:#2f7d4f;color:#fff}
+#sm-home:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+@media print{#sm-home{display:none}}
+@media (prefers-reduced-motion:reduce){#sm-home{transition:none}}
+</style>
+</body></html>
