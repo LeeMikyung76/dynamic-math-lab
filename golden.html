@@ -173,12 +173,15 @@ const neg=k=>'⁻'+String(k).split('').map(c=>SUP[c]).join('');
 const DIRK={right:'오른쪽',up:'위쪽',left:'왼쪽',down:'아래쪽',top:'위쪽',bottom:'아래쪽'};
 const F=[1,1];while(F.length<MAX+2)F.push(F[F.length-1]+F[F.length-2]);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const P=(x,y)=>`${+x.toFixed(6)} ${+(-y).toFixed(6)}`;
+/* 그릴 때는 지금 보는 화면의 가운데를 원점으로 옮기고 화면 폭이 100쯤 되게 키운다.
+   (단계가 깊어지면 실제 크기가 0.002까지 작아져, 그대로 그리면 브라우저가 그림을 깨뜨린다) */
+let NZ={ox:0,oy:0,k:1};const nx=x=>+((x-NZ.ox)*NZ.k).toFixed(4),ny=y=>+((-y-NZ.oy)*NZ.k).toFixed(4),nl=v=>+(v*NZ.k).toPrecision(6);
+const P=(x,y)=>`${nx(x)} ${ny(y)}`;
 
 function arcOf(q){
  const a=q.a0*Math.PI/180,b=(q.a0+q.da)*Math.PI/180;
  const s=[q.cx+q.s*Math.cos(a),q.cy+q.s*Math.sin(a)],e=[q.cx+q.s*Math.cos(b),q.cy+q.s*Math.sin(b)];
- return{d:`M${P(s[0],s[1])}A${+q.s.toFixed(6)} ${+q.s.toFixed(6)} 0 0 ${q.da>0?0:1} ${P(e[0],e[1])}`,s,e};
+ return{get d(){return`M${P(s[0],s[1])}A${nl(q.s)} ${nl(q.s)} 0 0 ${q.da>0?0:1} ${P(e[0],e[1])}`},s,e};
 }
 function buildFib(){
  const out=[],dirs=['right','up','left','down'];let bb=null;
@@ -230,23 +233,25 @@ function render(anim){
  const R=o.fol?last.bb:(mode==='fib'?all[MAX-1].bb:all[0].bb);
  const W=stage.clientWidth||600,H=stage.clientHeight||400,pad=.08,w=R[2]-R[0],h=R[3]-R[1];
  const to=[R[0]-w*pad,-R[3]-h*pad,w*(1+2*pad),h*(1+2*pad)];
- const u=Math.max(to[2]/W,to[3]/H),A=anim&&!reduce;
+ NZ={ox:to[0]+to[2]/2,oy:to[1]+to[3]/2,k:100/Math.max(to[2],to[3])};
+ const u=Math.max(to[2]/W,to[3]/H)*NZ.k,A=anim&&!reduce;
  let g='';
- if(o.sq)sh.forEach((q,i)=>{const r=q.r;g+=`<rect class="sq t${i%3}${i===n-1?' cur':''}${A&&i===n-1?' pop':''}" x="${r[0]}" y="${-r[3]}" width="${r[2]-r[0]}" height="${r[3]-r[1]}" stroke-width="${u*(i===n-1?2.2:1.1)}"/>`});
- if(o.num)sh.forEach(q=>{if(q.s/u>=30){const r=q.r,fz=q.s*.26;g+=`<text class="lb" x="${(r[0]+r[2])/2}" y="${-(r[1]+r[3])/2}" font-size="${Math.min(fz,u*40)}">${q.lab}</text>`}});
+ if(o.sq)sh.forEach((q,i)=>{const r=q.r;g+=`<rect class="sq t${i%3}${i===n-1?' cur':''}${A&&i===n-1?' pop':''}" x="${nx(r[0])}" y="${ny(r[3])}" width="${nl(r[2]-r[0])}" height="${nl(r[3]-r[1])}" stroke-width="${u*(i===n-1?2.2:1.1)}"/>`});
+ if(o.num)sh.forEach(q=>{if(nl(q.s)/u>=30){const r=q.r,fz=q.s*.26;g+=`<text class="lb" x="${nx((r[0]+r[2])/2)}" y="${ny((r[1]+r[3])/2)}" font-size="${Math.min(nl(fz),u*40)}">${q.lab}</text>`}});
  if(o.arc)sh.forEach((q,i)=>{const nw=A&&i===n-1;g+=`<path class="arc${i===n-1?' hot':''}${nw?' draw':''}"${nw?' pathLength="1"':''} d="${q.arc.d}" stroke-width="${u*(i===n-1?3.6:2.6)}"/>`});
- if(o.tr){const t=trueSpiral(sh);if(t)g+=`<path class="tru" d="${t.d}" stroke-width="${u*1.8}" stroke-dasharray="${u*7} ${u*5}"/><circle class="eye" cx="${t.E[0]}" cy="${-t.E[1]}" r="${u*4}"/>`}
+ if(o.tr){const t=trueSpiral(sh);if(t)g+=`<path class="tru" d="${t.d}" stroke-width="${u*1.8}" stroke-dasharray="${u*7} ${u*5}"/><circle class="eye" cx="${nx(t.E[0])}" cy="${ny(t.E[1])}" r="${u*4}"/>`}
  sv.innerHTML=g;
  tween(to,A);readout();
 }
+const setVB=v=>sv.setAttribute('viewBox',[(v[0]-NZ.ox)*NZ.k,(v[1]-NZ.oy)*NZ.k,v[2]*NZ.k,v[3]*NZ.k].map(x=>+x.toFixed(4)).join(' '));
 function tween(to,anim){
  cancelAnimationFrame(tw);
- if(!vb||!anim){vb=to;sv.setAttribute('viewBox',to.join(' '));return}
+ if(!vb||!anim){vb=to;setVB(vb);return}
  const fr=vb.slice(),t0=performance.now(),D=700;
  const cx0=fr[0]+fr[2]/2,cy0=fr[1]+fr[3]/2,cx1=to[0]+to[2]/2,cy1=to[1]+to[3]/2;
  const f=t=>{let k=Math.min(1,(t-t0)/D);k=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
   const cw=fr[2]*Math.pow(to[2]/fr[2],k),chh=fr[3]*Math.pow(to[3]/fr[3],k),cx=cx0+(cx1-cx0)*k,cy=cy0+(cy1-cy0)*k;
-  vb=[cx-cw/2,cy-chh/2,cw,chh];sv.setAttribute('viewBox',vb.join(' '));if(k<1)tw=requestAnimationFrame(f)};
+  vb=[cx-cw/2,cy-chh/2,cw,chh];setVB(vb);if(k<1)tw=requestAnimationFrame(f)};
  tw=requestAnimationFrame(f);
 }
 const sgn=x=>Math.abs(x)<5e-6?'0':(x>0?'+':'−')+Math.abs(x).toFixed(5);
