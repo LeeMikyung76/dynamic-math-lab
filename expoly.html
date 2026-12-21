@@ -88,6 +88,19 @@ details.teach[open]{padding-bottom:12px}
 details.teach summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:36px;display:flex;align-items:center}
 .presets .on{border-color:var(--ink)!important;background:var(--bg)!important}
 .qbox[hidden]{display:none!important}
+#mVBtn[aria-pressed=true]{border-color:var(--ink);background:var(--bg)}
+#mVert{border-top:1.5px dashed var(--line);padding-top:14px}
+.vt{border-collapse:collapse;margin-inline:auto;font-size:18px}
+.vt td{padding:6px 8px;text-align:right;white-space:nowrap;min-width:58px}
+.vt td.op{min-width:24px;text-align:center;color:var(--mute);font-weight:700}
+.vt td.lab{min-width:0;text-align:left;font-size:13px;color:var(--mute);padding-left:14px;font-family:"Noto Sans KR",sans-serif}
+.vt td.pc{border-radius:8px;background:color-mix(in srgb,var(--dc) 16%,transparent)}
+.vt tr.ln td{border-bottom:2.5px solid var(--ink)}
+.vt tr.ln td.lab,.vt tr.ln td.op{border-bottom:0}
+.vt tr.sum td{font-weight:700}
+.vt tr.hl td.pc{outline:2px solid var(--dc)}
+.vt .ls{display:none}
+@media(max-width:560px){.vt{font-size:16px}.vt td{min-width:40px;padding:5px 4px}.vt td.lab{padding-left:6px}.vt .lf{display:none}.vt .ls{display:inline}}
 .qbox{border:1.5px solid var(--pri);border-radius:14px;padding:14px;background:color-mix(in srgb,var(--pri) 5%,var(--card));display:grid;gap:10px}
 .qbox .qq{font-size:18px;text-align:center}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -209,6 +222,7 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
       <label class="f">둘째 식 B<input type="text" id="mB" value="x^2+x-1" autocomplete="off" spellcheck="false"></label>
       <p class="tip">지수는 ^ 다음에 숫자를 쳐요. x^2 라고 치면 x²로 바뀌어요. (괄호 없이 한 식씩)</p></details>
       <div class="row"><button class="pri" id="mFill">칸마다 골라 채우기</button><button id="mShow">모두 보기</button></div>
+      <div class="row"><button id="mVBtn" aria-pressed="false">세로셈으로도 보기</button></div>
       <div class="msg" id="mMsg" role="status"></div>
     </div>
     <div class="stage">
@@ -216,6 +230,7 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
       <div class="qbox" id="mQ" hidden></div>
       <div><p class="step">동류항끼리 모으기 (같은 색끼리)</p><div class="groups" id="mGroups"></div></div>
       <div class="big" id="mRes"></div>
+      <div id="mVert" hidden><p class="step">세로셈으로 보기 — 곱셈표의 한 줄이 세로셈의 한 줄이에요</p><div class="scroll"><table class="vt" id="mVT"></table></div><p class="tip" id="mVNote"></p></div>
     </div>
   </div>
   <div class="jump">
@@ -495,6 +510,7 @@ function drawMul() {
   $('mGrid').innerHTML = h;
   drawGroups(!mFillMode || mDone.size === mA.length * mB.length);
   drawQ();
+  drawVert();
 }
 function drawGroups(show) {
   if (!show) { $('mGroups').innerHTML = '<div style="--dc:var(--d0)"><small>표를 모두 채우면 동류항이 색깔별로 모여요.</small></div>'; $('mRes').innerHTML = ''; return; }
@@ -546,6 +562,29 @@ function drawQ() {
     } else { bt.classList.add('wrong'); bt.disabled = true; $('mMsg').className = 'msg no'; $('mMsg').innerHTML = o.why; }
   });
 }
+let mVOn = false;
+function drawVert() {
+  const box = $('mVert'), btn = $('mVBtn');
+  btn.setAttribute('aria-pressed', mVOn); btn.textContent = mVOn ? '세로셈 숨기기' : '세로셈으로도 보기';
+  if (!mVOn || !mA.length || !mB.length) { box.hidden = true; return; }
+  box.hidden = false;
+  const vars = new Set([...mA, ...mB].flatMap(t => Object.keys(t.e)));
+  if (vars.size > 1) { $('mVT').innerHTML = ''; $('mVNote').textContent = '세로셈은 문자가 하나인 식에서 보여 줘요. 문자가 여러 개면 어느 항끼리 줄을 맞출지 애매해서 곱셈표가 더 편리해요.'; return; }
+  if (mFillMode && mDone.size < mA.length * mB.length) { $('mVT').innerHTML = ''; $('mVNote').textContent = '곱셈표를 모두 채우면 세로셈이 나타나요.'; return; }
+  const v = [...vars][0] || 'x', dg = t => t.e[v] || 0;
+  const top = Math.max(...mA.map(dg)) + Math.max(...mB.map(dg)), cols = Array.from({ length: top + 1 }, (_, i) => top - i);
+  const rowHTML = (terms, cls, op, lab, extra = '') => {
+    let first = true;
+    const cells = cols.map(d => { const t = terms.find(x => dg(x) === d); if (!t) return '<td></td>'; const h = KS(ttex(t, first)); first = false; return `<td class="${cls}" style="--dc:${DC(d)}">${h}</td>`; }).join('');
+    return `<tr class="${extra}"><td class="op">${op}</td>${cells}<td class="lab">${lab}</td></tr>`;
+  };
+  let h = rowHTML(mB, '', '', '') + rowHTML(mA, '', '×', '', 'ln');
+  mA.forEach((a, i) => { h += rowHTML(mB.map(b => tmul(a, b)), 'pc', i ? '+' : '', `<span class="lf">← ${KS(ttex(a, true))} × B · 곱셈표 ${i + 1}행</span><span class="ls">← ${i + 1}행</span>`, i === mA.length - 1 ? 'ln' : ''); });
+  h += rowHTML(combine(mA.flatMap(a => mB.map(b => tmul(a, b)))), '', '', '<span class="lf">같은 열(같은 차수)끼리 더하기</span><span class="ls">합</span>', 'sum');
+  $('mVT').innerHTML = h;
+  $('mVNote').innerHTML = '자연수 세로셈과 달리 받아올림이 없어요. 같은 열은 차수가 같은 동류항이라 그대로 더하기만 하면 돼요.';
+}
+$('mVBtn').addEventListener('click', () => { mVOn = !mVOn; drawVert(); });
 function nextCell() { for (let i = 0; i < mA.length; i++) for (let j = 0; j < mB.length; j++) if (!mDone.has(i + ',' + j)) return i + ',' + j; return null; }
 $('mGrid').addEventListener('click', e => {
   const td = e.target.closest('td[data-i]'); if (!td || !mFillMode) return;
