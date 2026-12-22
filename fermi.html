@@ -240,7 +240,7 @@ function s3(){C3={v:PF.map(f=>f.v),k:0,lo:1e9,hi:0,mv:0,done:0};
   let x=lx;T.forEach(t=>{if(typeof t==='string'){s+=tx(x+ow/2,y0+zh*.42,t,{s:sm?20:28,c:'var(--ink)'});x+=ow;return}const cx=x+sw/2,last=t===T[4];s+=IC[t[0]](cx,y0+zh*.36,is,t[2]);
    s+=tx(cx,y0+zh*.36+is*.5+(sm?15:19),t[1][0],{s:sm?(last?14:12.5):(last?19:16),c:last?'var(--t)':'var(--ink)'})+tx(cx,y0+zh*.36+is*.5+(sm?29:38),t[1][1],{s:sm?10.5:13,c:'var(--ax)'});x+=sw});return s};
  const d=()=>{const R=rows(C3.v),c=calc(C3.v),cp=H<420;let s='';const pi=C3.sel??(C3.mv?-1:C3.k-1),zh=pi>=0?(sm?104:Math.min(190,H*.36)):0,top=cp?4:(sm?16:26),ax=H-(sm?46:56),bot=pi>=0?H-zh-14:C3.k>=5?ax-40:H-12,hd=cp?6:(sm?22:30),av=bot-top-hd,rh=Math.min(56,av/5-(sm?5:8)),one=rh<44,lx=sm?10:24,rw=W-2*lx;
-  if(!cp)s+=tx(W/2,top+(sm?6:10),'인구 300만 도시의 피아노 조율사 수',{s:sm?14:17});
+  if(!cp)s+=tx(W/2,top+(sm?6:10),'인구 300만 도시의 피아노 조율사 수',{s:sm?14:17});if(!C3.k)s+=pPiano(W/2,H*.5,Math.min(sm?.8:1.15,H/400));
   R.forEach((r,i)=>{if(i>=C3.k)return;const y=top+hd+i*(rh+(sm?5:8)),last=i===4,on=i===pi,_=(C3.rg[i]=[y,y+rh]),ic=Math.min(rh*.8,40),tl=lx+ic+(sm?8:14);
    s+=`<rect x="${lx}" y="${f1(y)}" width="${f1(rw)}" height="${f1(rh)}" rx="10" fill="${last?'light-dark(#e6fcf5,#12302a)':'light-dark(#f1f6ff,#18243a)'}" stroke="${on?'var(--h)':last?'var(--t)':'var(--j)'}" stroke-width="${on?3.5:last?3:1.6}" data-r="${i}" style="cursor:pointer"/>`+IC[RI[i]](lx+(sm?6:10)+ic/2,y+rh/2,ic);
    s+=one?tx(tl,y+rh*.66,`${i+1}. ${r[0]}`+(sm?'':`  <tspan style="fill:var(--ax)" font-size="88%">${r[1]}</tspan>`),{a:'start',s:sm?11.5:14,c:'var(--ax)'})+tx(lx+rw-(sm?8:16),y+rh*.7,r[2],{a:'end',s:sm?14:18,c:last?'var(--t)':'var(--j)'}):tx(tl,y+rh*.4,`${i+1}. ${r[0]}`,{a:'start',s:sm?12:14,c:'var(--ax)'})+tx(tl,y+rh*.82,r[1],{a:'start',s:sm?12:14,c:'var(--ax)'})+tx(lx+rw-(sm?10:16),y+rh*.66,r[2],{a:'end',s:sm?16:21,c:last?'var(--t)':'var(--j)'})});
@@ -260,7 +260,7 @@ function s3(){C3={v:PF.map(f=>f.v),k:0,lo:1e9,hi:0,mv:0,done:0};
   say(`<b>가정을 바꿔 본 답은 ${ab(C3.lo)}명 ~ ${ab(C3.hi)}명</b><small>가정 하나하나는 2배쯤 틀릴 수 있지만, 답은 대부분 수십~수백 명 사이에 머물러요. 그럼 페르미 추정에서 가장 중요하게 맞히려는 것은 무엇일까요?</small>`);
   choose(['답의 자릿수(수십 명인지, 수천 명인지)','일의 자리까지 정확한 값','인터넷에서 찾은 실제 값','가장 큰 값'],'페르미 추정은 모든 값을 정확히 알 수 없을 때 쓰는 방법이에요. 무엇이 크게 바뀌지 않았나요?',()=>{say(`<b>맞아요! 자릿수를 근거 있게 맞히는 것이 목표예요.</b><small>그런데 어떤 값은 범위조차 넓어서 하나로 정하기 어려워요. 그럴 땐 어떻게 할까요?</small>`,'ok');more('모를 땐 범위로 →',()=>location.hash='bound')})};
  $('board').onclick=e=>{const b=$('board').getBoundingClientRect(),yy=e.clientY-b.top-3,r=C3.rg.findIndex((g,i)=>i<C3.k&&g&&yy>=g[0]&&yy<=g[1]);if(r<0)return;au();beep(600);C3.sel=C3.sel==+r&&C3.mv?null:+r;d()};
- redraw=d;d();say(`<b>페르미가 냈다고 알려진 문제예요</b><small>"인구가 약 300만 명인 도시에 피아노 조율사는 몇 명일까?" 처음에 고른 내 어림은 ${G.piano!=null?ab(10**G.piano)+'명':'(아직 없어요)'}이었어요. 이번에는 한 단계씩 쪼개서 풀어 봐요.</small>`);more('1단계 시작',step);
+ redraw=d;d();say(`<b>페르미가 냈다고 알려진 문제예요</b><small>"인구가 약 300만 명인 도시에 피아노 조율사는 몇 명일까?" ${G.piano!=null?'처음에 고른 내 어림은 '+ab(10**G.piano)+'명이었어요. ':''}이번에는 한 단계씩 쪼개서 풀어 봐요.</small>`);more('1단계 시작',step);
 }
 
 /* ---------- 4. 모를 땐 범위로 ---------- */
