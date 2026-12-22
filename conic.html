@@ -60,6 +60,8 @@ input[type=range]{width:100%;accent-color:var(--ink);height:44px}
 html{scroll-padding-top:72px}
 @media(max-width:760px){.tb{flex-wrap:wrap}.tb .ttl{flex:1 1 0;font-size:17px}.tb nav{justify-content:flex-start;flex-basis:100%}}
 @media(min-width:901px){.two>.card:last-child{max-height:calc(100svh - 110px);overflow:auto}}
+
+.fq{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em;line-height:1.15}.fq i{font-style:normal;padding:0 .2em}.fq i:first-child{border-bottom:1.5px solid currentColor}
 </style>
 <style id="nozoom">html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
 <script id="nozoom-js">(()=>{const s=e=>e.preventDefault(),o={passive:false};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,s,o));document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},o)})();</script>
@@ -240,8 +242,8 @@ function draw(){
 
 /* ---------- 패널 ---------- */
 const rowsHTML=rs=>rs.map(q=>`<div style="--k:${q[0]}"><strong>${q[1]}</strong><span>${q[2]}</span><strong>${q[3]}</strong></div>`).join('');
-const num=v=>{const r=Math.round(v*100)/100;return(Math.abs(r)<1e-9?0:r).toString()};
-const sh=(name,c)=>Math.abs(c)<1e-9?name:`(${name} ${c>0?'−':'+'} ${num(Math.abs(c))})`;
+const num=v=>{const r=Math.round(v*100)/100;return(Math.abs(r)<1e-9?0:r).toString().replace('-','−')};
+const sh=(name,c)=>Math.abs(c)<1e-9?name:`(${name} ${c>0?'−':'+'} ${num(Math.abs(c))})`,cf=v=>{const s=num(v);return s==='1'?'':s==='−1'?'−':s};
 function read(){
  const p=P(),pf=dist(p,F),ph=pdist(p),ok=Math.abs(pf-ph)<=.05,f=fl(),chk=$('chk');
  $('eq').innerHTML=rowsHTML([['var(--a)','PF','P에서 점 F까지',f2(pf)],['var(--b)','PH','P에서 직선 l까지',f2(ph)]]);
@@ -259,8 +261,8 @@ function read(){
  // 방정식
  const deg=((al*180/Math.PI)%180+180)%180,fm=$('fml');
  if(degen()){fm.innerHTML='<span class="mute">점 F가 직선 위에 있으면 포물선이 생기지 않아요.</span>'}
- else if(deg<.01||deg>179.99){const k=L0.y,a=F.x,b=F.y;fm.innerHTML=`<span class="k mute" style="font-size:14px">준선 y = ${num(k)}, 초점 F(${num(a)}, ${num(b)})일 때</span><b>${sh('x',a)}² = ${num(2*(b-k))}${sh('y',(b+k)/2)}</b><span class="mute" style="font-size:14px">꼭짓점 (${num(a)}, ${num((b+k)/2)}) · 초점과 준선 사이 거리 ${num(Math.abs(b-k))}</span>`}
- else if(Math.abs(deg-90)<.01){const k=L0.x,a=F.x,b=F.y;fm.innerHTML=`<span class="k mute" style="font-size:14px">준선 x = ${num(k)}, 초점 F(${num(a)}, ${num(b)})일 때</span><b>${sh('y',b)}² = ${num(2*(a-k))}${sh('x',(a+k)/2)}</b><span class="mute" style="font-size:14px">꼭짓점 (${num((a+k)/2)}, ${num(b)}) · 초점과 준선 사이 거리 ${num(Math.abs(a-k))}</span>`}
+ else if(deg<.01||deg>179.99){const k=L0.y,a=F.x,b=F.y;fm.innerHTML=`<span class="k mute" style="font-size:14px">준선 y = ${num(k)}, 초점 F(${num(a)}, ${num(b)})일 때</span><b>${sh('x',a)}² = ${cf(2*(b-k))}${sh('y',(b+k)/2)}</b><span class="mute" style="font-size:14px">꼭짓점 (${num(a)}, ${num((b+k)/2)}) · 초점과 준선 사이 거리 ${num(Math.abs(b-k))}</span>`}
+ else if(Math.abs(deg-90)<.01){const k=L0.x,a=F.x,b=F.y;fm.innerHTML=`<span class="k mute" style="font-size:14px">준선 x = ${num(k)}, 초점 F(${num(a)}, ${num(b)})일 때</span><b>${sh('y',b)}² = ${cf(2*(a-k))}${sh('x',(a+k)/2)}</b><span class="mute" style="font-size:14px">꼭짓점 (${num((a+k)/2)}, ${num(b)}) · 초점과 준선 사이 거리 ${num(Math.abs(a-k))}</span>`}
  else fm.innerHTML='<span class="mute">직선을 수평이나 수직으로 돌리면 포물선의 방정식도 볼 수 있어요.</span>';
 }
 function setupPanel(){
@@ -371,7 +373,7 @@ function draw(){
 
 /* ---------- 패널 ---------- */
 const rowsHTML=rs=>rs.map(q=>`<div style="--k:${q[0]}"><strong>${q[1]}</strong><span>${q[2]}</span><strong>${q[3]}</strong></div>`).join('');
-const num=v=>{const r=Math.round(v*100)/100;return(Math.abs(r)<1e-9?0:r).toString()};
+const num=v=>{const r=Math.round(v*100)/100;return(Math.abs(r)<1e-9?0:r).toString().replace('-','−')};
 const sh=(n,c)=>Math.abs(c)<1e-9?n+'²':`(${n} ${c>0?'−':'+'} ${num(Math.abs(c))})²`;
 function progress(){
  if(mode==='e'){const bins=new Set(),f=frame();trace.forEach(q=>{const l=toL(q);bins.add(Math.floor((Math.atan2(l.v,l.u)+Math.PI)/(2*Math.PI)*60)%60)});return bins.size/60}
@@ -398,7 +400,7 @@ function read(){
  const rel=mode==='e'?`a² = b² + c² → ${num(a*a)} = ${num(b2)} + ${num(c*c)}`:`c² = a² + b² → ${num(c*c)} = ${num(a*a)} + ${num(b2)}`;
  const op=mode==='e'?'+':'−';
  if(hor||ver){const[xa,ya]=hor?[a*a,b2]:[b2,a*a],sg=mode==='h'&&ver;
-  const eqs=sg?`${sh('y',m.y)}/${num(a*a)} − ${sh('x',m.x)}/${num(b2)} = 1`:mode==='h'?`${sh('x',m.x)}/${num(a*a)} − ${sh('y',m.y)}/${num(b2)} = 1`:`${sh('x',m.x)}/${num(xa)} + ${sh('y',m.y)}/${num(ya)} = 1`;
+  const fq=(t,d)=>`<span class="fq"><i>${t}</i><i>${d}</i></span>`,eqs=sg?`${fq(sh('y',m.y),num(a*a))} − ${fq(sh('x',m.x),num(b2))} = 1`:mode==='h'?`${fq(sh('x',m.x),num(a*a))} − ${fq(sh('y',m.y),num(b2))} = 1`:`${fq(sh('x',m.x),num(xa))} + ${fq(sh('y',m.y),num(ya))} = 1`;
   fm.innerHTML=`<span class="mute small">a = ${num(a)}, b = √${num(b2)} ≈ ${num(Math.sqrt(b2))}, c = ${num(c)} (c는 중심에서 초점까지)</span><b>${eqs}</b><span class="mute small">${rel}</span>`;
  }else fm.innerHTML=`<span class="mute small">a = ${num(a)}, b ≈ ${num(Math.sqrt(b2))}, c = ${num(c)} · ${rel}<br>두 초점을 수평이나 수직으로 놓으면 방정식도 볼 수 있어요.</span>`;
 }
@@ -526,8 +528,8 @@ function draw(){
 
 /* ---------- 패널 ---------- */
 const rowsHTML=rs=>rs.map(q=>`<div style="--k:${q[0]}"><strong>${q[1]}</strong><span>${q[2]}</span><strong>${q[3]}</strong></div>`).join('');
-const num=v=>{const r=Math.round(v*100)/100;return(Math.abs(r)<1e-9?0:r).toString()};
-const sh=(nm,c)=>Math.abs(c)<1e-9?nm+'²':`(${nm} ${c>0?'−':'+'} ${num(Math.abs(c))})²`;
+const num=v=>{const r=Math.round(v*100)/100;return(Math.abs(r)<1e-9?0:r).toString().replace('-','−')};
+const rat=v=>{for(let d=1;d<=60;d++){const n=Math.round(v*d);if(Math.abs(n/d-v)<1e-7)return[n,d]}return null},qv=(v,st)=>{const q=rat(v);if(!q)return'≈'+num(v);const[n,d]=q,s=n<0?'−':'';return d===1?s+Math.abs(n):st?`${s}<span class="fq"><i>${Math.abs(n)}</i><i>${d}</i></span>`:`${s}${Math.abs(n)}/${d}`},sh=(nm,c)=>Math.abs(c)<1e-9?nm+'²':`(${nm} ${c>0?'−':'+'} ${qv(Math.abs(c),1)})²`;
 function progress(){const c=circ();if(!c)return Math.min(1,trace.length/40);const bins=new Set();trace.forEach(q=>bins.add(Math.floor((Math.atan2(q.y-c.O.y,q.x-c.O.x)+Math.PI)/(2*Math.PI)*60)%60));return bins.size/60}
 function read(){
  const p=P(),pa=dist(p,A),pb=dist(p,B),c=circ(),C=Cp(),D=Dp(),chk=$('chk');
@@ -548,7 +550,7 @@ function read(){
   }
  }
  const fm=$('fml');
- if(c){const D2=Dp();fm.innerHTML=`<span class="mute">A(${num(A.x)}, ${num(A.y)}), B(${num(B.x)}, ${num(B.y)}), PA : PB = ${m} : ${n}</span><b>${sh('x',c.O.x)} + ${sh('y',c.O.y)} = ${num(c.r*c.r)}</b><span class="mute">중심 O(${num(c.O.x)}, ${num(c.O.y)}) · 반지름 ${num(c.r)} · 내분점 C(${num(C.x)}, ${num(C.y)}) · 외분점 D(${num(D2.x)}, ${num(D2.y)})</span>`}
+ if(c){const D2=Dp();fm.innerHTML=`<span class="mute">A(${num(A.x)}, ${num(A.y)}), B(${num(B.x)}, ${num(B.y)}), PA : PB = ${m} : ${n}</span><b>${sh('x',c.O.x)} + ${sh('y',c.O.y)} = ${qv(c.r*c.r,1)}</b><span class="mute">중심 O(${qv(c.O.x)}, ${qv(c.O.y)}) · 반지름 ${qv(c.r)} · 내분점 C(${qv(C.x)}, ${qv(C.y)}) · 외분점 D(${qv(D2.x)}, ${qv(D2.y)})</span>`}
  else fm.innerHTML=`<span class="mute">PA = PB이면 수직이등분선 — 비가 1 : 1이 아닐 때 원의 방정식이 나타나요.</span>`;
 }
 function setupPanel(){
@@ -631,7 +633,7 @@ function route(){
 addEventListener('hashchange',route);route();
 }
 </script>
-<footer id="sm-home-space" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 72px 14px 20px;font-size:15px;font-weight:700;line-height:1.4;text-align:center"><style>#sm-home-space>.sm-c{text-align:left}#sm-home-space>.sm-upd{text-align:right;font-style:italic;font-weight:500;font-size:13px;opacity:.72;white-space:nowrap}</style><span class="sm-c">© 2026 springmk</span><i class="sm-upd">updated 2026-12-18</i></footer>
+<footer id="sm-home-space" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 72px 14px 20px;font-size:15px;font-weight:700;line-height:1.4;text-align:center"><style>#sm-home-space>.sm-c{text-align:left}#sm-home-space>.sm-upd{text-align:right;font-style:italic;font-weight:500;font-size:13px;opacity:.72;white-space:nowrap}</style><span class="sm-c">© 2026 springmk</span><i class="sm-upd">updated 2026-12-23</i></footer>
 <a id="sm-home" href="https://springmk.net" aria-label="springmk 대문으로 가기" title="대문으로">
 <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
 </a>
