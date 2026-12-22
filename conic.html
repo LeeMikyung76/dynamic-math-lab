@@ -61,6 +61,7 @@ html{scroll-padding-top:72px}
 @media(max-width:760px){.tb{flex-wrap:wrap}.tb .ttl{flex:1 1 0;font-size:17px}.tb nav{justify-content:flex-start;flex-basis:100%}}
 @media(min-width:901px){.two>.card:last-child{max-height:calc(100svh - 110px);overflow:auto}}
 
+.formula .approx{display:block;font-family:"Noto Serif KR",serif;font-size:16px;color:var(--mute,#6b7280);margin:0 0 4px}
 .fq{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em;line-height:1.15}.fq i{font-style:normal;padding:0 .2em}.fq i:first-child{border-bottom:1.5px solid currentColor}
 </style>
 <style id="nozoom">html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
@@ -529,7 +530,7 @@ function draw(){
 /* ---------- 패널 ---------- */
 const rowsHTML=rs=>rs.map(q=>`<div style="--k:${q[0]}"><strong>${q[1]}</strong><span>${q[2]}</span><strong>${q[3]}</strong></div>`).join('');
 const num=v=>{const r=Math.round(v*100)/100;return(Math.abs(r)<1e-9?0:r).toString().replace('-','−')};
-const rat=v=>{for(let d=1;d<=60;d++){const n=Math.round(v*d);if(Math.abs(n/d-v)<1e-7)return[n,d]}return null},qv=(v,st)=>{const q=rat(v);if(!q)return'≈'+num(v);const[n,d]=q,s=n<0?'−':'';return d===1?s+Math.abs(n):st?`${s}<span class="fq"><i>${Math.abs(n)}</i><i>${d}</i></span>`:`${s}${Math.abs(n)}/${d}`},sh=(nm,c)=>Math.abs(c)<1e-9?nm+'²':`(${nm} ${c>0?'−':'+'} ${qv(Math.abs(c),1)})²`;
+const rat=v=>{for(let d=1;d<=60;d++){const n=Math.round(v*d);if(Math.abs(n/d-v)<1e-7)return[n,d]}return null},qv=(v,st)=>{const q=rat(v);if(!q)return'≈'+num(v);const[n,d]=q,s=n<0?'−':'';return d===1?s+Math.abs(n):st?`${s}<span class="fq"><i>${Math.abs(n)}</i><i>${d}</i></span>`:`${s}${Math.abs(n)}/${d}`},sh=(nm,c)=>Math.abs(c)<1e-9?nm+'²':`(${nm} ${c>0?'−':'+'} ${qv(Math.abs(c),1)})²`,shd=(nm,c)=>Math.abs(c)<1e-9?nm+'²':`(${nm} ${c>0?'−':'+'} ${num(Math.abs(c))})²`,qa=v=>{const q=rat(v);return q&&q[1]>1?`${qv(v)} ≈ ${num(v)}`:qv(v)};
 function progress(){const c=circ();if(!c)return Math.min(1,trace.length/40);const bins=new Set();trace.forEach(q=>bins.add(Math.floor((Math.atan2(q.y-c.O.y,q.x-c.O.x)+Math.PI)/(2*Math.PI)*60)%60));return bins.size/60}
 function read(){
  const p=P(),pa=dist(p,A),pb=dist(p,B),c=circ(),C=Cp(),D=Dp(),chk=$('chk');
@@ -550,7 +551,7 @@ function read(){
   }
  }
  const fm=$('fml');
- if(c){const D2=Dp();fm.innerHTML=`<span class="mute">A(${num(A.x)}, ${num(A.y)}), B(${num(B.x)}, ${num(B.y)}), PA : PB = ${m} : ${n}</span><b>${sh('x',c.O.x)} + ${sh('y',c.O.y)} = ${qv(c.r*c.r,1)}</b><span class="mute">중심 O(${qv(c.O.x)}, ${qv(c.O.y)}) · 반지름 ${qv(c.r)} · 내분점 C(${qv(C.x)}, ${qv(C.y)}) · 외분점 D(${qv(D2.x)}, ${qv(D2.y)})</span>`}
+ if(c){const D2=Dp();fm.innerHTML=`<span class="mute">A(${num(A.x)}, ${num(A.y)}), B(${num(B.x)}, ${num(B.y)}), PA : PB = ${m} : ${n}</span><b>${sh('x',c.O.x)} + ${sh('y',c.O.y)} = ${qv(c.r*c.r,1)}</b>${[c.O.x,c.O.y,c.r*c.r].some(v=>{const q=rat(v);return!q||q[1]>1})?`<span class="approx">≈ ${shd('x',c.O.x)} + ${shd('y',c.O.y)} ≈ ${num(c.r*c.r)}</span>`:''}<span class="mute">중심 O(${qa(c.O.x)}, ${qa(c.O.y)}) · 반지름 ${qa(c.r)} · 내분점 C(${qa(C.x)}, ${qa(C.y)}) · 외분점 D(${qa(D2.x)}, ${qa(D2.y)})</span>`}
  else fm.innerHTML=`<span class="mute">PA = PB이면 수직이등분선 — 비가 1 : 1이 아닐 때 원의 방정식이 나타나요.</span>`;
 }
 function setupPanel(){
