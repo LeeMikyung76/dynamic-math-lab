@@ -91,7 +91,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .chip{background:var(--bg)!important}.chip.on{background:var(--ink)!important}.find{background:var(--bg)!important}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;font-weight:500}
-.chip.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.chip[data-t^='@']{font-weight:700}.chip[data-t='@고']{margin-right:8px}@media(min-width:801px){.bar .chip{padding:0 10px}.bar .find{width:200px}}.chip.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .find{min-height:44px;width:min(100%,280px);border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:0 18px;font-size:16px}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .app{display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:transform .2s,box-shadow .2s,border-color .2s}
@@ -111,17 +111,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 @media(max-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.grid{gap:9px}.app{border-radius:12px}.app p{display:none}.body{padding:7px 8px 10px;gap:2px}.app h3{font-size:14.5px;line-height:1.35;text-wrap:wrap}.topic{font-size:11.5px;line-height:1.4}.topic i{display:none}.topic b{padding:1px 7px}.pic{aspect-ratio:4/3}.pic svg{width:92%;height:92%}
 .bar{padding:9px 0;gap:8px;margin-bottom:16px}.chips{width:100%;gap:6px}.chip{flex:1 1 20.5%;min-width:max-content;padding:0 6px;font-size:14px;min-height:42px;white-space:nowrap}.find{width:100%}}
-.lvs{display:flex;gap:6px;flex-wrap:wrap;width:100%;align-items:center}
-.lv{min-height:44px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;font:700 15px/1 'Noto Sans KR',sans-serif;white-space:nowrap}
-select.lv{appearance:none;-webkit-appearance:none;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235a6680' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:12px 8px}
-.lv.on{background-color:var(--a);border-color:var(--a);color:#fff}
-select.lv.on{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
-select.lv option{color:#14213d;background:#fff;font-weight:500}
-@media(max-width:600px){.lvs{display:grid;grid-template-columns:auto 1fr 1fr auto}select.lv{min-width:0;width:100%}.lv{padding:0 10px;font-size:14px;min-height:42px;white-space:nowrap}select.lv{padding-right:28px;background-position:right 9px center}}
 .foot{margin-top:28px;font-size:14px;color:var(--mute);max-width:80ch}
 </style>
 <div class="bar">
- <div class="lvs" id="lvs" role="group" aria-label="학년 거르기"><button class="lv on" id="lvA" type="button">모든 학년</button><select class="lv" id="lvM" aria-label="중학교 학년 고르기"></select><select class="lv" id="lvH" aria-label="고등학교 과목 고르기"></select><button class="lv" id="lvC" type="button" aria-pressed="false" title="학년이나 과목 하나로 나누기 어려운 탐구 자료">공통</button></div>
  <div class="chips" id="chips" role="group" aria-label="주제 거르기"></div>
  <input class="find" id="find" type="search" placeholder="앱 이름이나 단원 찾기" aria-label="앱 찾기">
 </div>
@@ -208,9 +200,9 @@ const APPS=[
  {c:'공통수학1',t:'식',col:'var(--d)',pic:'expoly',name:'지수법칙과 다항식의 계산',url:'expoly.html',ex:[['exp','지수법칙'],['mul','다항식의 곱셈'],['mono','다항식 ÷ 단항식'],['div','다항식 ÷ 다항식']],d:'문자를 세어 지수법칙을 확인하고, 그 규칙으로 다항식을 곱하고 나눕니다. 곱셈표를 직접 채우고, 다항식의 나눗셈을 한 단계씩 진행해 A = BQ + R로 검산합니다.',tags:['지수법칙','다항식의 곱셈','다항식의 나눗셈','A = BQ + R','이음 수업']},
  {c:'공통수학1',t:'식',col:'var(--d)',pic:'remainder',name:'나머지 정리 실험실',url:'remainder.html',ex:[['explore','단계별 탐구'],['practice','연습하기']],d:'조립제법을 한 칸씩 채워 나머지를 구하고, a를 움직이며 그래프 위 점 (a, f(a))의 높이가 곧 나머지임을 확인한 뒤 인수정리까지 연습합니다.',tags:['나머지 정리','조립제법','인수정리']},
  {c:'대수',t:'식',col:'var(--d)',pic:'logr',name:'로그는 왜 필요하지?',url:'log.html',ex:[['fold','몇 번 접을까?'],['rule','곱셈을 덧셈으로'],['scale','한 줄에 다 담기'],['life','소리와 지진'],['quiz','확인 문제']],d:'종이를 몇 번 접으면 달까지 닿을까요? 몇 번 곱했는지를 묻는 로그를 만나고, 자 두 개를 밀어 곱셈을 덧셈으로 바꿉니다. 원자부터 태양까지 한 줄에 담고 지진과 소리의 크기도 견주어 봅니다.',tags:['로그','상용로그','로그의 성질','계산자','로그 눈금','지수','지진 규모','데시벨']},
- {c:'대수',t:'융합',col:'var(--b)',pic:'scale',g:'공통',name:'피타고라스 음계 실험실',url:'pythagoras.html',ex:[['mono','모노코드 실험'],['steps','삼분손익법'],['table','음계표']],d:'모노코드의 현 길이를 2/3, 4/3로 바꾸며 소리를 듣고 도레미파솔라시도가 만들어지는 비를 찾습니다.',tags:['비와 비례','거듭제곱','수학과 음악']},
- {c:'대수',t:'패턴',col:'var(--a)',pic:'triangular',g:'공통',name:'삼각수 탐구',url:'tri.html',ex:[['build','한 줄씩 쌓기'],['rect','직사각형 만들기'],['square','이웃한 두 삼각수'],['seq','계차']],d:'조약돌을 한 줄씩 쌓고, 두 삼각형을 붙여 직사각형과 정사각형을 만들며 삼각수의 공식을 찾습니다.',tags:['수열','합의 공식','계차']},
- {c:'대수',t:'패턴',col:'var(--a)',pic:'golden',g:'공통',name:'황금나선 만들기',url:'golden.html',ex:[['spiral','나선 만들기'],['phi','황금비 φ로 다가가기']],d:'피보나치 정사각형을 붙이거나 황금 직사각형을 잘라 가며 나선이 자라는 과정과 φ로의 수렴을 봅니다.',tags:['피보나치 수열','황금비','극한']},
+ {c:'대수',t:'융합',col:'var(--b)',pic:'scale',name:'피타고라스 음계 실험실',url:'pythagoras.html',ex:[['mono','모노코드 실험'],['steps','삼분손익법'],['table','음계표']],d:'모노코드의 현 길이를 2/3, 4/3로 바꾸며 소리를 듣고 도레미파솔라시도가 만들어지는 비를 찾습니다.',tags:['비와 비례','거듭제곱','수학과 음악']},
+ {c:'대수',t:'패턴',col:'var(--a)',pic:'triangular',name:'삼각수 탐구',url:'tri.html',ex:[['build','한 줄씩 쌓기'],['rect','직사각형 만들기'],['square','이웃한 두 삼각수'],['seq','계차']],d:'조약돌을 한 줄씩 쌓고, 두 삼각형을 붙여 직사각형과 정사각형을 만들며 삼각수의 공식을 찾습니다.',tags:['수열','합의 공식','계차']},
+ {c:'대수',t:'패턴',col:'var(--a)',pic:'golden',name:'황금나선 만들기',url:'golden.html',ex:[['spiral','나선 만들기'],['phi','황금비 φ로 다가가기']],d:'피보나치 정사각형을 붙이거나 황금 직사각형을 잘라 가며 나선이 자라는 과정과 φ로의 수렴을 봅니다.',tags:['피보나치 수열','황금비','극한']},
  {c:'미적분Ⅰ',t:'미적분',col:'var(--ok)',pic:'tangent',name:'접선 롤러코스터',url:'tangent.html',ex:[['secant','두 점을 가까이'],['slope','접선의 기울기'],['line','접선의 방정식'],['game','별 맞히기 60초']],d:'함수의 그래프를 레일로 달리는 열차로 접선을 배웁니다. 두 점을 가까이 가져가 순간변화율을 보고, 접선의 기울기와 방정식을 구한 뒤, 접선을 따라 날아가 별을 맞히는 60초 게임에 도전합니다.',tags:['접선','미분계수','평균변화율','순간변화율','도함수','삼각함수','지수함수','로그함수']},
  {c:'미적분Ⅰ',t:'미적분',col:'var(--ok)',pic:'deriv',name:'도함수 스케치북',url:'derivative.html',ex:[],d:'도함수 f′(x)의 개형을 직접 그리면 원함수 f(x)의 개형이 바로 나타나, 증가·감소, 극대·극소, 변곡점의 관계를 확인합니다.',tags:['도함수','극대·극소','변곡점','적분상수']},
  {c:'미적분Ⅰ',t:'미적분',col:'var(--ok)',pic:'area',name:'넓이 채우기',url:'area.html',ex:[['fill','직사각형 채우기'],['calc','정적분 구하기'],['between','두 곡선 사이'],['game','물감 채우기 60초']],d:'곡선 아래를 직사각형으로 채우며 합이 정적분에 다가가는 것을 봅니다. 정적분의 값과 두 곡선 사이의 넓이를 구하고, 목표 넓이만큼 물감을 칠하는 60초 게임에 도전합니다.',tags:['정적분','넓이','구분구적법','부정적분','두 곡선 사이의 넓이']},
@@ -219,30 +211,21 @@ const APPS=[
  {c:'확률과 통계',t:'확률',col:'var(--e)',pic:'monty',name:'몬티홀 게임',url:'monty.html',ex:[['play','게임하기'],['many','많이 해 보기'],['why','왜 그럴까?'],['doors','문이 100개라면'],['quiz','확인 문제']],d:'문 세 개 중 하나에 숨은 선물을 찾는 게임입니다. 사회자가 꽝 문을 열어 준 뒤 바꿀지 그대로 둘지 정해 보고, 1000판까지 돌려 성공 비율을 비교하며 바꾸면 2/3가 되는 까닭을 세 가지 경우로 확인합니다.',tags:['몬티홀','조건부확률','확률','경우의 수','시뮬레이션','게임']},
  {c:'확률과 통계',t:'확률',col:'var(--e)',pic:'binom',name:'이항분포 머신',url:'binomial.html',ex:[['free','자유 실험'],['game','도전 게임']],d:'구슬이 핀에 부딪히며 떨어지는 기계로 이항분포를 직접 쌓아 보고 이론값·정규분포와 비교합니다. 꼭대기 칸 맞히기, 그물 놓기, 숨은 확률 추리로 600점에 도전하는 게임도 있습니다.',tags:['이항분포','평균과 분산','정규분포','큰수의 법칙']},
  {c:'확률과 통계',t:'확률',col:'var(--e)',pic:'net',name:'표본으로 맞혀라',url:'sample.html',ex:[['draw','표본 뽑기'],['net','그물 던지기'],['quiz','신뢰구간 문제'],['game','그물 게임']],d:'속이 안 보이는 상자에서 구슬을 뽑아 모비율을 추정합니다. 신뢰구간을 그물처럼 던져 물고기(모비율)를 잡으며 신뢰도 95%의 뜻을 확인하고, 문제와 게임으로 연습합니다.',tags:['통계적 추정','모비율','표본비율','신뢰구간','신뢰도']},
- {c:'미적분Ⅱ',t:'패턴',col:'var(--a)',pic:'fractal',g:'공통',name:'프랙탈 실험실',url:'fractal.html',ex:[['koch','코흐 눈송이'],['tree','피타고라스 나무'],['sierpinski','시에르핀스키'],['make','내가 만들기']],d:'코흐 눈송이, 피타고라스 나무, 시에르핀스키 삼각형을 한 단계씩 키우고 끝없이 확대하며 자기 닮음을 확인합니다. 선분의 규칙을 직접 그려 나만의 프랙탈도 만듭니다.',tags:['자기 닮음','등비수열','극한','차원','코흐 눈송이','피타고라스 나무']},
+ {c:'미적분Ⅱ',t:'패턴',col:'var(--a)',pic:'fractal',name:'프랙탈 실험실',url:'fractal.html',ex:[['koch','코흐 눈송이'],['tree','피타고라스 나무'],['sierpinski','시에르핀스키'],['make','내가 만들기']],d:'코흐 눈송이, 피타고라스 나무, 시에르핀스키 삼각형을 한 단계씩 키우고 끝없이 확대하며 자기 닮음을 확인합니다. 선분의 규칙을 직접 그려 나만의 프랙탈도 만듭니다.',tags:['자기 닮음','등비수열','극한','차원','코흐 눈송이','피타고라스 나무']},
  {c:'미적분Ⅱ',t:'미적분',col:'var(--ok)',pic:'euler',name:'오일러 수 이해',url:'euler.html',ex:[['bank','이자 불리기'],['slope','기울기와 높이'],['ln','ln은 시간'],['why','왜 자연로그?'],['quiz','확인 문제']],d:'이자를 한없이 자주 붙이면 돈은 어디까지 늘까요? 그 답인 e를 만나고, 성장률이 딱 1이 되는 밑을 찾아봅니다. 자연로그를 자라는 데 걸린 시간으로 이해하고 왜 ln을 쓰는지 확인합니다.',tags:['오일러 수','무리수 e','자연로그','ln','지수함수','로그함수','성장률','복리','미분']},
  {c:'기하',t:'자취',col:'var(--c)',pic:'conic',name:'거리의 조건과 자취',url:'conic.html',ex:[['parabola','포물선'],['ellipse','타원'],['hyperbola','쌍곡선'],['ratio','아폴로니우스의 원']],d:'점과 직선(초점과 준선)에서 같은 거리, 두 점에서 거리의 합·차·비가 일정하다는 조건을 지키며 P를 움직여 네 가지 자취를 한 화면에서 이어서 확인합니다.',tags:['포물선','타원','쌍곡선','아폴로니우스의 원','이차곡선','내분점·외분점','원의 방정식']},
  {c:'기하',t:'자취',col:'var(--c)',pic:'reflect',name:'포물선, 타원, 입사각, 반사각',url:'reflect.html',ex:[['mirror','입사각과 반사각'],['curve','곡선 거울'],['pout','포물선: 나가는 빛'],['pin','포물선: 모이는 빛'],['ellipse','타원: 초점에서 초점으로'],['quiz','확인 문제']],d:'평면거울에서 입사각과 반사각이 같음을 확인하고, 곡선 거울은 접선과 법선으로 봅니다. 포물선의 초점에서 나온 빛이 나란히 나가고 나란히 들어온 빛이 초점에 모이는 것, 타원의 한 초점에서 나온 빛이 다른 초점을 지나는 것을 직접 찾아봅니다.',tags:['반사','입사각','반사각','법선','접선','포물선','타원','초점','이차곡선']},
 ];
-const TOPICS=[['전체',''],['수와 패턴','패턴'],['도형의 자취','자취'],['식과 함수','식'],['미분과 적분','미적분'],['확률과 통계','확률'],['수학과 음악','융합']];
-let topic='',q='',lv='';
+const TOPICS=[['전체',''],['중학교','@중'],['고등학교','@고'],['수와 패턴','패턴'],['도형의 자취','자취'],['식과 함수','식'],['미분과 적분','미적분'],['확률과 통계','확률'],['수학과 음악','융합']];
+let topic='',q='';
 const $=id=>document.getElementById(id);
 $('nApps').textContent=APPS.length;
 $('chips').innerHTML=TOPICS.map(t=>`<button class="chip" data-t="${t[1]}">${t[0]}</button>`).join('');
 const NAME={'패턴':'수와 패턴','자취':'도형의 자취','식':'식과 함수','미적분':'미분과 적분','확률':'확률과 통계','융합':'수학과 음악'};
-/* 학년 거르기: 중(중1~3), 고(과목), 공통(학년 구분이 애매한 탐구 자료) */
-const isM=a=>!a.g&&/^중/.test(a.c),isH=a=>!a.g&&!/^중/.test(a.c),uniq=f=>[...new Set(APPS.filter(f).map(a=>a.c))];
-$('lvM').innerHTML='<option value="">중</option><option value="중">중학교 전체</option>'+uniq(isM).map(c=>`<option value="${c}">${c}</option>`).join('');
-$('lvH').innerHTML='<option value="">고</option><option value="고">고등학교 전체</option>'+uniq(isH).map(c=>`<option value="${c}">${c}</option>`).join('');
-const lvOk=a=>!lv||(lv==='공통'?a.g==='공통':lv==='중'?isM(a):lv==='고'?isH(a):!a.g&&a.c===lv);
-const setLv=v=>{lv=v;$('lvM').value=isMv(v)?v:'';$('lvH').value=isHv(v)?v:'';$('lvA').classList.toggle('on',!v);$('lvM').classList.toggle('on',isMv(v));$('lvH').classList.toggle('on',isHv(v));$('lvC').classList.toggle('on',v==='공통');$('lvC').setAttribute('aria-pressed',v==='공통');render()};
-const isMv=v=>v==='중'||/^중\d/.test(v),isHv=v=>!!v&&v!=='공통'&&!isMv(v);
-$('lvA').onclick=()=>setLv('');$('lvC').onclick=()=>setLv(lv==='공통'?'':'공통');
-$('lvM').onchange=e=>setLv(e.target.value);$('lvH').onchange=e=>setLv(e.target.value);
 function render(){
  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.t===topic));
  const k=q.trim().toLowerCase();
- const list=APPS.filter(a=>lvOk(a)&&(!topic||a.t===topic||a.t2===topic)&&(!k||(a.c+' '+a.name+a.d+a.tags.join(' ')).toLowerCase().includes(k)));
+ const list=APPS.filter(a=>(!topic||topic==='@중'&&/^중/.test(a.c)||topic==='@고'&&!/^중/.test(a.c)||a.t===topic||a.t2===topic)&&(!k||(a.c+' '+a.name+a.d+a.tags.join(' ')).toLowerCase().includes(k)));
  $('grid').innerHTML=list.length?list.map(a=>`<article class="app"><a class="main" href="${a.url}" title="${a.d}"><div class="pic">${S[a.pic]}</div><div class="body"><span class="topic" style="color:${a.col}"><b>${a.c}</b>${NAME[a.t]===a.c?'':`<i>${NAME[a.t]}</i>`}</span><h3>${a.name}</h3><p>${a.d}</p></div></a></article>`).join(''):'<p class="empty" style="grid-column:1/-1">찾는 앱이 없어요. 다른 낱말로 찾아보세요.</p>';
 }
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){topic=b.dataset.t;render()}});
