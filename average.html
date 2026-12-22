@@ -148,19 +148,35 @@ function s1(){A1={c:[7,3,5,2,8],sel:-1,mv:0,done:0,part:0};
   const ok=await tween(1400,u=>{A1.f=ease(u);d()});if(!ok)return;good();
   say('<b>한 사람에 4.4권</b><small>4권씩 나누고 남은 블록 2개를 5조각씩 잘라 나누면 한 사람에 <b>0.4</b>권씩 더 가요. 22 ÷ 5 = 4.4. 평균은 실제 자료에 없는 값이어도 괜찮아요.</small>','ok');more('평균을 다르게 보기: 균형점',()=>location.hash='balance')};
  $('au').onclick=async()=>{if(A1.done||A1.busy)return;au();A1.busy=1;A1.sel=-1;while(Math.max(...A1.c)>Math.min(...A1.c)){const a=A1.c.indexOf(Math.max(...A1.c)),b=A1.c.indexOf(Math.min(...A1.c));A1.c[a]--;A1.c[b]++;beep(480);d();await wait(380);if(!$('au'))return}A1.busy=0;A1.mv=0;fin()};
- tap((x,y)=>{if(A1.done||A1.busy)return;const g=G(),i=Math.floor((x-g.l)/g.cw);if(i<0||i>=g.n)return;au();
-  if(A1.sel<0){if(!A1.c[i])return;A1.sel=i;beep(600);d();return say(`<b>${KIDS[i]}의 맨 위 블록을 들었어요</b><small>옮길 학생의 기둥을 누르세요. 같은 기둥을 다시 누르면 내려놓아요.</small>`)}
-  if(i===A1.sel){A1.sel=-1;d();return say('<b>내려놓았어요</b><small>다른 기둥의 블록을 들어 보세요.</small>')}
-  A1.c[A1.sel]--;A1.c[i]++;A1.sel=-1;A1.mv++;beep(440);d();
-  if(Math.max(...A1.c)===Math.min(...A1.c))return fin();say(`<b>${A1.mv}번 옮겼어요</b><small>계속해서 모든 기둥의 높이를 같게 만들어 보세요.</small>`)});
+ /* 책 옮기기: 끌어다 놓거나, 기둥을 차례로 눌러도 된다 */
+ const col=x=>{const g=G(),i=Math.floor((x-g.l)/g.cw);return i>=0&&i<g.n?i:-1};
+ const put=(a,b)=>{A1.c[a]--;A1.c[b]++;A1.sel=-1;A1.drag=0;A1.over=-1;A1.mv++;beep(440);d();
+  if(Math.max(...A1.c)===Math.min(...A1.c))return fin();say(`<b>${A1.mv}번 옮겼어요</b><small>계속해서 모든 기둥의 높이를 같게 만들어 보세요.</small>`)};
+ {const b=$('board'),at=e=>{const r=b.getBoundingClientRect();return[e.clientX-r.left-3,e.clientY-r.top-3]};let down=null;
+  b.onclick=null;
+  b.onpointerdown=e=>{if(e.button||A1.done||A1.busy)return;const[x,y]=at(e),i=col(x);if(i<0)return;au();
+   if(A1.sel>=0&&i!==A1.sel){down=null;return put(A1.sel,i)}       /* 눌러서 옮기기: 두 번째 기둥 */
+   if(A1.sel<0&&!A1.c[i])return;
+   down={i,x,y,was:A1.sel===i,moved:0};A1.sel=i;A1.px=x;A1.py=y;A1.over=i;b.setPointerCapture(e.pointerId);beep(600);d()};
+  b.onpointermove=e=>{const[x,y]=at(e);if(!down){b.style.cursor=!A1.done&&!A1.busy&&col(x)>=0?'grab':'';return}
+   if(Math.hypot(x-down.x,y-down.y)>6)down.moved=1;if(!down.moved)return;
+   A1.drag=1;A1.px=x;A1.py=y;A1.over=col(x);b.style.cursor='grabbing';d()};
+  b.onpointerup=e=>{if(!down)return;const[x]=at(e),j=col(x),dn=down;down=null;b.style.cursor='';
+   if(dn.moved){if(j>=0&&j!==dn.i)return put(dn.i,j);A1.sel=-1;A1.drag=0;A1.over=-1;d();return say('<b>제자리에 내려놓았어요</b><small>다른 학생의 기둥 위에서 손을 떼면 책이 옮겨져요.</small>')}
+   if(dn.was){A1.sel=-1;d();return say('<b>내려놓았어요</b><small>다른 기둥의 책을 끌어 보세요.</small>')}
+   say(`<b>${KIDS[dn.i]}의 맨 위 책을 들었어요</b><small>책을 끌어다 옮길 학생의 기둥에 놓거나, 옮길 기둥을 누르세요.</small>`)};
+  b.onpointercancel=b.onlostpointercapture=()=>{if(down&&down.moved){A1.sel=-1;A1.drag=0;A1.over=-1;d()}down=null};
+  b.addEventListener('touchstart',e=>{if(down)e.preventDefault()},{passive:false});b.style.touchAction='none'}
  const d=()=>{const g=G(),s=[],z=sm?13:16;s.push(tx(W/2,sm?28:40,A1.part?'읽은 책 (권)':'이번 달에 읽은 책 (권)',{s:z+2}));
-  A1.c.forEach((v,i)=>{const x=g.X(i);for(let k=0;k<v;k++){const up=i===A1.sel&&k===v-1,fade=A1.part&&A1.f&&k===4;{const yy=g.yb-(k+1)*g.s-(up?g.s*.45:0),c=PAL[(i+k)%PAL.length],kk=DARK[c];s.push(`<g opacity="${fade?1-A1.f:1}">${book(x+((i*7+k*5)%5-2)*g.s*.04,yy,g.bw,g.s-2,c,up)}</g>`)}}
+  A1.c.forEach((v,i)=>{const x=g.X(i);for(let k=0;k<v;k++){const up=i===A1.sel&&k===v-1,fade=A1.part&&A1.f&&k===4;if(up&&A1.drag)continue;{const yy=g.yb-(k+1)*g.s-(up?g.s*.45:0),c=PAL[(i+k)%PAL.length],kk=DARK[c];s.push(`<g opacity="${fade?1-A1.f:1}">${book(x+((i*7+k*5)%5-2)*g.s*.04,yy,g.bw,g.s-2,c,up)}</g>`)}}
    if(A1.part&&A1.f){const h=.4*g.s;s.push(`<g opacity="${A1.f}">${book(x,g.yb-4*g.s-h,g.bw,h-1,'#ffd86b',0,1)}</g>`)}
-   s.push(tx(x,g.yb+(sm?20:24),KIDS[i],{s:z}),tx(x,g.yb-v*g.s-(i===A1.sel?g.s*.6:8),A1.done&&(!A1.part||A1.f)?'':v,{s:z+1,c:'var(--mute)'}))});
+   s.push(tx(x,g.yb+(sm?20:24),KIDS[i],{s:z}),tx(x,g.yb-(i===A1.sel&&A1.drag?v-1:v)*g.s-(i===A1.sel&&!A1.drag?g.s*.6:8),A1.done&&(!A1.part||A1.f)?'':i===A1.sel&&A1.drag?v-1:v,{s:z+1,c:'var(--mute)'}))});
   s.push(ln([g.l-4,g.yb],[W-g.l+4,g.yb],'var(--ax)',2.5));
+  if(A1.drag&&A1.sel>=0){const o=A1.over;if(o>=0&&o!==A1.sel){const x=g.X(o),yt=g.yb-(A1.c[o]+1)*g.s;s.push(`<rect x="${(x-g.bw/2-4).toFixed(1)}" y="${(yt-2).toFixed(1)}" width="${(g.bw+8).toFixed(1)}" height="${(g.s+2).toFixed(1)}" rx="6" fill="none" stroke="#d8361f" stroke-width="2.5" stroke-dasharray="6 4"/>`)}
+   const c=PAL[(A1.sel+A1.c[A1.sel]-1)%PAL.length];s.push(`<g style="filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))">${book(A1.px,A1.py-g.s/2,g.bw,g.s-2,c,1)}</g>`)}
   if(A1.done){const m=A1.part?(A1.f>.99?4.4:null):5;if(m!=null)s.push(ln([g.l-4,g.yb-m*g.s],[W-g.l+4,g.yb-m*g.s],'var(--o)',3,'9 6'),tx(W-g.l,g.yb-m*g.s-8,'평균 '+m,{a:'end',c:'var(--o)',s:z+1}))}
   $('board').innerHTML=clip(s.join(''))};
- redraw=d;d();say('<b>다섯 친구가 이번 달에 읽은 책이에요</b><small>책을 나누어 모두 똑같은 권수가 되게 해 볼까요? 기둥을 눌러 맨 위 블록을 들고, 옮길 기둥을 누르세요.</small>')}
+ redraw=d;d();say('<b>다섯 친구가 이번 달에 읽은 책이에요</b><small>책을 나누어 모두 똑같은 권수가 되게 해 볼까요? 맨 위 책을 끌어서 다른 학생의 기둥에 놓아 보세요.</small>')}
 
 const cloud=(x,y,k)=>`<g opacity=".85" fill="#fff"><ellipse cx="${x}" cy="${y}" rx="${34*k}" ry="${15*k}"/><ellipse cx="${x-18*k}" cy="${y+4*k}" rx="${20*k}" ry="${11*k}"/><ellipse cx="${x+20*k}" cy="${y+5*k}" rx="${22*k}" ry="${10*k}"/></g>`;
 /* ---------- 2. 평균은 균형점 ---------- */
@@ -314,7 +330,7 @@ addEventListener('hashchange',route);addEventListener('resize',()=>{if($('board'
 }
 </script>
 
-<footer id="sm-home-space" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 72px 14px 20px;font-size:15px;font-weight:700;line-height:1.4;text-align:center"><style>#sm-home-space>.sm-c{text-align:left}#sm-home-space>.sm-upd{text-align:right;font-style:italic;font-weight:500;font-size:13px;opacity:.72;white-space:nowrap}</style><span class="sm-c">© 2026 springmk</span><i class="sm-upd">updated 2026-12-21</i></footer>
+<footer id="sm-home-space" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 72px 14px 20px;font-size:15px;font-weight:700;line-height:1.4;text-align:center"><style>#sm-home-space>.sm-c{text-align:left}#sm-home-space>.sm-upd{text-align:right;font-style:italic;font-weight:500;font-size:13px;opacity:.72;white-space:nowrap}</style><span class="sm-c">© 2026 springmk</span><i class="sm-upd">updated 2026-12-22</i></footer>
 <a id="sm-home" href="https://springmk.net" aria-label="springmk 대문으로 가기" title="대문으로">
 <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
 </a>
