@@ -80,7 +80,7 @@ async function putRank(sc,c){rkErr='';const r={nick:me.nick,room:'',score:sc,cau
 const CROWN='<svg viewBox="0 0 60 40" aria-hidden="true"><path d="M6 34L2 10l15 10L30 3l13 17 15-10-4 24z" fill="#ffc93a" stroke="#a86f00" stroke-width="3" stroke-linejoin="round"/><circle cx="30" cy="25" r="3.5" fill="#e2553a"/></svg>';
 const isMe=r=>r.nick===me.nick&&(r.room||'')===me.room;
 function rankBox(){const w=rank[0];return `<h3 class="rh">명예의 전당 <small>상위 ${TOPN}명</small></h3>${w?`<div class="king">${CROWN}<span>파리왕</span><b>${esc(w.nick)}</b><span>${w.score}점 · ${w.caught}마리</span></div>`:'<p>아직 기록이 없어요. 첫 번째 파리왕이 되어 보세요!</p>'}
- ${rank.length?`<table class="rank"><thead><tr><th>순위</th><th>별명</th><th>잡은 파리</th><th>점수</th></tr></thead><tbody>${rank.map((r,i)=>`<tr class="${isMe(r)?'me':''}"><td>${i+1}</td><td>${esc(r.nick)}</td><td>${r.caught}</td><td>${r.score}</td></tr>`).join('')}</tbody></table>`:''}<p class="note">${plays?`지금까지 <b>${plays.toLocaleString('ko-KR')}번</b> 도전했어요. 별명마다 가장 높은 점수로 순위를 매겨요. `:''}${rankAll?'모든 기기의 기록을 모은 순위예요.':rkErr?esc(rkErr)+' 다른 별명으로 다시 도전해 주세요.':RANK_URL?'지금은 서버에 연결되지 않아 이 기기의 순위를 보여 줘요.':'이 기기에서 도전한 사람들끼리의 순위예요.'}</p>`}
+ ${rank.length?`<table class="rank"><thead><tr><th>순위</th><th>별명</th><th>잡은 파리</th><th>점수</th></tr></thead><tbody>${rank.map((r,i)=>`<tr class="${isMe(r)?'me':''}"><td>${i+1}</td><td>${esc(r.nick)}</td><td>${r.caught}</td><td>${r.score}</td></tr>`).join('')}</tbody></table>`:''}<p class="note">${plays?`총 도전자 수 : <b>${plays.toLocaleString('ko-KR')}번</b>`:''}${rankAll?'':' '+(rkErr?esc(rkErr)+' 다른 별명으로 다시 도전해 주세요.':RANK_URL?'지금은 서버에 연결되지 않아 이 기기의 순위를 보여 줘요.':'이 기기에서 도전한 사람들끼리의 순위예요.')}</p>`}
 function wireRank(){}
 /* ---------- 소리 ---------- */
 let ac,snd=load('fly-snd',true);const au=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();return snd}catch(e){return false}};
@@ -201,7 +201,7 @@ function route(){const i=LV.findIndex(l=>'#'+l.h===location.hash);start(i<0?0:i)
 addEventListener('hashchange',route);route();
 }
 </script>
-<footer id="sm-home-space" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 72px 14px 20px;font-size:15px;font-weight:700;line-height:1.4;text-align:center"><style>#sm-home-space>.sm-c{text-align:left}#sm-home-space>.sm-upd{text-align:right;font-style:italic;font-weight:500;font-size:13px;opacity:.72;white-space:nowrap}</style><span class="sm-c">© 2026 springmk</span><i class="sm-upd">updated 2026-12-21</i></footer>
+<footer id="sm-home-space" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 72px 14px 20px;font-size:15px;font-weight:700;line-height:1.4;text-align:center"><style>#sm-home-space>.sm-c{text-align:left}#sm-home-space>.sm-upd{text-align:right;font-style:italic;font-weight:500;font-size:13px;opacity:.72;white-space:nowrap}</style><span class="sm-c">© 2026 springmk</span><i class="sm-upd">updated 2026-12-22</i></footer>
 <a id="sm-home" href="https://springmk.net" aria-label="springmk 대문으로 가기" title="대문으로">
 <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
 </a>
