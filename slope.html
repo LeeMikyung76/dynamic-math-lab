@@ -62,7 +62,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,390px);gap:10
 const $=id=>document.getElementById(id),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),one=a=>a[R(0,a.length-1)],N=v=>v<0?'−'+-v:''+v,PT=p=>`(${N(p[0])}, ${N(p[1])})`,same=(a,b)=>a[0]===b[0]&&a[1]===b[1],wait=ms=>new Promise(r=>setTimeout(r,still?Math.min(ms,250):ms));
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const LV=[{h:'s1',name:'양의 정수 기울기'},{h:'s2',name:'음의 정수 기울기'},{h:'s3',name:'분수 기울기'},{h:'s4',name:'수평과 수직'},{h:'s5',name:'좌표로 구하기'},{h:'time',name:'60초 도전'}],TOTAL=8;
+const LV=[{h:'s1',name:'양의 정수'},{h:'s2',name:'음의 정수'},{h:'s3',name:'분수'},{h:'s4',name:'수평과 수직'},{h:'s5',name:'좌표로 구하기'},{h:'time',name:'60초 도전'}],TOTAL=8;
 let lv=0,run=0,k=0,score=0,miss=0,tries=0,q=null,val=['',''],neg=false,slot=0,busy=true,dots=[],log={},combo=0,t0=0,left=60,timer=0,caught=0,best=load('slope-best',{});
 /* ---------- 순위 ----------
    RANK_URL에 Apps Script 웹 앱 주소(.../exec)를 넣으면 모든 기기의 점수가 한 순위표에 모입니다. 비워 두면 이 기기 안에서만 순위를 매깁니다. */
