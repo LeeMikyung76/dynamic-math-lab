@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>정수의 덧셈과 뺄셈 | 만지는 수학 실험실</title>
+<meta name="description" content="빨간 돌은 +1, 파란 돌은 −1이에요. 주머니에 돌을 넣어 더하고, 꺼내서 빼요. 꺼낼 돌이 모자라면 빨간 돌과 파란 돌 한 쌍(0)을 넣고 꺼내며, 빼기가 부호를 바꾼 수를 더하는 것과 같음을 발견해요.">
+<link rel="canonical" href="https://lab.springmk.net/integer.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="만지는 수학 실험실">
+<meta property="og:title" content="정수의 덧셈과 뺄셈 | 만지는 수학 실험실">
+<meta property="og:description" content="빨간 돌은 +1, 파란 돌은 −1이에요. 주머니에 돌을 넣어 더하고, 꺼내서 빼요. 꺼낼 돌이 모자라면 빨간 돌과 파란 돌 한 쌍(0)을 넣고 꺼내며, 빼기가 부호를 바꾼 수를 더하는 것과 같음을 발견해요.">
+<meta property="og:url" content="https://lab.springmk.net/integer.html">
+<meta property="og:image" content="https://lab.springmk.net/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="만지는 수학 실험실 — 수학을 실험해봐!">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="정수의 덧셈과 뺄셈 실험. 빨간 바둑돌은 +1, 파란 바둑돌은 −1로 정하고 빨간 돌과 파란 돌 한 쌍이 0임을 확인한다. 덧셈은 돌을 넣고 짝 지어 없애서, 뺄셈은 돌을 꺼내되 모자라면 0쌍을 넣은 뒤 꺼내서 계산한다. 빼기가 반대 부호의 수를 더하는 것과 같음을 발견하고 직접 문제를 만들어 본다. 중학교 1학년 정수의 계산. 확인 문제 포함.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--o:light-dark(#d2371d,#ff8f75);--j:light-dark(#1f5fc4,#82b4ff);--h:light-dark(#7a3fb5,#c9a0f5);--t:light-dark(#0c7a58,#4fd1a5);--dim:light-dark(#b9c4d2,#46505f);--tri:light-dark(#ffffffb0,#ffffff10);--ax:light-dark(#56697f,#9fb3c8);--w1:light-dark(#fbfdff,#142434);--w2:light-dark(#e3eff9,#0d1a27);--wl:light-dark(#9cc4da,#2c4a60);--bg:light-dark(#f6f0e4,#1a1712);--paper:light-dark(#fffdf8,#24201a);--ink:light-dark(#14213d,#e6ecf6);--mute:light-dark(#5a6680,#9aa8c0);--line:light-dark(#d5deeb,#3a3a44);--sun:#ffc93a;--ok:light-dark(#0f7a5c,#4fd1a5);--okbg:light-dark(#dff5ea,#123328);--nobg:light-dark(#ffe4db,#43231a);--sw:light-dark(#0c7a58,#4fd1a5);--st:light-dark(#b8541a,#ffac70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+button{font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;padding:0 12px;touch-action:manipulation}
+button:disabled{cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #2f6fd6;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tb{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:8px 14px;padding:8px max(3vw,12px);background:var(--bg);border-bottom:1px solid var(--line);min-height:62px}
+.tb a{flex:none;min-height:44px;display:flex;align-items:center;padding:0 13px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-size:15px;font-weight:700;white-space:nowrap}
+.tb .home{border-radius:10px}.tb b{font:600 19px "Noto Serif KR",serif}.tb nav{display:flex;gap:6px;margin-left:auto}.tb nav a{border-radius:99px}.tb nav a[aria-current]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,390px);gap:12px 22px;max-width:1180px;margin:auto;padding:14px max(3vw,12px) 0;align-items:start}
+.side{display:grid;gap:10px}.msg{border-radius:12px;background:var(--paper);border:1px solid var(--line);padding:11px 15px}.msg.ok{background:var(--okbg);border-color:transparent}.msg.no{background:var(--nobg);border-color:transparent}.msg b{font-size:17px}.msg small{display:block;font-size:15px;line-height:1.55}
+.go{border:0;background:var(--sun);color:#3d1b00;font:400 19px Jua,sans-serif;min-height:54px;box-shadow:0 4px 0 #b97900;margin-bottom:4px}.go:active{translate:0 3px;box-shadow:0 1px 0 #b97900}.go.b{background:#8fd3f4;color:#0d2c40;box-shadow:0 4px 0 #3d86ab}.go:disabled{opacity:.45}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.row{display:flex;flex-wrap:wrap;gap:7px}.row button{flex:1 1 0;min-width:max-content;padding:0 8px}.row .on{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700}
+#board{display:block;width:100%;height:calc(100svh - 96px);min-height:420px;max-height:600px;border-radius:18px;background:linear-gradient(var(--w1),var(--w2));border:3px solid var(--wl);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#board text{font-family:"Noto Sans KR",system-ui,sans-serif;font-weight:700;paint-order:stroke;stroke:var(--w1);stroke-width:4px;stroke-linejoin:round;pointer-events:none}#board .nh{stroke:none}#board *{pointer-events:none}
+.f{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.2;margin:0 3px}.f i{font-style:normal;padding:0 4px}.f i+i{border-top:1.5px solid var(--ink)}.f u{display:block;width:34px;height:30px;border:2px dashed var(--mute);border-radius:7px;margin:3px auto;text-decoration:none}
+.rr{position:relative;display:inline-block;white-space:nowrap;padding-left:.56em;line-height:1.05}.rr>svg{position:absolute;left:0;top:0;width:.58em;height:100%;overflow:visible}.rr>.h{position:absolute;opacity:0;font-size:1px}.rr>span{display:inline-block;line-height:1.02;border-top:.085em solid;padding:.06em .1em 0 .05em}
+.rg{display:grid;gap:2px;font-weight:700;font-size:15px}.rg output{font:400 22px/1 Jua,sans-serif;color:var(--o)}.rg input{width:100%;height:40px;accent-color:#d98e00;margin:0;touch-action:pan-y}
+.row.big button{font-weight:700;font-size:19px;min-height:54px}.goal{background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:8px 14px;font-weight:700;font-size:21px;text-align:center}.goal .tv{display:inline-block;font-size:16px;margin:0 6px;white-space:nowrap}
+.t{width:100%;border-collapse:collapse;background:var(--paper);border-radius:12px;overflow:hidden;font-variant-numeric:tabular-nums;text-align:center;font-size:15px}.t th,.t td{padding:6px 2px;border-bottom:1px solid var(--line)}.t thead th{font-size:13.5px}.t td:nth-child(n+4){font-weight:700}.t .now{background:light-dark(#fff1bf,#4a3a10)}
+.nt{margin:4px 2px 0;font-size:13.5px;color:var(--mute)}.t.sp{table-layout:fixed}.t.sp tr>:first-child{width:52px}.t.sp td{padding:3px;font-weight:700}.t.sp thead th,.t.sp tbody th{font-size:16px}.t.sp button{width:100%;min-height:58px;padding:2px;font-weight:700;font-size:17px;border-style:dashed;border-width:2px;color:var(--mute)}.t.sp .ok{border-style:solid;border-color:var(--ok);background:var(--okbg);color:var(--ink)}.t.sp .on{border-color:#e0a100;box-shadow:0 0 0 2px #ffc93a}
+.vals{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.vals button{padding:2px;min-height:58px;font-weight:700;font-size:17px;background:var(--sun);color:#3d1b00;border:0;box-shadow:0 3px 0 #b97900;--ink:#3d1b00}
+.v3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.v3>div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;display:grid;gap:3px;align-content:start}.v3 b{color:var(--c);font-size:15px}.v3 output{font:400 25px/1.1 Jua,sans-serif}.v3 small{font-size:14px;min-height:38px;display:grid;place-content:center;grid-auto-flow:column;align-items:center}.v3 .bar{height:9px;border-radius:9px;background:var(--line);overflow:hidden}.v3 .bar i{display:block;height:100%;background:var(--c)}
+.in{background:var(--sun);color:#3d1b00;border:0;font:400 17px Jua,sans-serif;padding:0 16px;margin-top:6px;justify-self:start}.side .row .on{background:var(--ink)}
+.dots{letter-spacing:3px;font-size:22px;line-height:1;color:var(--line)}.dots i{font-style:normal;color:#0f9a6c}.dots .so{color:#e0a100}.dots.big{font-size:40px}
+.fin{grid-column:1/-1;width:min(100%,700px);margin:auto;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:28px 18px;text-align:center}.fin h2{font:400 clamp(24px,5vw,34px)/1.3 Jua,sans-serif;margin:8px 0}.fin p{font-weight:500}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);padding-top:9px;gap:10px}.tb{position:static;flex-wrap:wrap;padding-block:6px}.tb b{flex:1}.tb nav{margin:0;flex-basis:100%;flex-wrap:wrap;gap:5px}.tb nav a{flex:1 1 auto;min-width:max-content;justify-content:center;padding:0 11px;min-height:42px}#board{height:clamp(250px,calc(100svh - 470px),330px);min-height:0}.side{gap:8px}.msg{padding:9px 13px}.rg input{height:36px}.goal{font-size:19px}.t.sp button{min-height:50px}.vals button{min-height:52px}}
+#board{--gr:light-dark(#cfdfec,#233649);--cv:light-dark(#3d5a70,#b5cadb)}
+.nw{white-space:nowrap}.v3 b small{min-height:0;font-size:13px;font-weight:500;display:block}.gr{margin:0;text-align:center;font-weight:700;font-size:15.5px}#ctl{display:grid;gap:10px}#ctl #ok{margin-top:0!important}sup{font-size:.72em;line-height:0}sub{font-size:.7em;line-height:0}.lb{font-size:14.5px}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.chips button{padding:0 2px;font-size:14px}.chips .on{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700}
+.v3 .hit{background:var(--okbg);border-color:var(--ok)}.v3 b{font-size:14px;line-height:1.3}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.t.pk td:nth-child(n+2){font-weight:500}.t.pk button{width:100%;font-weight:700;padding:0 4px}.t.pk td:last-child b{font:400 20px Jua,sans-serif}.t.pk .now button{background:var(--ink);color:var(--paper)}
+.quiz{grid-column:1/-1;width:min(100%,720px);margin:auto;display:grid;gap:12px}.qq{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;font-size:19px;font-weight:500;line-height:1.8}.ans{display:grid;gap:9px}.ans button{min-height:56px;font-size:17px;border-width:2px;padding:6px 14px}.ans .x{border-color:#e8432b;text-decoration:line-through;color:var(--mute)}.ans .o{background:var(--okbg);border-color:var(--ok);font-weight:700}
+#board{--wh:light-dark(#ffffff,#1b2c3d);--r2:light-dark(#8fb6ea,#3e6ea8)}#board *{pointer-events:none}
+.goal small{font-size:15px;color:var(--mute)}.opt{display:grid;gap:8px}.opt.r3{grid-template-columns:repeat(3,1fr)}.opt.r3 button{padding:6px 4px;font-weight:700}.opt button{min-height:52px;font-size:17px;font-weight:500;border-width:2px;padding:6px 12px}.opt .x{text-decoration:line-through;color:var(--mute);border-color:#e8432b}.opt .o{background:var(--okbg);border-color:var(--ok);font-weight:700}
+.iv{display:grid;gap:5px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:14px}.iv div{display:grid;grid-template-columns:58px 1fr max-content;gap:9px;align-items:center;color:var(--mute)}.iv .on{color:var(--ink);font-weight:700}.iv span{position:relative;height:14px;background:var(--line);border-radius:4px}.iv span i{position:absolute;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,var(--j),var(--o))}.iv span u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}.iv em{font-style:normal;font-variant-numeric:tabular-nums}
+#board{background:linear-gradient(170deg,#fffdf8,#f8f4ec);border-color:#e0d3bb}.tb b{line-height:1.3}@media(min-width:821px){.tb b{flex:1 1 220px;max-width:330px;text-wrap:balance}.tb nav{flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;gap:5px}.tb nav a{font-size:14.5px;padding:0 11px}}
+.mt{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;margin:2px 0}.mt span{white-space:nowrap}.mt .bar{flex:1;height:12px;border-radius:6px;background:var(--gr);overflow:hidden}.mt .bar i{display:block;height:100%;border-radius:6px;transition:width .2s}.mt b{white-space:nowrap;min-width:5.5em;text-align:right}
+.goal:empty{display:none}
+.sl{display:grid;gap:2px;margin:4px 0}.sl label{font-weight:700;font-size:15px;display:flex;justify-content:space-between;gap:8px}.sl label b{color:var(--j);white-space:nowrap}.sl input{width:100%;accent-color:var(--j);height:28px}
+.tabs button{font-weight:700}.nn{align-self:center;white-space:nowrap;font-size:17px;padding:0 6px}
+.ovl{position:absolute;right:12px;bottom:12px;width:auto!important;min-width:120px;min-height:52px;padding:0 22px!important;font-size:18px!important;border-radius:999px!important;box-shadow:0 4px 0 #b77400,0 6px 16px #0003!important;z-index:2;margin:0!important}.ovl:disabled{opacity:.55}@media(max-width:820px){.ovl{right:8px;bottom:8px;min-height:44px;min-width:96px;font-size:16px!important;padding:0 14px!important}#board{height:clamp(300px,84vw,430px)}}
+.fml{border:1.5px solid var(--line);border-radius:14px;background:var(--paper);padding:8px 12px;font-size:20px;font-weight:700;line-height:1.8;text-align:center;font-variant-numeric:tabular-nums}.fml:empty{display:none}.fml .r{color:#d6336c}
+.eq{font-size:24px;font-weight:800;text-align:center;letter-spacing:.02em;min-height:1.4em;font-variant-numeric:tabular-nums}.eq .w{color:#e03131}.eq .k{color:#1c7ed6}.eq .r{color:#d6336c}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{flex:1 1 30%;min-height:42px;font-weight:700;font-size:15.5px;border-radius:12px;font-variant-numeric:tabular-nums}.chips button.on{background:#1f2937;color:#fff;border-color:#1f2937}.chips button.ok::after{content:' ✓';color:#2f9e44}.chips button.on.ok::after{color:#8ce99a}
+.stp{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;font-weight:800;font-size:20px}.stp .sp{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:var(--paper)}.stp .sp button{min-width:40px;min-height:44px;border:0;background:none;font-size:22px;font-weight:800}.stp .sp b{min-width:2.4em;text-align:center}.stp .op{min-width:48px;min-height:44px;font-size:24px;font-weight:800;border-radius:12px}
+.tool{display:flex;gap:6px;flex-wrap:wrap}.tool button{flex:1 1 40%;min-height:48px;font-weight:700;font-size:15.5px;border-radius:12px}.tool .wh{background:#e03131;color:#fff;border-color:#c92a2a}.tool .bk{background:#1c7ed6;color:#fff;border-color:#1864ab}
+.pulse{animation:pu 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes pu{50%{transform:scale(1.18)}}
+</style>
+</head>
+<body>
+<header class="tb"><a class="home" href="index.html" title="만지는 수학 실험실 첫 화면으로 돌아가기">← 실험실</a><b>정수의 덧셈과 뺄셈</b><nav id="nav" aria-label="단계"></nav></header>
+<main id="main"></main>
+<script>
+{
+const $=id=>document.getElementById(id),still=matchMedia('(prefers-reduced-motion: reduce)').matches,E=Math.E,mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const LV=[['stone','바둑돌로 수 나타내기'],['add','덧셈'],['sub','뺄셈'],['rule','빼기를 더하기로'],['make','직접 해 보기'],['quiz','확인 문제']];
+/* 색의 뜻: --o 내 추측, --t 어림값, --j 인수, --h 기하평균 */
+const cs=(k,t)=>`<span style="color:var(--${k})">${t}</span>`,fr=(a,b)=>`<span class="f"><i>${a}</i><i>${b}</i></span>`,nw=t=>`<span class="nw">${t}</span>`;
+let lv=0,run=0,ac,snd=load('int-snd',true),W=600,H=400,sm=false,redraw=()=>{};
+const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}};
+const beep=(f,d=.12,at=0)=>{if(!snd||!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)};
+const good=()=>{[660,880].forEach((f,i)=>beep(f,.16,i*.1));confetti(28)},win=()=>{[523,659,784,1047].forEach((f,i)=>beep(f,.22,i*.09));confetti(90)},lose=()=>[300,230].forEach((f,i)=>beep(f,.22,i*.14));
+const sndBtn=()=>`<button id="snd">소리 ${snd?'켬':'끔'}</button>`,wireSnd=()=>{$('snd').onclick=()=>{snd=!snd;save('int-snd',snd);$('snd').textContent='소리 '+(snd?'켬':'끔');au();beep(660)}};
+const say=(h,c='')=>{$('msg').className='msg '+c;$('msg').innerHTML=h},foot=(b='<button id="rs">처음부터</button>')=>`<div class="row">${b}${sndBtn()}</div>`;
+const nav=()=>$('nav').innerHTML=LV.map(([h,n],i)=>`<a href="#${h}"${i===lv?' aria-current="page"':''}>${i+1}. ${n}</a>`).join('');
+const size=()=>{const b=$('board');if(!b)return;W=b.clientWidth||340;H=b.clientHeight||280;sm=W<480;b.setAttribute('viewBox',`0 0 ${W} ${H}`)};
+const page=(label,side)=>{$('main').innerHTML=`<div><svg id="board" role="img" aria-label="${label}"></svg></div><div class="side">${side}</div>`;wireSnd();size()};
+const tx=(x,y,t,o={})=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${o.s||(sm?14:17)}" text-anchor="${o.a||'middle'}" style="fill:${o.c||'var(--ink)'}">${t}</text>`,up=(b,e)=>`${b}<tspan dy="-.42em" font-size="74%">${e}</tspan>`;
+const dot=(x,y,r=sm?12:14)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#ffc93a" stroke="#8a5a00" stroke-width="2.5"/>`,ln=(p,q,c,w=2,d='')=>`<path d="M${p}L${q}" style="stroke:${c}" stroke-width="${w}" stroke-linecap="round" ${d?`stroke-dasharray="${d}"`:''}/>`;
+/* 좌표 상자 */
+function box(x0,x1,y0,y1){const l=sm?34:52,r=sm?14:26,t=sm?14:22,b=sm?28:38,X=x=>l+(W-l-r)*(x-x0)/(x1-x0),Y=y=>t+(H-t-b)*(y1-y)/(y1-y0);return{X,Y,x0,x1,y0,y1,l,r,t,b,ix:p=>x0+(p-l)/(W-l-r)*(x1-x0),
+ curve:(f,c,w=4,a=x0,z=x1,d='')=>{const s=[];for(let i=0;i<=120;i++){const x=a+(z-a)*i/120,y=f(x);if(y<=y1+(y1-y0)*.2&&y>=y0-(y1-y0)*.2)s.push((s.length?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1))}return`<path d="${s.join('')}" fill="none" style="stroke:${c}" stroke-width="${w}" stroke-linecap="round" ${d?`stroke-dasharray="${d}"`:''}/>`},
+ grid:(xs,ys,fx=v=>v<0?'−'+-v:v,fy=v=>v<0?'−'+-v:v)=>xs.map(v=>ln([X(v),Y(y1)],[X(v),Y(y0)],'var(--gr)',1)+tx(X(v),Y(Math.max(0,y0))+(sm?17:21),fx(v),{s:sm?12:14,c:'var(--ax)'})).join('')+ys.map(v=>ln([X(x0),Y(v)],[X(x1),Y(v)],'var(--gr)',1)+tx(X(Math.max(x0,Math.min(0,x1)))-6,Y(v)+5,fy(v),{s:sm?12:14,c:'var(--ax)',a:'end'})).join('')}}
+const clip=s=>`<clipPath id="cp"><rect width="${W}" height="${H}" rx="15"/></clipPath><g clip-path="url(#cp)">${s}</g>`;
+function drag(mv,near=()=>true){const b=$('board'),at=e=>{const r=b.getBoundingClientRect();return[e.clientX-r.left-3,e.clientY-r.top-3]};let on=false;b.onpointerdown=e=>{const p=at(e);if(e.button||!near(p))return;on=true;au();b.setPointerCapture(e.pointerId);mv(p)};b.onpointermove=e=>{const p=at(e);if(on)mv(p);else b.style.cursor=near(p)?'grab':''};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>on=false;b.addEventListener('touchstart',e=>{if(on)e.preventDefault()},{passive:false})}
+const josa=(v,a,b)=>'013678'.includes(String(v).slice(-1))?a:b,clamp=(a,v,b)=>Math.max(a,Math.min(b,v));
+
+const tween=async(ms,f)=>{const id=run,t0=performance.now();return new Promise(r=>{const s=t=>{if(id!==run)return r(false);const u=still?1:clamp(0,(t-t0)/ms,1);f(u);u<1?requestAnimationFrame(s):r(true)};requestAnimationFrame(s)})},ease=u=>1-(1-u)**3,wait=ms=>new Promise(r=>setTimeout(r,still?0:ms));
+/* 보기 고르기: opts[0]이 정답 */
+function choose(opts,hint,ok){const o=$('op');o.hidden=false;o.className='opt';o.innerHTML=mix(opts.map((_,i)=>i)).map(i=>`<button data-i="${i}">${opts[i]}</button>`).join('');o.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;au();if(+b.dataset.i){b.disabled=true;b.className='x';lose();return say(`<b>다시 생각해 봐요</b><small>${hint}</small>`,'no')}o.hidden=true;good();ok()}}
+const more=(t,f)=>{$('mo').hidden=false;$('mo').disabled=false;$('mo').innerHTML=t;$('mo').onclick=()=>{au();beep(520);f()}};
+const r1=v=>Math.round(v*10)/10,num=v=>{const t=r1(v);return(t<0?'−':'')+Math.abs(t).toLocaleString('ko-KR')};
+const tap=f=>{const b=$('board');b.onclick=e=>{const r=b.getBoundingClientRect();f(e.clientX-r.left-3,e.clientY-r.top-3)}};
+function confetti(n=40){if(still)return;const c=document.createElement('canvas'),x=c.getContext('2d'),W0=innerWidth,H0=innerHeight,dp=Math.min(2,devicePixelRatio||1);c.width=W0*dp;c.height=H0*dp;Object.assign(c.style,{position:'fixed',inset:0,width:'100%',height:'100%',pointerEvents:'none',zIndex:50});document.body.appendChild(c);x.scale(dp,dp);
+ const b=$('board')?.getBoundingClientRect()||{left:W0/2,top:H0/3,width:0,height:0},P=Array.from({length:n},()=>({x:b.left+b.width*(.2+.6*Math.random()),y:b.top+b.height*.35,vx:(Math.random()-.5)*9,vy:-5-Math.random()*8,r:Math.random()*6.28,vr:(Math.random()-.5)*.4,s:5+Math.random()*6,c:PAL[Math.floor(Math.random()*PAL.length)]})),t0=performance.now();
+ const f=t=>{const k=(t-t0)/1400;x.clearRect(0,0,W0,H0);P.forEach(p=>{p.vy+=.32;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.globalAlpha=Math.max(0,1-k);x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);x.restore()});k<1?requestAnimationFrame(f):c.remove()};requestAnimationFrame(f)}
+const PAL=['#ffffff','#222222','#f59f00','#e8590c','#2f9e44','#1f6feb','#d6336c','#ffd43b'];
+/* ---------- 공통 ---------- */
+const slp=ms=>new Promise(r=>setTimeout(r,still?Math.min(ms,30):ms));
+const fx=v=>v.toFixed(1),sg=v=>v>0?1:v<0?-1:0;
+const fmt=v=>v>0?`+${v}`:v<0?`−${-v}`:'0',pf=v=>`(${fmt(v)})`;
+const col=c=>c>0?'빨간':'파란';
+
+/* ---------- 바둑돌 엔진 ---------- */
+const BD={st:[],id:0,busy:false,eq:''};
+const colsFor=()=>{const L=BD.st.filter(s=>!s.gone),m=Math.max(1,L.filter(s=>s.c>0).length,L.filter(s=>s.c<0).length);return clamp(6,Math.ceil(m/2),10)};
+const spFor=c=>Math.min((W-(sm?16:44))/(c+3),(H-(sm?14:28))/7.1,sm?52:80);
+const geo=()=>{const sp=BD.sp||spFor(colsFor());return{sp,r:sp*.44,cy:H/2+sp*.6,cols:BD.cols||colsFor()}};
+function relayout(){const cols=colsFor(),sp=spFor(cols),cy=H/2+sp*.6;BD.tsp=sp;BD.cols=cols;let w=0,b=0;const L=BD.st.filter(s=>!s.gone),m=Math.min(cols,Math.max(1,L.filter(s=>s.c>0).length,L.filter(s=>s.c<0).length));for(const s of BD.st){if(s.gone)continue;const k=s.c>0?w++:b++,row=Math.floor(k/cols),cl=k%cols;s.tx=W/2+(cl-(m-1)/2)*sp;s.ty=s.c>0?cy-sp*.72-row*sp:cy+sp*.72+row*sp}}
+const cnt=c=>BD.st.filter(s=>!s.gone&&s.c===c).length,val=()=>cnt(1)-cnt(-1);
+/* 삼베 주머니 그림 */
+function pouch(sp,cy,nc){const cx=W/2,hw=nc*sp/2+sp*.7,bw=hw,nw=hw*.6,yN=cy-sp*2.3,yT=yN-sp*.75,y1=cy+sp*2.5,P=(x,y)=>`${fx(x)} ${fx(y)}`;
+ const body=`M${P(cx-nw,yN)}C${P(cx-nw-sp*.35,yN+sp*.3)} ${P(cx-bw+sp*.05,yN+sp*.55)} ${P(cx-bw,yN+sp*1.3)}L${P(cx-bw-sp*.2,y1-sp*.55)}Q${P(cx-bw-sp*.22,y1+sp*.12)} ${P(cx-bw+sp*.45,y1+sp*.12)}L${P(cx+bw-sp*.45,y1+sp*.12)}Q${P(cx+bw+sp*.22,y1+sp*.12)} ${P(cx+bw+sp*.2,y1-sp*.55)}L${P(cx+bw,yN+sp*1.3)}C${P(cx+bw-sp*.05,yN+sp*.55)} ${P(cx+nw+sp*.35,yN+sp*.3)} ${P(cx+nw,yN)}Z`;
+ const g=Math.max(3,sp*.07);
+ let s=`<defs><linearGradient id="fab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcb878"/><stop offset=".55" stop-color="#d1a862"/><stop offset="1" stop-color="#c39553"/></linearGradient><radialGradient id="shine" cx=".35" cy=".35" r=".65"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><pattern id="weave" width="${fx(g)}" height="${fx(g)}" patternUnits="userSpaceOnUse"><path d="M0 ${fx(g/2)}H${fx(g)}" stroke="#8a6230" stroke-width="${fx(g*.38)}" opacity=".18"/><path d="M${fx(g/2)} 0V${fx(g)}" stroke="#fff3d6" stroke-width="${fx(g*.3)}" opacity=".18"/></pattern></defs>`;
+ s+=`<ellipse cx="${fx(cx)}" cy="${fx(y1+sp*.35)}" rx="${fx(bw*.98)}" ry="${fx(sp*.22)}" fill="#5c4320" opacity=".18"/>`;
+ s+=`<path d="${body}" fill="url(#fab)" stroke="#a87b3d" stroke-width="1.6"/><path d="${body}" fill="url(#weave)"/><path d="${body}" fill="url(#shine)"/>`;
+ /* 오므린 윗부분 */
+ const n=Math.max(6,Math.round(nw*2/(sp*.55))),fw=nw*1.25;let rf=`M${P(cx-nw,yN)}`;for(let k=0;k<n;k++){const xa=cx-fw+2*fw*k/n,xb=cx-fw+2*fw*(k+1)/n,h=sp*(.95+.3*((k*7)%3)/2),bx=k===n-1?cx+nw:null;rf+=`C${P(xa-sp*.12,yN-h)} ${P(xb+sp*.12,yN-h)} ${P(k===n-1?cx+nw:xb,k===n-1?yN:yN-h*.42)}`}
+ s+=`<path d="${rf}Z" fill="#d6b06c" stroke="#a87b3d" stroke-width="1.4" stroke-linejoin="round"/><path d="${rf}Z" fill="url(#weave)"/>`;
+ for(let k=1;k<n;k++){const x=cx-nw+2*nw*k/n,xt=cx-fw+2*fw*k/n;s+=`<path d="M${P(x,yN)}Q${P((x+xt)/2+sp*.05,yN-sp*.3)} ${P(xt,yN-sp*.45)}" fill="none" stroke="#9a6f34" stroke-opacity=".55" stroke-width="1.2"/>`}
+ /* 목 아래 잔주름 */
+ for(let k=-2;k<=2;k++){if(!k)continue;const x=cx+k*nw*.38;s+=`<path d="M${P(x,yN+sp*.25)}q${fx(k*sp*.12)} ${fx(sp*.35)} ${fx(k*sp*.2)} ${fx(sp*.7)}" fill="none" stroke="#9a6f34" stroke-opacity=".35" stroke-width="1.4" stroke-linecap="round"/>`}
+ /* 끈: 목을 두르고 양옆으로 늘어진 면끈, 나무 구슬, 풀린 끝 */
+ const cw=Math.max(3,sp*.1);s+=`<path d="M${P(cx-nw-sp*.05,yN+sp*.12)}Q${P(cx,yN+sp*.32)} ${P(cx+nw+sp*.05,yN+sp*.12)}" fill="none" stroke="#efe2c4" stroke-width="${fx(cw)}" stroke-linecap="round"/><path d="M${P(cx-nw-sp*.05,yN+sp*.12)}Q${P(cx,yN+sp*.32)} ${P(cx+nw+sp*.05,yN+sp*.12)}" fill="none" stroke="#c8b48a" stroke-width="1" stroke-dasharray="2 3"/>`;
+ for(const d of[-1,1]){const sx=cx+d*(nw+sp*.05),ex=cx+d*(bw+sp*.55),ey=cy+sp*1.35,bead=[cx+d*(bw+sp*.5),cy+sp*.8];
+  s+=`<path d="M${P(sx,yN+sp*.12)}C${P(sx+d*sp*.9,yN+sp*.2)} ${P(ex,cy-sp*1.2)} ${P(ex-d*sp*.05,ey)}" fill="none" stroke="#efe2c4" stroke-width="${fx(cw)}" stroke-linecap="round"/><path d="M${P(sx,yN+sp*.12)}C${P(sx+d*sp*.9,yN+sp*.2)} ${P(ex,cy-sp*1.2)} ${P(ex-d*sp*.05,ey)}" fill="none" stroke="#c8b48a" stroke-width="1" stroke-dasharray="2 3"/>`;
+  s+=`<ellipse cx="${fx(bead[0])}" cy="${fx(bead[1])}" rx="${fx(sp*.2)}" ry="${fx(sp*.17)}" fill="#a0612b" stroke="#6b3d16" stroke-width="1.2"/><path d="M${P(bead[0]-sp*.17,bead[1])}h${fx(sp*.34)}" stroke="#6b3d16" stroke-width="1" opacity=".5"/>`;
+  for(const t of[-1,0,1])s+=`<path d="M${P(ex-d*sp*.05,ey)}l${fx(t*sp*.12)} ${fx(sp*.38)}" stroke="#efe2c4" stroke-width="${fx(Math.max(1.5,sp*.045))}" stroke-linecap="round"/>`}
+ /* 가운데 바느질 선 */
+ s+=`<path d="M${P(cx-bw*.95,cy)}H${fx(cx+bw*.95)}" fill="none" stroke="#7a5527" stroke-opacity=".45" stroke-width="1.6" stroke-dasharray="7 6"/>`;
+ return s}
+function drawE(extra=''){const{r,sp,cy}=geo();let s=`<defs><radialGradient id="gw" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffa8a8"/><stop offset=".55" stop-color="#e03131"/><stop offset="1" stop-color="#9b1414"/></radialGradient><radialGradient id="gb" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#a5d8ff"/><stop offset=".55" stop-color="#1c7ed6"/><stop offset="1" stop-color="#0b3f78"/></radialGradient></defs>`;
+ s+=pouch(sp,cy,geo().cols);
+ const lw=sm?10:14;s+=tx(sm?8:14,sm?18:26,`빨간 돌 ${cnt(1)}개`,{s:sm?13:16,c:'#c92a2a',a:'start'})+tx(sm?8:14,sm?36:50,`파란 돌 ${cnt(-1)}개`,{s:sm?13:16,c:'#1864ab',a:'start'});
+ s+=tx(W-(sm?10:16),sm?30:40,`= ${fmt(val())}`,{s:sm?22:30,c:'#3b2a10',a:'end'});
+ for(const a of BD.st)if(a.mate!=null&&!a.gone&&a.c>0){const b=BD.st.find(x=>x.id===a.mate);if(b&&!b.gone)s+=`<path d="M${fx(a.x)} ${fx(a.y)}L${fx(b.x)} ${fx(b.y)}" stroke="${a.link?'#e03131':'#2f9e44'}" stroke-width="${a.link?4:3}" stroke-dasharray="${a.link?'':'5 4'}" stroke-linecap="round" opacity="${Math.min(a.o,b.o)}"/>`}
+ for(const a of BD.st){if(a.o<=0.01)continue;const R=r*a.sc;s+=`<g transform="translate(${fx(a.x)} ${fx(a.y)})" opacity="${a.o.toFixed(2)}"><ellipse cx="${fx(R*.12)}" cy="${fx(R*.18)}" rx="${fx(R)}" ry="${fx(R*.95)}" fill="#000" opacity=".22"/><circle r="${fx(R)}" fill="url(#${a.c>0?'gw':'gb'})" stroke="${a.c>0?'#8f1010':'#0a3566'}" stroke-width="1"/>${R>8?`<path d="M${fx(-R*.32)} 0H${fx(R*.32)}${a.c>0?`M0 ${fx(-R*.32)}V${fx(R*.32)}`:''}" stroke="#fff" stroke-opacity=".9" stroke-width="${fx(Math.max(1.5,R*.11))}" stroke-linecap="round"/>`:''}</g>`}
+ $('board').innerHTML=clip(s+extra);if($('eq'))$('eq').innerHTML=BD.eq}
+async function move(ms=520){const my=run,A=BD.st.map(s=>[s,s.x,s.y]),s0=BD.sp||BD.tsp,s1=BD.tsp||s0;await tween(still?1:ms,u=>{if(my!==run)return;const e=ease(u);BD.sp=s0+(s1-s0)*e;for(const[s,x,y]of A){s.x=x+(s.tx-x)*e;s.y=y+(s.ty-y)*e}drawE()});BD.sp=s1;for(const s of BD.st){s.x=s.tx;s.y=s.ty}if(my===run)drawE()}
+const mk=(c,x,y,o={})=>({id:BD.id++,c,x,y,o:1,sc:1,...o});
+async function addSt(c,n){if(!n)return;const{r}=geo();for(let i=0;i<n;i++)BD.st.push(mk(c,W/2+(i-n/2)*r*1.2,c>0?-r*2-i*6:H+r*2+i*6));relayout();beep(c>0?660:330);await move(620)}
+async function addPairs(n){if(!n)return;const{r}=geo();for(let i=0;i<n;i++){const w=mk(1,-r*2-i*r*2.2,H/2-r),b=mk(-1,-r*2-i*r*2.2,H/2+r);w.mate=b.id;b.mate=w.id;BD.st.push(w,b)}relayout();beep(520);await move(760)}
+async function remove(c,n){if(!n)return;const my=run,pick=BD.st.filter(s=>!s.gone&&s.c===c).slice(-n),{r}=geo();pick.forEach((s,i)=>{s.gone=true;s.tx=W+r*3+i*4;s.ty=s.y-r*2});beep(440);
+ const A=pick.map(s=>[s,s.x,s.y]);await tween(still?1:650,u=>{if(my!==run)return;const e=ease(u);for(const[s,x,y]of A){s.x=x+(s.tx-x)*e;s.y=y+(s.ty-y)*e;s.o=1-u}drawE()});
+ BD.st=BD.st.filter(s=>!s.gone);BD.st.forEach(s=>{if(s.mate!=null&&!BD.st.some(t=>t.id===s.mate))s.mate=null});relayout();await move(420)}
+async function pairOff(){const my=run,ws=BD.st.filter(s=>s.c>0),bs=BD.st.filter(s=>s.c<0),k=Math.min(ws.length,bs.length);BD.st.forEach(s=>s.mate=null);if(!k)return 0;
+ for(let i=0;i<k;i++){ws[i].mate=bs[i].id;bs[i].mate=ws[i].id;ws[i].link=bs[i].link=1}drawE();beep(560);await slp(750);if(my!==run)return k;
+ const P=[...ws.slice(0,k),...bs.slice(0,k)];await tween(still?1:520,u=>{if(my!==run)return;for(const s of P){s.o=1-u;s.sc=1-u*.6}drawE()});
+ BD.st=BD.st.filter(s=>!P.includes(s));relayout();beep(780);await move(450);return k}
+function clearE(){BD.st=[];BD.eq='';BD.sp=0;BD.cols=0;BD.sp=0;BD.cols=0;drawE()}
+const fit=()=>{relayout();BD.sp=BD.tsp;BD.st.forEach(s=>{s.x=s.tx;s.y=s.ty});drawE()};
+/* 재생 버튼을 바둑판 오른쪽 아래로 */
+const ovl=()=>{const b=$('nx'),w=$('board').parentElement;w.style.position='relative';w.appendChild(b);b.classList.add('ovl')};
+/* 0쌍 표시 지우기 */
+const unmark=()=>{BD.st.forEach(s=>s.mate=null);drawE()};
+
+/* ---------- 문제 하나를 단계별로 ---------- */
+function plan(a,op,b){const S=[],ca=sg(a),na=Math.abs(a),cb=sg(b),nb=Math.abs(b),res=op==='+'?a+b:a-b;
+ S.push({t:a?`먼저 ${pf(a)}를 놓아요. ${col(ca)} 돌 ${na}개예요.`:'먼저 0이니까 상자를 비워 둬요.',f:()=>addSt(ca,na),eq:`${pf(a)}`});
+ if(op==='+'){S.push({t:b?`${pf(b)}를 <b>더하기</b>는 ${col(cb)} 돌 ${nb}개를 <b>넣는</b> 거예요.`:'0을 더하니 넣을 돌이 없어요.',f:()=>addSt(cb,nb),eq:`${pf(a)} + ${pf(b)}`})}
+ else{const have=ca===cb?na:0,lack=Math.max(0,nb-have);
+  if(b&&lack)S.push({t:`${pf(b)}를 <b>빼기</b>는 ${col(cb)} 돌 ${nb}개를 <b>꺼내는</b> 거예요. 그런데 ${col(cb)} 돌이 ${have?have+'개뿐이에요':'하나도 없어요'}! 그래서 빨간 돌과 파란 돌을 한 쌍씩 <b>${lack}쌍</b> 넣어요. 한 쌍은 (+1) + (−1) = 0이라서 넣어도 수는 ${fmt(a)} 그대로예요.`,f:async()=>{await addPairs(lack)},eq:`${pf(a)} − ${pf(b)}`,pair:lack});
+  S.push({t:b?`이제 ${col(cb)} 돌 ${nb}개를 꺼내요.`:'0을 빼니 꺼낼 돌이 없어요.',f:async()=>{unmark();await remove(cb,nb)},eq:`${pf(a)} − ${pf(b)}`})}
+ const sym=op==='+'?'+':'−',w=()=>cnt(1),k=()=>cnt(-1);
+ S.push({ask:1,res,t:'남은 돌에서 빨간 돌과 파란 돌을 짝 지어 없애면, 무엇이 남을까요?'});
+ S.push({t:'',f:async()=>{const n=await pairOff();S.paired=n},eq:`${pf(a)} ${sym} ${pf(b)}`});
+ S.push({fin:1,res,eq:`${pf(a)} ${sym} ${pf(b)} = <span class="r">${fmt(res)}</span>`});
+ return S}
+const optsFor=(a,op,b,res)=>{const c=[res,-res,op==='+'?a-b:a+b,Math.abs(a)+Math.abs(b),res+(res>=0?2:-2)].map(v=>v===0?0:v);const u=[];for(const v of c)if(!u.includes(v))u.push(v);return u.slice(0,4).map(fmt)};
+/* 플레이어: 다음 버튼으로 한 단계씩, auto면 저절로 */
+function player(a,op,b,{onDone,auto=false,ask=true}={}){const S=plan(a,op,b),my=run;let i=0;clearE();BD.eq='';drawE();
+ const nx=async()=>{if(my!==run||BD.busy)return;const s=S[i++];if(!s)return;BD.busy=true;$('nx').disabled=true;
+  if(s.ask){if(!ask||auto){BD.busy=false;return nx()}
+   say(`<b>${s.t}</b><small>빨간 돌 ${cnt(1)}개, 파란 돌 ${cnt(-1)}개가 남았어요.</small>`);$('nx').hidden=true;
+   choose(optsFor(a,op,b,s.res),'빨간 돌과 파란 돌을 한 쌍씩 지워 보세요. 더 많은 쪽이 남아요.',()=>{good();$('nx').hidden=false;BD.busy=false;nx()});return}
+  if(s.fin){BD.eq=s.eq;drawE();const w=cnt(1),k=cnt(-1);say(`<b>${BD.eq.replace(/<[^>]+>/g,'')}</b><small>${s.res?`${col(sg(s.res))} 돌 ${Math.abs(s.res)}개가 남았으니 답은 ${fmt(s.res)}예요.`:'돌이 하나도 남지 않았으니 답은 0이에요.'}${S.paired?` (짝 지어 없앤 0쌍: ${S.paired}쌍)`:''}</small>`,'ok');win();BD.busy=false;$('nx').hidden=true;onDone&&onDone(s.res);return}
+  if(s.eq)BD.eq=s.eq;if(s.t)say(`<b>${i}단계</b><small>${s.t}</small>`);await s.f();if(my!==run)return;BD.busy=false;$('nx').disabled=false;$('nx').textContent=S[i]&&S[i].fin?'결과 보기 ▶':'다음 ▶';
+  if(auto){await slp(s.pair?1400:900);if(my===run)nx()}};
+ $('nx').hidden=false;$('nx').disabled=false;$('nx').textContent='시작 ▶';$('nx').onclick=()=>{au();nx()};
+ if(auto)nx();return nx}
+const chips=(id,L)=>`<div class="chips" id="${id}" role="group" aria-label="문제 고르기">${L.map((p,i)=>`<button data-i="${i}">${pf(p[0])} ${p[1]} ${pf(p[2])}</button>`).join('')}</div>`;
+
+/* ---------- 1. 바둑돌로 수 나타내기 ---------- */
+let A1;
+const T1=[{g:3,t:'<b>+3</b>을 만들어 보세요',ok:()=>val()===3,h:'빨간 돌 하나가 +1이에요.'},{g:-4,t:'<b>−4</b>를 만들어 보세요',ok:()=>val()===-4,h:'파란 돌 하나가 −1이에요.'},
+ {g:3,t:'이번엔 <b>돌 7개</b>를 써서 <b>+3</b>을 만들어 보세요',ok:()=>val()===3&&BD.st.length===7,h:'빨간 돌만으로는 7개가 안 돼요. 파란 돌도 섞어 보세요. 빨간 돌 한 개와 파란 돌 한 개는 서로 지워져요.'},
+ {g:0,t:'돌을 <b>4개 이상</b> 써서 <b>0</b>을 만들어 보세요',ok:()=>val()===0&&BD.st.length>=4,h:'빨간 돌과 파란 돌의 개수가 같으면 어떻게 될까요?'}];
+function s1(){A1={k:0,done:0};BD.st=[];BD.eq='';BD.sp=0;BD.cols=0;
+ page('빨간 바둑돌과 파란 바둑돌로 정수를 나타내는 바둑판',`<div class="msg" id="msg" role="status"></div><div class="tool"><button class="wh" id="aw">● 빨간 돌 넣기 (+1)</button><button class="bk" id="ab">● 파란 돌 넣기 (−1)</button><button id="pr">짝 지어 없애기</button><button id="cl">모두 비우기</button></div><div class="opt" id="op" role="group" aria-label="답 고르기" hidden></div><button class="go" id="mo" hidden></button>${foot()}`);
+ $('rs').onclick=()=>{run++;s1()};
+ const task=()=>{const T=T1[A1.k];say(`<b>문제 ${A1.k+1}/${T1.length}. ${T.t}</b><small>버튼으로 돌을 넣어 보세요. 바둑판에 지금 나타내는 수가 보여요.</small>`)};
+ const chk=()=>{if(A1.done)return;const T=T1[A1.k];if(T.ok()){good();A1.k++;
+   if(A1.k===3){say(`<b>맞아요! 빨간 돌 5개와 파란 돌 2개도 +3이에요.</b><small>빨간 돌 한 개(+1)와 파란 돌 한 개(−1)는 합이 0이라서 짝을 지으면 서로 지워져요. '짝 지어 없애기'를 눌러 확인해 보세요. 다음 문제로 넘어가려면 상자를 비워요.</small>`,'ok');setTimeout(()=>{if(A1.k===3&&!A1.done)task()},3500);return}
+   if(A1.k>=T1.length){A1.done=1;win();say(`<b>빨간 돌과 파란 돌의 한 쌍은 0이에요!</b><small>빨간 돌 한 개와 파란 돌 한 개를 한 쌍으로 만들면 (+1) + (−1) = 0이에요. 이런 쌍을 <b>0쌍</b>이라고 부를게요. 0쌍은 얼마든지 넣거나 빼도 수가 바뀌지 않아요. 이 생각이 뺄셈에서 아주 중요하게 쓰여요.</small>`,'ok');more('덧셈 →',()=>location.hash='add');return}
+   task()}else if(Math.abs(val())>9||BD.st.length>12)say(`<b>${T1[A1.k].t}</b><small>힌트: ${T1[A1.k].h}</small>`)};
+ const go=async f=>{if(BD.busy)return;BD.busy=true;au();await f();BD.busy=false;chk()};
+ $('aw').onclick=()=>go(()=>cnt(1)<20?addSt(1,1):0);$('ab').onclick=()=>go(()=>cnt(-1)<20?addSt(-1,1):0);
+ $('pr').onclick=()=>go(async()=>{const n=await pairOff();if(!A1.done&&n)say(`<b>0쌍 ${n}개를 지웠어요</b><small>지워도 나타내는 수는 ${fmt(val())} 그대로예요. 짝을 지은 돌들의 합은 0이니까요.</small>`)});
+ $('cl').onclick=()=>{if(BD.busy)return;au();clearE();if(!A1.done&&A1.k<T1.length)task()};
+ redraw=fit;drawE();
+ say(`<b>바둑돌로 정수를 나타내요</b><small><b>빨간 돌</b> 하나는 <b>+1</b>, <b>파란 돌</b> 하나는 <b>−1</b>이에요. 빨간 돌은 위쪽, 파란 돌은 아래쪽에 놓여요. 시작해 볼까요?</small>`);setTimeout(()=>{if(!A1.k&&!BD.st.length)task()},2600);
+}
+
+/* ---------- 2. 덧셈 ---------- */
+const PA=[[3,'+',2],[-3,'+',-2],[5,'+',-3],[-4,'+',6],[2,'+',-7],[-3,'+',3]];
+const PS=[[5,'−',2],[-5,'−',-3],[3,'−',-2],[-2,'−',3],[2,'−',5],[-4,'−',-6]];
+function stepOps(P,nextH,nextL,intro,sumUp){let B={done:new Set(),cur:-1,fin:0};
+ page('바둑돌을 넣고 꺼내며 정수를 계산하는 바둑판',`<div class="msg" id="msg" role="status"></div><div class="eq" id="eq"></div>${chips('ch',P)}<button class="go" id="nx" hidden>시작 ▶</button><div class="opt" id="op" role="group" aria-label="답 고르기" hidden></div><button class="go" id="mo" hidden></button>${foot()}`);ovl();
+ const pickP=i=>{B.cur=i;document.querySelectorAll('#ch button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));$('op').hidden=true;$('mo').hidden=true;const[a,o,b]=P[i];
+  player(a,o==='+'?'+':'−',b,{onDone:()=>{B.done.add(i);document.querySelector(`#ch button[data-i="${i}"]`).classList.add('ok');if(B.done.size>=3&&!B.fin){B.fin=1;setTimeout(()=>{say(sumUp,'ok');good();more(nextL,()=>location.hash=nextH)},1800)}else if(B.fin)more(nextL,()=>location.hash=nextH)}});
+  say(`<b>${pf(a)} ${o} ${pf(b)}</b><small>'시작 ▶'을 눌러 바둑돌로 계산해 봐요.</small>`)};
+ $('ch').onclick=e=>{const b=e.target.closest('button');if(!b||BD.busy)return;au();run++;const r=run;$('rs').onclick=()=>{run++;stepOps(P,nextH,nextL,intro,sumUp)};pickP(+b.dataset.i)};
+ $('rs').onclick=()=>{run++;stepOps(P,nextH,nextL,intro,sumUp)};
+ redraw=fit;BD.st=[];BD.eq='';BD.sp=0;BD.cols=0;BD.busy=false;drawE();pickP(0);say(intro)}
+function s2(){stepOps(PA,'sub','뺄셈 →',`<b>더하기는 돌을 넣는 거예요</b><small>문제를 하나 고르고 '시작 ▶'을 눌러요. 먼저 앞의 수만큼 돌을 놓고, 더하는 수만큼 돌을 넣은 뒤, 빨간 돌과 파란 돌을 짝 지어 없애요. 문제를 <b>3개 이상</b> 풀어 보세요.</small>`,
+ `<b>덧셈의 규칙이 보이나요?</b><small><b>부호가 같으면</b> 같은 색 돌이 쌓이기만 하니 개수를 더하고 그 부호를 붙여요. 예: (−3) + (−2) = −5<br><b>부호가 다르면</b> 0쌍이 지워지고 더 많은 색이 남으니, 개수의 차에 더 많은 쪽의 부호를 붙여요. 예: (+5) + (−3) = +2</small>`)}
+
+/* ---------- 3. 뺄셈 ---------- */
+function s3(){stepOps(PS,'rule','빼기를 더하기로 →',`<b>빼기는 돌을 꺼내는 거예요</b><small>(+5) − (+2)는 빨간 돌 5개에서 2개를 꺼내면 돼요. 그런데 (+3) − (−2)는 빨간 돌만 있는데 파란 돌을 꺼내야 해요! 이럴 때는 <b>0쌍</b>을 넣어 꺼낼 돌을 만들어요. 문제를 <b>3개 이상</b> 풀어 보세요. 아래쪽 문제들을 꼭 해 보세요.</small>`,
+ `<b>모자란 돌은 0쌍으로 만들어요</b><small>꺼낼 색의 돌이 모자라면, 빨간 돌과 파란 돌을 한 쌍씩 넣어요. 0쌍은 수를 바꾸지 않으니 마음껏 넣어도 돼요. 그 다음 필요한 돌을 꺼내면, 남은 쪽 색 돌이 그만큼 <b>늘어나</b> 있어요. 그래서 (+3) − (−2) = +5처럼 빼기를 했는데 수가 커지기도 해요.</small>`)}
+
+/* ---------- 4. 빼기를 더하기로 ---------- */
+const PR=[[3,-2],[-2,3],[-4,-6],[5,2]];
+let D4;
+function s4(){D4={seen:new Set(),asked:0};BD.st=[];BD.eq='';BD.sp=0;BD.cols=0;BD.busy=false;
+ page('뺄셈과 그 결과가 같은 덧셈을 바둑돌로 비교하는 바둑판',`<div class="msg" id="msg" role="status"></div><div class="eq" id="eq"></div><div class="chips" id="ch" role="group" aria-label="문제 고르기">${PR.map((p,i)=>`<button data-i="${i}">${pf(p[0])} − ${pf(p[1])}</button>`).join('')}</div><div class="fml" id="cmp"></div><button class="go" id="nx" hidden></button><div class="opt" id="op" role="group" aria-label="답 고르기" hidden></div><button class="go" id="mo" hidden></button>${foot()}`);ovl();
+ $('rs').onclick=()=>{run++;s4()};
+ const show=async i=>{run++;const my=run,[a,b]=PR[i];document.querySelectorAll('#ch button').forEach(x=>x.classList.toggle('on',+x.dataset.i===i));$('op').hidden=true;
+  $('cmp').innerHTML=`<div>${pf(a)} − ${pf(b)} = <b>?</b></div>`;say(`<b>${pf(a)} − ${pf(b)}를 바둑돌로 계산해요</b><small>저절로 진행돼요. 잘 지켜보세요.</small>`);
+  await new Promise(res=>player(a,'−',b,{auto:true,onDone:res}));if(my!==run)return;await slp(900);if(my!==run)return;
+  $('cmp').innerHTML=`<div>${pf(a)} − ${pf(b)} = <b class="r">${fmt(a-b)}</b></div><div>${pf(a)} + ${pf(-b)} = <b>?</b></div>`;say(`<b>이번엔 ${pf(a)} + ${pf(-b)}</b><small>빼는 수 ${pf(b)}의 부호를 바꿔 더해 볼게요.</small>`);
+  await new Promise(res=>player(a,'+',-b,{auto:true,onDone:res}));if(my!==run)return;
+  $('cmp').innerHTML=`<div>${pf(a)} − ${pf(b)} = <b class="r">${fmt(a-b)}</b></div><div>${pf(a)} + ${pf(-b)} = <b class="r">${fmt(a-b)}</b></div>`;D4.seen.add(i);document.querySelector(`#ch button[data-i="${i}"]`).classList.add('ok');$('nx').hidden=true;
+  say(`<b>결과가 같아요!</b><small>${b<0?`파란 돌 ${-b}개를 꺼내는 것`:`빨간 돌 ${b}개를 꺼내는 것`}과 ${b<0?`빨간 돌 ${-b}개를 넣는 것`:`파란 돌 ${b}개를 넣는 것`}은 바둑판에 같은 결과를 남겨요. 다른 문제도 비교해 보세요.</small>`,'ok');
+  if(D4.seen.size>=2&&!D4.asked){D4.asked=1;setTimeout(()=>{if(my!==run)return;say(`<b>규칙을 찾았나요?</b><small>(−7) − (+4)와 결과가 같은 덧셈은 무엇일까요?</small>`);
+   choose(['(−7) + (−4)','(−7) + (+4)','(+7) + (−4)','(+7) + (+4)'],'빼는 수의 부호를 바꾸어 더해 보세요.',()=>{good();win();say(`<b>맞아요! 빼기는 '부호를 바꾼 수'를 더하는 것과 같아요.</b><small>a − b = a + (−b). 빼는 수 b의 색 돌을 꺼내는 것은 반대 색 돌을 넣는 것과 같은 결과예요. 그래서 모든 뺄셈은 덧셈으로 바꾸어 계산할 수 있어요.</small>`,'ok');more('직접 해 보기 →',()=>location.hash='make')})},2200)}};
+ $('ch').onclick=e=>{const b=e.target.closest('button');if(!b)return;au();show(+b.dataset.i)};
+ redraw=fit;drawE();
+ say(`<b>빼기와 더하기를 비교해 봐요</b><small>뺄셈 문제를 하나 고르면, 바둑돌로 뺄셈을 한 뒤 빼는 수의 부호를 바꾼 덧셈도 바로 해 볼게요. 두 결과를 비교해 보세요.</small>`);
+}
+
+/* ---------- 5. 직접 해 보기 ---------- */
+let F5;
+function s5(){F5={a:-3,op:'−',b:-5,n:0};BD.st=[];BD.eq='';BD.sp=0;BD.cols=0;BD.busy=false;
+ page('직접 고른 두 정수의 덧셈과 뺄셈을 바둑돌로 계산하는 바둑판',`<div class="msg" id="msg" role="status"></div><div class="stp"><span class="sp"><button data-k="a" data-d="-1" aria-label="앞의 수 줄이기">−</button><b id="av"></b><button data-k="a" data-d="1" aria-label="앞의 수 늘리기">+</button></span><button class="op" id="o" aria-label="덧셈 뺄셈 바꾸기"></button><span class="sp"><button data-k="b" data-d="-1" aria-label="뒤의 수 줄이기">−</button><b id="bv"></b><button data-k="b" data-d="1" aria-label="뒤의 수 늘리기">+</button></span></div><div class="eq" id="eq"></div><button class="go" id="nx" hidden>시작 ▶</button><button id="pl" class="go">이 문제로 시작</button><div class="opt" id="op" role="group" aria-label="답 고르기" hidden></div><button class="go" id="mo" hidden></button>${foot()}`);ovl();
+ $('rs').onclick=()=>{run++;s5()};
+ const sync=()=>{$('av').textContent=pf(F5.a);$('bv').textContent=pf(F5.b);$('o').textContent=F5.op};
+ document.querySelector('.stp').onclick=e=>{const b=e.target.closest('button');if(!b||BD.busy)return;au();if(b.id==='o')F5.op=F5.op==='+'?'−':'+';else{const k=b.dataset.k;F5[k]=clamp(-9,F5[k]+ +b.dataset.d,9)}sync()};
+ $('pl').onclick=()=>{if(BD.busy)return;au();run++;$('rs').onclick=()=>{run++;s5()};$('op').hidden=true;$('mo').hidden=true;const{a,op,b}=F5;
+  player(a,op==='+'?'+':'−',b,{onDone:()=>{F5.n++;if(F5.n===2){good();more('확인 문제 →',()=>location.hash='quiz')}else if(F5.n>2)more('확인 문제 →',()=>location.hash='quiz')}});say(`<b>${pf(a)} ${op} ${pf(b)}</b><small>'시작 ▶'을 눌러 한 단계씩 진행해요. 답을 먼저 예상해 보세요.</small>`)};
+ sync();redraw=fit;drawE();
+ say(`<b>문제를 직접 만들어 바둑돌로 풀어 봐요</b><small>앞의 수, 덧셈·뺄셈, 뒤의 수를 −9부터 +9까지 골라요. 가운데 기호를 누르면 + 와 − 가 바뀌어요. 0쌍이 많이 필요한 문제도 만들어 보세요. 예: (−3) − (−5)</small>`);
+}
+
+/* ---------- 확인 문제 ---------- */
+const Q=[
+ ['빨간 돌 1개를 +1, 파란 돌 1개를 −1이라고 할 때, 빨간 돌 2개와 파란 돌 5개가 나타내는 수는?',['−3','+3','+7','−7'],'빨간 돌 2개와 파란 돌 2개가 짝 지어 지워지고 파란 돌 3개가 남으니 −3이에요.','빨간 돌과 파란 돌을 한 쌍씩 지워 보세요.'],
+ ['빨간 돌 한 개와 파란 돌 한 개로 이루어진 한 쌍이 나타내는 수는?',['0','+1','−1','+2'],'(+1) + (−1) = 0이에요. 그래서 0쌍은 넣거나 빼도 수가 바뀌지 않아요.','+1과 −1을 더해 보세요.'],
+ ['(+4) + (−6)을 바둑돌로 계산할 때 마지막에 남는 돌은?',['파란 돌 2개','빨간 돌 2개','파란 돌 10개','빨간 돌 10개'],'빨간 돌 4개와 파란 돌 6개에서 4쌍이 지워지고 파란 돌 2개가 남아요. 답은 −2예요.','어느 색 돌이 더 많은가요?'],
+ ['(+2) − (−3)을 바둑돌로 계산하려고 해요. 빨간 돌 2개만 있는데 파란 돌 3개를 꺼내야 해요. 어떻게 하면 될까요?',['빨간 돌과 파란 돌을 한 쌍씩 3쌍 넣은 뒤 파란 돌 3개를 꺼낸다','빨간 돌 3개를 꺼낸다','파란 돌 3개만 새로 넣는다','계산할 수 없다'],'0쌍 3개를 넣어도 수는 +2 그대로예요. 그 다음 파란 돌 3개를 꺼내면 빨간 돌 5개가 남아 +5가 돼요.','넣어도 수가 바뀌지 않는 돌 묶음은 무엇일까요?'],
+ ['(+2) − (−3)의 값은?',['+5','−1','+1','−5'],'0쌍 3개를 넣고 파란 돌 3개를 꺼내면 빨간 돌 5개가 남아요. (+2) + (+3) = +5와 같아요.','앞 문제의 바둑돌 계산을 떠올려 보세요.'],
+ ['(−5) − (+2)와 결과가 같은 식은?',['(−5) + (−2)','(−5) + (+2)','(+5) + (−2)','(+5) − (−2)'],'빼기는 부호를 바꾼 수를 더하는 것과 같아요. (−5) − (+2) = (−5) + (−2) = −7이에요.','빼는 수의 부호를 바꾸어 더해 보세요.'],
+ ['(−3) − (−3)의 값은?',['0','−6','+6','−3'],'파란 돌 3개에서 파란 돌 3개를 꺼내면 아무것도 남지 않아요. 답은 0이에요.','파란 돌 3개에서 파란 돌 3개를 꺼내 보세요.']];
+let Z;
+const dots=()=>Q.map((_,i)=>Z.d[i]?`<i class="${Z.d[i]===2?'so':''}">★</i>`:'★').join('');
+function sq(){Z={i:0,d:[]};redraw=()=>{};ask()}
+function ask(){const[q,o,w,h]=Q[Z.i];let miss=0;$('main').innerHTML=`<div class="quiz"><div class="dots" role="img" aria-label="${Q.length}문제 중 ${Z.i+1}번째">${dots()}</div><div class="qq">${q}</div><div class="ans">${mix(o.map((_,i)=>i)).map(i=>`<button data-i="${i}">${o[i]}</button>`).join('')}</div><div class="msg" id="msg" role="status"><small>하나를 골라 보세요.</small></div><button class="go" id="nx" hidden>${Z.i<Q.length-1?'다음 문제':'결과 보기'}</button></div>`;
+ document.querySelector('.ans').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;au();if(+b.dataset.i){miss++;b.className='x';b.disabled=true;lose();return say(`<b>다시 생각해 봐요</b><small>${h}</small>`,'no')}b.className='o';document.querySelectorAll('.ans button').forEach(x=>x.disabled=true);good();Z.d.push(miss?2:1);document.querySelector('.dots').innerHTML=dots();say(`<b>맞아요!</b><small>${w}</small>`,'ok');$('nx').hidden=false;$('nx').focus({preventScroll:true})};
+ $('nx').onclick=()=>{if(++Z.i<Q.length)return ask();win();const g=Z.d.filter(x=>x===1).length;$('main').innerHTML=`<div class="fin"><div class="dots big">${dots()}</div><h2>${Q.length}문제 중 ${g}문제를 한 번에 맞혔어요!</h2><p>빨간 돌 하나는 +1, 파란 돌 하나는 −1이에요. 빨간 돌과 파란 돌 한 쌍은 0이에요. 더하기는 돌을 넣고, 빼기는 돌을 꺼내요. 꺼낼 돌이 모자라면 0쌍을 넣어서 꺼내요.</p><div class="row"><button class="go" id="a1">다시 풀기</button><button class="go b" id="a2">처음 화면으로</button></div></div>`;$('a1').onclick=sq;$('a2').onclick=()=>location.hash='stone'}}
+
+const start=i=>{lv=i;run++;nav();scrollTo(0,0);[s1,s2,s3,s4,s5,sq][i]()},route=()=>start(Math.max(0,LV.findIndex(l=>'#'+l[0]===location.hash)));
+addEventListener('hashchange',route);addEventListener('resize',()=>{if($('board')){size();redraw()}});route();
+}
+</script>
+
+<footer id="sm-home-space" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 72px 14px 20px;font-size:15px;font-weight:700;line-height:1.4;text-align:center"><style>#sm-home-space>.sm-c{text-align:left}#sm-home-space>.sm-upd{text-align:right;font-style:italic;font-weight:500;font-size:13px;opacity:.72;white-space:nowrap}</style><span class="sm-c">© 2026 springmk</span><i class="sm-upd">updated 2026-12-24</i></footer>
+<a id="sm-home" href="https://springmk.net" aria-label="springmk 대문으로 가기" title="대문으로">
+<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
+</a>
+<style>
+#sm-home{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:2147483000;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#fffdf7;color:#1d2a22;border:1.5px solid rgb(29 42 34/.18);box-shadow:0 4px 14px -4px rgb(0 0 0/.35);text-decoration:none;transition:transform .15s,background .15s}
+#sm-home:hover{transform:scale(1.08);background:#2f7d4f;color:#fff}
+#sm-home:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+@media print{#sm-home{display:none}}
+@media (prefers-reduced-motion:reduce){#sm-home{transition:none}}
+</style>
+<style>@media(max-width:800px){body{position:relative}#sm-home{position:absolute!important}}</style>
+</body>
+</html>
