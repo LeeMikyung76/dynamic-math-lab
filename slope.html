@@ -21,7 +21,7 @@
 <meta property="og:image:alt" content="만지는 수학 실험실 — 수학을 실험해봐!">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="밤하늘 좌표평면에서 점 A를 지나는 빛의 직선을 돌려 직선 밖의 별 B를 비추는 기울기 학습 게임. 기울기를 분수로 입력하면 직선이 실제로 회전하고, 틀리면 분자와 분모, 부호 실수를 짚어 준다. 양의 기울기, 음의 기울기, 분수 기울기, 수평과 수직, 좌표로 구하기 다섯 단계와 60초 순위 도전. 중학교 일차함수 수업용.">
+<meta name="claude:search" content="밤하늘 좌표평면에서 점 A를 지나는 빛의 직선을 돌려 직선 밖의 별 B를 비추는 기울기 학습 게임. 기울기를 분수로 입력하면 직선이 실제로 회전하고, 틀리면 분자와 분모, 부호 실수를 짚어 준다. 양의 정수 기울기, 음의 정수 기울기, 분수 기울기, 수평과 수직, 좌표로 구하기 다섯 단계와 60초 순위 도전. 중학교 일차함수 수업용.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600&display=swap">
 <style>
@@ -62,7 +62,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,390px);gap:10
 const $=id=>document.getElementById(id),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),one=a=>a[R(0,a.length-1)],N=v=>v<0?'−'+-v:''+v,PT=p=>`(${N(p[0])}, ${N(p[1])})`,same=(a,b)=>a[0]===b[0]&&a[1]===b[1],wait=ms=>new Promise(r=>setTimeout(r,still?Math.min(ms,250):ms));
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const LV=[{h:'s1',name:'양의 기울기'},{h:'s2',name:'음의 기울기'},{h:'s3',name:'분수 기울기'},{h:'s4',name:'수평과 수직'},{h:'s5',name:'좌표로 구하기'},{h:'time',name:'60초 도전'}],TOTAL=8;
+const LV=[{h:'s1',name:'양의 정수 기울기'},{h:'s2',name:'음의 정수 기울기'},{h:'s3',name:'분수 기울기'},{h:'s4',name:'수평과 수직'},{h:'s5',name:'좌표로 구하기'},{h:'time',name:'60초 도전'}],TOTAL=8;
 let lv=0,run=0,k=0,score=0,miss=0,tries=0,q=null,val=['',''],neg=false,slot=0,busy=true,dots=[],log={},combo=0,t0=0,left=60,timer=0,caught=0,best=load('slope-best',{});
 /* ---------- 순위 ----------
    RANK_URL에 Apps Script 웹 앱 주소(.../exec)를 넣으면 모든 기기의 점수가 한 순위표에 모입니다. 비워 두면 이 기기 안에서만 순위를 매깁니다. */
@@ -219,7 +219,7 @@ function route(){const i=LV.findIndex(l=>'#'+l.h===location.hash);start(i<0?0:i)
 addEventListener('hashchange',route);route();
 }
 </script>
-<footer id="sm-home-space" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 72px 14px 20px;font-size:15px;font-weight:700;line-height:1.4;text-align:center"><style>#sm-home-space>.sm-c{text-align:left}#sm-home-space>.sm-upd{text-align:right;font-style:italic;font-weight:500;font-size:13px;opacity:.72;white-space:nowrap}</style><span class="sm-c">© 2026 springmk</span><i class="sm-upd">updated 2026-12-22</i></footer>
+<footer id="sm-home-space" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 72px 14px 20px;font-size:15px;font-weight:700;line-height:1.4;text-align:center"><style>#sm-home-space>.sm-c{text-align:left}#sm-home-space>.sm-upd{text-align:right;font-style:italic;font-weight:500;font-size:13px;opacity:.72;white-space:nowrap}</style><span class="sm-c">© 2026 springmk</span><i class="sm-upd">updated 2026-12-24</i></footer>
 <a id="sm-home" href="https://springmk.net" aria-label="springmk 대문으로 가기" title="대문으로">
 <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
 </a>
