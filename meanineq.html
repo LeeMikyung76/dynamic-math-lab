@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><script id="smk">/* 진행 상태 남기기: 같은 기기에서 마지막 단계·해 본 단계를 기억하고, 앱이 열려 있는 동안 단계 화면을 그대로 둔다 */
+(()=>{const K='smk:'+location.pathname.replace(/\/index\.html$/,'/'),ls={g:k=>{try{return localStorage.getItem(K+k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(K+k,v)}catch(e){}},r:k=>{try{localStorage.removeItem(K+k)}catch(e){}}};
+ if(!location.hash){const h=ls.g(':pos');if(h&&/^#[\w-]+$/.test(h))history.replaceState(null,'',location.pathname+location.search+h)}
+ addEventListener('hashchange',()=>{if(location.hash)ls.s(':pos',location.hash)});
+ let done=[];try{done=JSON.parse(ls.g(':done')||'[]')}catch(e){}
+ const cache={},main=()=>document.getElementById('main');
+ let bu=0;const S=window.SMK={allow:null,busy(ms){bu=Math.max(bu,performance.now()+(+ms||0)+150);return 0},ok:i=>!S.allow||S.allow.includes(i),
+  out(i,r){const m=main();if(performance.now()<bu){bu=0;return}if(!S.on||i==null||!m||!m.firstChild||!S.ok(i))return;const f=document.createDocumentFragment();while(m.firstChild)f.appendChild(m.firstChild);cache[i]={f,r}},
+  in(i){S.on=1;const c=cache[i],m=main();if(!c||!m)return null;delete cache[i];m.innerHTML='';m.appendChild(c.f);return c},
+  nav(){const n=document.getElementById('nav');if(!n)return;n.querySelectorAll('a[href^="#"]').forEach(a=>{if(done.includes(a.getAttribute('href'))&&!a.querySelector('.smk-ok'))a.insertAdjacentHTML('beforeend','<span class="smk-ok" aria-label="해 본 단계"> ✓</span>')})},
+  mark(h){if(!h||done.includes(h))return;done.push(h);ls.s(':done',JSON.stringify(done));S.nav()},
+  clear(){if(!confirm('이 실험의 진행 기록(마지막 단계, ✓ 표시, 하던 화면)을 지울까요?'))return;ls.r(':pos');ls.r(':done');location.replace(location.pathname+location.search)}};
+ addEventListener('DOMContentLoaded',()=>{const m=main();
+  if(m)new MutationObserver(()=>{const q=m.querySelector('.quiz,.fin');if(q?m.querySelector('.fin'):m.querySelector('.msg.ok'))S.mark(location.hash||(document.querySelector('#nav a[aria-current]')||{getAttribute:()=>''}).getAttribute('href'))}).observe(m,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+  const ft=document.getElementById('sm-home-space');if(ft&&!document.getElementById('smk-clr')){const c=ft.querySelector('.sm-c');const b=document.createElement('button');b.id='smk-clr';b.type='button';b.textContent='기록 지우기';b.onclick=S.clear;(c||ft).insertAdjacentElement(c?'afterend':'afterbegin',b)}
+  S.nav()})})();
+</script><style id="smk-css">#smk-clr{font:inherit;font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;opacity:.7;cursor:pointer;margin-left:10px;white-space:nowrap}@media(max-width:560px){#sm-home-space{flex-wrap:wrap}#smk-clr{order:3;margin:0}}#smk-clr:hover{opacity:1}.smk-ok{color:#2b8a3e;font-weight:800;margin-left:4px}nav a[aria-current] .smk-ok{color:inherit}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>평균 부등식과 코시-슈바르츠 | 만지는 수학 실험실</title>
+<meta name="description" content="정사각형 퍼즐로 산술·기하 평균 부등식을 증명하고, 합이나 곱이 일정할 때 최댓값과 최솟값을 찾아요. 두 벡터의 내적과 길이로 코시-슈바르츠 부등식을 보고, 원과 직선으로 최댓값을 구해요.">
+<link rel="canonical" href="https://lab.springmk.net/meanineq.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="만지는 수학 실험실">
+<meta property="og:title" content="평균 부등식과 코시-슈바르츠 | 만지는 수학 실험실">
+<meta property="og:description" content="정사각형 퍼즐로 산술·기하 평균 부등식을 증명하고, 합이나 곱이 일정할 때 최댓값과 최솟값을 찾아요. 두 벡터의 내적과 길이로 코시-슈바르츠 부등식을 보고, 원과 직선으로 최댓값을 구해요.">
+<meta property="og:url" content="https://lab.springmk.net/meanineq.html">
+<meta property="og:image" content="https://lab.springmk.net/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="만지는 수학 실험실 — 수학을 실험해봐!">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="평균 부등식 실험. 직사각형 네 조각 퍼즐로 (a+b)² ≥ 4ab, 곧 산술평균 ≥ 기하평균을 증명하고 등호 조건을 확인한다. 둘레가 일정한 직사각형의 최대 넓이와 x + 1/x의 최솟값을 구한다. 코시-슈바르츠 부등식을 두 벡터의 내적과 길이의 곱으로 이해하고 산술·기하 평균 부등식과의 연결을 본다. x² + y² = 1일 때 3x + 4y의 최댓값을 원과 직선의 접점으로 찾는다. 공통수학2 절대부등식. 확인 문제 포함.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--o:light-dark(#d2371d,#ff8f75);--j:light-dark(#1f5fc4,#82b4ff);--h:light-dark(#7a3fb5,#c9a0f5);--t:light-dark(#0c7a58,#4fd1a5);--dim:light-dark(#b9c4d2,#46505f);--tri:light-dark(#ffffffb0,#ffffff10);--ax:light-dark(#56697f,#9fb3c8);--w1:light-dark(#fbfdff,#142434);--w2:light-dark(#e3eff9,#0d1a27);--wl:light-dark(#9cc4da,#2c4a60);--bg:light-dark(#f6f0e4,#1a1712);--paper:light-dark(#fffdf8,#24201a);--ink:light-dark(#14213d,#e6ecf6);--mute:light-dark(#5a6680,#9aa8c0);--line:light-dark(#d5deeb,#3a3a44);--sun:#ffc93a;--ok:light-dark(#0f7a5c,#4fd1a5);--okbg:light-dark(#dff5ea,#123328);--nobg:light-dark(#ffe4db,#43231a);--sw:light-dark(#0c7a58,#4fd1a5);--st:light-dark(#b8541a,#ffac70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+button{font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;padding:0 12px;touch-action:manipulation}
+button:disabled{cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #2f6fd6;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tb{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:8px 14px;padding:8px max(3vw,12px);background:var(--bg);border-bottom:1px solid var(--line);min-height:62px}
+.tb a{flex:none;min-height:44px;display:flex;align-items:center;padding:0 13px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-size:15px;font-weight:700;white-space:nowrap}
+.tb .home{border-radius:10px}.tb b{font:600 19px "Noto Serif KR",serif}.tb nav{display:flex;gap:6px;margin-left:auto}.tb nav a{border-radius:99px}.tb nav a[aria-current]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,390px);gap:12px 22px;max-width:1180px;margin:auto;padding:14px max(3vw,12px) 0;align-items:start}
+.side{display:grid;gap:10px}.msg{border-radius:12px;background:var(--paper);border:1px solid var(--line);padding:11px 15px}.msg.ok{background:var(--okbg);border-color:transparent}.msg.no{background:var(--nobg);border-color:transparent}.msg b{font-size:17px}.msg small{display:block;font-size:15px;line-height:1.55}
+.go{border:0;background:var(--sun);color:#3d1b00;font:400 19px Jua,sans-serif;min-height:54px;box-shadow:0 4px 0 #b97900;margin-bottom:4px}.go:active{translate:0 3px;box-shadow:0 1px 0 #b97900}.go.b{background:#8fd3f4;color:#0d2c40;box-shadow:0 4px 0 #3d86ab}.go:disabled{opacity:.45}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.row{display:flex;flex-wrap:wrap;gap:7px}.row button{flex:1 1 0;min-width:max-content;padding:0 8px}.row .on{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700}
+#board{display:block;width:100%;height:calc(100svh - 96px);min-height:420px;max-height:600px;border-radius:18px;background:linear-gradient(var(--w1),var(--w2));border:3px solid var(--wl);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#board text{font-family:"Noto Sans KR",system-ui,sans-serif;font-weight:700;paint-order:stroke;stroke:var(--w1);stroke-width:4px;stroke-linejoin:round;pointer-events:none}#board .nh{stroke:none}#board *{pointer-events:none}
+.f{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.2;margin:0 3px}.f i{font-style:normal;padding:0 4px}.f>i+i{border-top:1.5px solid var(--ink)}.f u{display:block;width:34px;height:30px;border:2px dashed var(--mute);border-radius:7px;margin:3px auto;text-decoration:none}
+.rr{position:relative;display:inline-block;white-space:nowrap;padding-left:.56em;line-height:1.05}.rr>svg{position:absolute;left:0;top:0;width:.58em;height:100%;overflow:visible}.rr>.h{position:absolute;opacity:0;font-size:1px}.rr>span{display:inline-block;line-height:1.02;border-top:.085em solid;padding:.06em .1em 0 .05em}
+.rg{display:grid;gap:2px;font-weight:700;font-size:15px}.rg output{font:400 22px/1 Jua,sans-serif;color:var(--o)}.rg input{width:100%;height:40px;accent-color:#d98e00;margin:0;touch-action:pan-y}
+.row.big button{font-weight:700;font-size:19px;min-height:54px}.goal{background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:8px 14px;font-weight:700;font-size:21px;text-align:center}.goal .tv{display:inline-block;font-size:16px;margin:0 6px;white-space:nowrap}
+.t{width:100%;border-collapse:collapse;background:var(--paper);border-radius:12px;overflow:hidden;font-variant-numeric:tabular-nums;text-align:center;font-size:15px}.t th,.t td{padding:6px 2px;border-bottom:1px solid var(--line)}.t thead th{font-size:13.5px}.t td:nth-child(n+4){font-weight:700}.t .now{background:light-dark(#fff1bf,#4a3a10)}
+.nt{margin:4px 2px 0;font-size:13.5px;color:var(--mute)}.t.sp{table-layout:fixed}.t.sp tr>:first-child{width:52px}.t.sp td{padding:3px;font-weight:700}.t.sp thead th,.t.sp tbody th{font-size:16px}.t.sp button{width:100%;min-height:58px;padding:2px;font-weight:700;font-size:17px;border-style:dashed;border-width:2px;color:var(--mute)}.t.sp .ok{border-style:solid;border-color:var(--ok);background:var(--okbg);color:var(--ink)}.t.sp .on{border-color:#e0a100;box-shadow:0 0 0 2px #ffc93a}
+.vals{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.vals button{padding:2px;min-height:58px;font-weight:700;font-size:17px;background:var(--sun);color:#3d1b00;border:0;box-shadow:0 3px 0 #b97900;--ink:#3d1b00}
+.v3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.v3>div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;display:grid;gap:3px;align-content:start}.v3 b{color:var(--c);font-size:15px}.v3 output{font:400 25px/1.1 Jua,sans-serif}.v3 small{font-size:14px;min-height:38px;display:grid;place-content:center;grid-auto-flow:column;align-items:center}.v3 .bar{height:9px;border-radius:9px;background:var(--line);overflow:hidden}.v3 .bar i{display:block;height:100%;background:var(--c)}
+.in{background:var(--sun);color:#3d1b00;border:0;font:400 17px Jua,sans-serif;padding:0 16px;margin-top:6px;justify-self:start}.side .row .on{background:var(--ink)}
+.dots{letter-spacing:3px;font-size:22px;line-height:1;color:var(--line)}.dots i{font-style:normal;color:#0f9a6c}.dots .so{color:#e0a100}.dots.big{font-size:40px}
+.fin{grid-column:1/-1;width:min(100%,700px);margin:auto;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:28px 18px;text-align:center}.fin h2{font:400 clamp(24px,5vw,34px)/1.3 Jua,sans-serif;margin:8px 0}.fin p{font-weight:500}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);padding-top:9px;gap:10px}.tb{position:static;flex-wrap:wrap;padding-block:6px}.tb b{flex:1}.tb nav{margin:0;flex-basis:100%;flex-wrap:wrap;gap:5px}.tb nav a{flex:1 1 auto;min-width:max-content;justify-content:center;padding:0 11px;min-height:42px}#board{height:clamp(250px,calc(100svh - 470px),330px);min-height:0}.side{gap:8px}.msg{padding:9px 13px}.rg input{height:36px}.goal{font-size:19px}.t.sp button{min-height:50px}.vals button{min-height:52px}}
+#board{--gr:light-dark(#cfdfec,#233649);--cv:light-dark(#3d5a70,#b5cadb)}
+.nw{white-space:nowrap}.v3 b small{min-height:0;font-size:13px;font-weight:500;display:block}.gr{margin:0;text-align:center;font-weight:700;font-size:15.5px}#ctl{display:grid;gap:10px}#ctl #ok{margin-top:0!important}sup{font-size:.72em;line-height:0}sub{font-size:.7em;line-height:0}.lb{font-size:14.5px}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.chips button{padding:0 2px;font-size:14px}.chips .on{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700}
+.v3 .hit{background:var(--okbg);border-color:var(--ok)}.v3 b{font-size:14px;line-height:1.3}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.t.pk td:nth-child(n+2){font-weight:500}.t.pk button{width:100%;font-weight:700;padding:0 4px}.t.pk td:last-child b{font:400 20px Jua,sans-serif}.t.pk .now button{background:var(--ink);color:var(--paper)}
+.quiz{grid-column:1/-1;width:min(100%,720px);margin:auto;display:grid;gap:12px}.qq{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;font-size:19px;font-weight:500;line-height:1.8}.ans{display:grid;gap:9px}.ans button{min-height:56px;font-size:17px;border-width:2px;padding:6px 14px}.ans .x{border-color:#e8432b;text-decoration:line-through;color:var(--mute)}.ans .o{background:var(--okbg);border-color:var(--ok);font-weight:700}
+#board{--wh:light-dark(#ffffff,#1b2c3d);--r2:light-dark(#8fb6ea,#3e6ea8)}#board *{pointer-events:none}
+.goal small{font-size:15px;color:var(--mute)}.opt{display:grid;gap:8px}.opt.r3{grid-template-columns:repeat(3,1fr)}.opt.r3 button{padding:6px 4px;font-weight:700}.opt button{min-height:52px;font-size:17px;font-weight:500;border-width:2px;padding:6px 12px}.opt .x{text-decoration:line-through;color:var(--mute);border-color:#e8432b}.opt .o{background:var(--okbg);border-color:var(--ok);font-weight:700}
+.iv{display:grid;gap:5px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:14px}.iv div{display:grid;grid-template-columns:58px 1fr max-content;gap:9px;align-items:center;color:var(--mute)}.iv .on{color:var(--ink);font-weight:700}.iv span{position:relative;height:14px;background:var(--line);border-radius:4px}.iv span i{position:absolute;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,var(--j),var(--o))}.iv span u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}.iv em{font-style:normal;font-variant-numeric:tabular-nums}
+#board{background:radial-gradient(circle at 85% 10%,light-dark(#fff6d6,#2a2614) 0 10%,transparent 34%),linear-gradient(light-dark(#f4f8ff,#111b2a),light-dark(#fdfbf5,#0b1420));border-color:light-dark(#b8c7e0,#33465f)}.tb b{line-height:1.3}@media(min-width:821px){.tb b{flex:1 1 220px;max-width:330px;text-wrap:balance}.tb nav{flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;gap:5px}.tb nav a{font-size:14.5px;padding:0 11px}}
+.mt{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;margin:2px 0}.mt span{white-space:nowrap}.mt .bar{flex:1;height:12px;border-radius:6px;background:var(--gr);overflow:hidden}.mt .bar i{display:block;height:100%;border-radius:6px;transition:width .2s}.mt b{white-space:nowrap;min-width:5.5em;text-align:right}
+.goal:empty{display:none}
+.sl{display:grid;gap:2px;margin:4px 0}.sl label{font-weight:700;font-size:15px;display:flex;justify-content:space-between;gap:8px}.sl label b{color:var(--j);white-space:nowrap}.sl input{width:100%;accent-color:var(--j);height:28px}
+.tabs button{font-weight:700}.nn{align-self:center;white-space:nowrap;font-size:17px;padding:0 6px}
+.navx{background:#fff4e6!important;border-color:#f59f00!important;color:#c2410c!important;font-weight:800}
+.fml{border:1.5px solid var(--line);border-radius:14px;background:light-dark(#fbfcff,#141c28);padding:8px 12px;font-family:"Noto Serif KR",serif;font-size:16.5px;line-height:1.9}.fml:empty{display:none}.fml .mut{color:var(--mute,#6b7280);font-size:14.5px;font-family:inherit}.fml b{color:#9c36b5}
+.fq{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em;line-height:1.15}.fq i{font-style:normal;padding:0 .2em}.fq i:first-child{border-bottom:1.5px solid currentColor}
+.vc{display:inline-block;position:relative;font-style:italic;font-weight:700;padding:0 .05em}.vc::before{content:'→';position:absolute;left:50%;top:-.72em;transform:translateX(-50%);font-size:.7em;font-style:normal;line-height:1}
+.vrow{display:flex;align-items:center;gap:3px;flex-wrap:wrap;font-weight:700;font-size:15px}.vrow>b{margin-right:4px}.sp{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;background:var(--paper)}.sp button{min-width:32px;min-height:38px;border:0;background:none;font-size:19px;font-weight:700;padding:0}.sp b{min-width:1.9em;text-align:center;font-size:16px}
+.row button.on{background:#1f6feb;color:#fff;border-color:#1f6feb}
+.pulse{animation:pu 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes pu{50%{transform:scale(1.18)}}
+</style>
+</head>
+<body>
+<header class="tb"><a class="home" href="index.html" title="만지는 수학 실험실 첫 화면으로 돌아가기">← 실험실</a><b>평균 부등식과 코시-슈바르츠</b><nav id="nav" aria-label="단계"></nav></header>
+<main id="main"></main>
+<script>
+{
+const $=id=>document.getElementById(id),still=matchMedia('(prefers-reduced-motion: reduce)').matches,E=Math.E,mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const LV=[['square','정사각형 퍼즐'],['use','최대·최소 활용'],['cs','코시-슈바르츠'],['max','원과 직선으로 최댓값'],['quiz','확인 문제']];
+/* 색의 뜻: --o 내 추측, --t 어림값, --j 인수, --h 기하평균 */
+const cs=(k,t)=>`<span style="color:var(--${k})">${t}</span>`,fr=(a,b)=>`<span class="f"><i>${a}</i><i>${b}</i></span>`,nw=t=>`<span class="nw">${t}</span>`;
+let lv=0,run=0,ac,snd=load('meanineq-snd',true),W=600,H=400,sm=false,redraw=()=>{};
+const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}};
+const beep=(f,d=.12,at=0)=>{if(!snd||!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)};
+const good=()=>{[660,880].forEach((f,i)=>beep(f,.16,i*.1));confetti(28)},win=()=>{[523,659,784,1047].forEach((f,i)=>beep(f,.22,i*.09));confetti(90)},lose=()=>[300,230].forEach((f,i)=>beep(f,.22,i*.14));
+const sndBtn=()=>`<button id="snd">소리 ${snd?'켬':'끔'}</button>`,wireSnd=()=>{$('snd').onclick=()=>{snd=!snd;save('meanineq-snd',snd);$('snd').textContent='소리 '+(snd?'켬':'끔');au();beep(660)}};
+const say=(h,c='')=>{$('msg').className='msg '+c;$('msg').innerHTML=h},foot=(b='<button id="rs">처음부터</button>')=>`<div class="row">${b}${sndBtn()}</div>`;
+const nav=()=>$('nav').innerHTML=LV.map(([h,n],i)=>`<a href="#${h}"${i===lv?' aria-current="page"':''}>${i+1}. ${n}</a>`).join('')+(typeof NAVX==='string'?NAVX:'');
+const size=()=>{const b=$('board');if(!b)return;W=b.clientWidth||340;H=b.clientHeight||280;sm=W<480;b.setAttribute('viewBox',`0 0 ${W} ${H}`)};
+const page=(label,side)=>{$('main').innerHTML=`<div><svg id="board" role="img" aria-label="${label}"></svg></div><div class="side">${side}</div>`;wireSnd();size()};
+const tx=(x,y,t,o={})=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${o.s||(sm?14:17)}" text-anchor="${o.a||'middle'}" style="fill:${o.c||'var(--ink)'}">${t}</text>`,up=(b,e)=>`${b}<tspan dy="-.42em" font-size="74%">${e}</tspan>`;
+const dot=(x,y,r=sm?12:14)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#ffc93a" stroke="#8a5a00" stroke-width="2.5"/>`,ln=(p,q,c,w=2,d='')=>`<path d="M${p}L${q}" style="stroke:${c}" stroke-width="${w}" stroke-linecap="round" ${d?`stroke-dasharray="${d}"`:''}/>`;
+/* 좌표 상자 */
+function box(x0,x1,y0,y1){const l=sm?34:52,r=sm?14:26,t=sm?14:22,b=sm?28:38,X=x=>l+(W-l-r)*(x-x0)/(x1-x0),Y=y=>t+(H-t-b)*(y1-y)/(y1-y0);return{X,Y,x0,x1,y0,y1,l,r,t,b,ix:p=>x0+(p-l)/(W-l-r)*(x1-x0),
+ curve:(f,c,w=4,a=x0,z=x1,d='')=>{const s=[];for(let i=0;i<=120;i++){const x=a+(z-a)*i/120,y=f(x);if(y<=y1+(y1-y0)*.2&&y>=y0-(y1-y0)*.2)s.push((s.length?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1))}return`<path d="${s.join('')}" fill="none" style="stroke:${c}" stroke-width="${w}" stroke-linecap="round" ${d?`stroke-dasharray="${d}"`:''}/>`},
+ grid:(xs,ys,fx=v=>v<0?'−'+-v:v,fy=v=>v<0?'−'+-v:v)=>xs.map(v=>ln([X(v),Y(y1)],[X(v),Y(y0)],'var(--gr)',1)+tx(X(v),Y(Math.max(0,y0))+(sm?17:21),fx(v),{s:sm?12:14,c:'var(--ax)'})).join('')+ys.map(v=>ln([X(x0),Y(v)],[X(x1),Y(v)],'var(--gr)',1)+tx(X(Math.max(x0,Math.min(0,x1)))-6,Y(v)+5,fy(v),{s:sm?12:14,c:'var(--ax)',a:'end'})).join('')}}
+const clip=s=>`<clipPath id="cp"><rect width="${W}" height="${H}" rx="15"/></clipPath><g clip-path="url(#cp)">${s}</g>`;
+function drag(mv,near=()=>true){const b=$('board'),at=e=>{const r=b.getBoundingClientRect();return[e.clientX-r.left-3,e.clientY-r.top-3]};let on=false;b.onpointerdown=e=>{const p=at(e);if(e.button||!near(p))return;on=true;au();b.setPointerCapture(e.pointerId);mv(p)};b.onpointermove=e=>{const p=at(e);if(on)mv(p);else b.style.cursor=near(p)?'grab':''};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>on=false;b.addEventListener('touchstart',e=>{if(on)e.preventDefault()},{passive:false})}
+const josa=(v,a,b)=>'013678'.includes(String(v).slice(-1))?a:b,clamp=(a,v,b)=>Math.max(a,Math.min(b,v));
+
+const tween=async(ms,f)=>{SMK.busy(ms);const id=run,t0=performance.now();return new Promise(r=>{const s=t=>{if(id!==run)return;const u=still?1:clamp(0,(t-t0)/ms,1);f(u);u<1?requestAnimationFrame(s):r(true)};requestAnimationFrame(s)})},ease=u=>1-(1-u)**3,wait=ms=>new Promise(r=>setTimeout(r,SMK.busy(ms)||still?0:ms));
+/* 보기 고르기: opts[0]이 정답 */
+function choose(opts,hint,ok){const o=$('op');o.hidden=false;o.className='opt';o.innerHTML=mix(opts.map((_,i)=>i)).map(i=>`<button data-i="${i}">${opts[i]}</button>`).join('');o.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;au();if(+b.dataset.i){b.disabled=true;b.className='x';lose();return say(`<b>다시 생각해 봐요</b><small>${hint}</small>`,'no')}o.hidden=true;good();ok()}}
+const more=(t,f)=>{$('mo').hidden=false;$('mo').disabled=false;$('mo').innerHTML=t;$('mo').onclick=()=>{au();beep(520);f()}};
+const r1=v=>Math.round(v*10)/10,num=v=>{const t=r1(v);return(t<0?'−':'')+Math.abs(t).toLocaleString('ko-KR')};
+const tap=f=>{const b=$('board');b.onclick=e=>{const r=b.getBoundingClientRect();f(e.clientX-r.left-3,e.clientY-r.top-3)}};
+function confetti(n=40){if(still)return;const c=document.createElement('canvas'),x=c.getContext('2d'),W0=innerWidth,H0=innerHeight,dp=Math.min(2,devicePixelRatio||1);c.width=W0*dp;c.height=H0*dp;Object.assign(c.style,{position:'fixed',inset:0,width:'100%',height:'100%',pointerEvents:'none',zIndex:50});document.body.appendChild(c);x.scale(dp,dp);
+ const b=$('board')?.getBoundingClientRect()||{left:W0/2,top:H0/3,width:0,height:0},P=Array.from({length:n},()=>({x:b.left+b.width*(.2+.6*Math.random()),y:b.top+b.height*.35,vx:(Math.random()-.5)*9,vy:-5-Math.random()*8,r:Math.random()*6.28,vr:(Math.random()-.5)*.4,s:5+Math.random()*6,c:PAL[Math.floor(Math.random()*PAL.length)]})),t0=performance.now();
+ const f=t=>{const k=(t-t0)/1400;x.clearRect(0,0,W0,H0);P.forEach(p=>{p.vy+=.32;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.globalAlpha=Math.max(0,1-k);x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);x.restore()});k<1?requestAnimationFrame(f):c.remove()};requestAnimationFrame(f)}
+const PAL=['#1f6feb','#e8590c','#2f9e44','#9c36b5','#e03131','#f59f00','#0ca678','#d6336c'];
+/* ---------- 공통 ---------- */
+const C={a:'#e8590c',u:'#1f6feb',v:'#2f9e44',p:'#9c36b5',n:'#e03131',g:'#868e96'};
+const fx=v=>v.toFixed(1),rnd=v=>Math.round(v*100)/100;
+const nf=v=>{const r=rnd(v);return(Math.abs(r)<1e-9?'0':String(r)).replace('-','−')};
+const sqr=v=>{const r=Math.sqrt(v);return Math.abs(r-Math.round(r))<1e-9?String(Math.round(r)):`√${v}`};
+/* 1차식 꼴로: [[계수,'x'],…,[상수,'']] */
+const lin=T=>{let s='';for(const[c0,v]of T){const c=rnd(c0);if(!c)continue;const a=Math.abs(c),neg=c<0;s+=s?(neg?' − ':' + '):(neg?'−':'');s+=(a===1&&v?'':nf(a))+v}return s||'0'};
+const sh=(v,a)=>Math.abs(a)<1e-9?v:`${v} ${a>0?'−':'+'} ${nf(Math.abs(a))}`;
+const vc=l=>`<span class="vc">${l}</span>`;
+const fq=(t,d)=>`<span class="fq"><i>${t}</i><i>${d}</i></span>`;
+const tup=a=>`(${a.map(nf).join(', ')})`;
+const fml=h=>{$('fm').innerHTML=h};
+const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,k)=>a.map(x=>x*k),dp=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),len=a=>Math.hypot(...a);
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>{const l=len(a)||1;return a.map(x=>x/l)};
+const slider=(id,lab,min,max,st,v)=>`<div class="sl"><label for="${id}">${lab} <b id="${id}v"></b></label><input type="range" id="${id}" min="${min}" max="${max}" step="${st}" value="${v}"></div>`;
+
+/* ---------- 2D 좌표평면 ---------- */
+let G2={s:30};
+const g2=()=>{G2.s=Math.min(W,H)/(sm?12:13)};
+const X=x=>W/2+x*G2.s,Y=y=>H/2-y*G2.s,P2=p=>[X(p[0]),Y(p[1])],inv=p=>[(p[0]-W/2)/G2.s,(H/2-p[1])/G2.s];
+function grid2(){g2();const s=G2.s,nx=Math.ceil(W/2/s),ny=Math.ceil(H/2/s);let o='';
+ for(let i=-nx;i<=nx;i++)o+=`<path d="M${fx(X(i))} 0V${H}" stroke="#dbe4f0" stroke-width="1"/>`;for(let j=-ny;j<=ny;j++)o+=`<path d="M0 ${fx(Y(j))}H${W}" stroke="#dbe4f0" stroke-width="1"/>`;
+ o+=`<path d="M0 ${fx(Y(0))}H${W}M${fx(X(0))} 0V${H}" stroke="#8796ab" stroke-width="1.6"/>`;
+ for(let i=-nx;i<=nx;i++)if(i&&i%2===0)o+=tx(X(i),Y(0)+(sm?13:15),nf(i),{s:sm?10:11,c:'#8796ab'});for(let j=-ny;j<=ny;j++)if(j&&j%2===0)o+=tx(X(0)-(sm?6:8),Y(j)+4,nf(j),{s:sm?10:11,c:'#8796ab',a:'end'});
+ return o+tx(W-8,Y(0)-6,'x',{s:13,c:'#8796ab',a:'end'})+tx(X(0)+8,14,'y',{s:13,c:'#8796ab',a:'start'})}
+/* 화살표 (화면 좌표) */
+function arw(p,q,c,w=3,dash=''){const d=[q[0]-p[0],q[1]-p[1]],L=Math.hypot(...d);if(L<1)return'';const u=[d[0]/L,d[1]/L],h=Math.min(sm?11:14,L*.45),b=[q[0]-u[0]*h,q[1]-u[1]*h],nn=[-u[1]*h*.45,u[0]*h*.45];
+ return`<path d="M${fx(p[0])} ${fx(p[1])}L${fx(b[0])} ${fx(b[1])}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${dash?`stroke-dasharray="${dash}"`:''}/><path d="M${fx(q[0])} ${fx(q[1])}L${fx(b[0]+nn[0])} ${fx(b[1]+nn[1])}L${fx(b[0]-nn[0])} ${fx(b[1]-nn[1])}Z" fill="${c}"/>`}
+const dot2=(p,c,r=sm?6:7.5)=>`<circle cx="${fx(p[0])}" cy="${fx(p[1])}" r="${r}" fill="${c}" stroke="#fff" stroke-width="2"/>`;
+const vlab=(x,y,l,c,s=sm?15:18)=>`<path d="M${fx(x-s*.3)} ${fx(y-s*.95)}h${fx(s*.6)}m-${fx(s*.2)} -${fx(s*.15)}l${fx(s*.2)} ${fx(s*.15)}l-${fx(s*.2)} ${fx(s*.15)}" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`+tx(x,y,l,{s,c});
+const ptlab=(p,l,c)=>tx(p[0]+(sm?9:11),p[1]-(sm?8:10),l,{s:sm?13:15,c,a:'start'});
+/* 화면 끝까지 가는 직선 (수학 좌표 a, 방향 d) */
+function fullLine(a,d,c,w=2,dash=''){const L=40;return`<path d="M${fx(X(a[0]-d[0]*L))} ${fx(Y(a[1]-d[1]*L))}L${fx(X(a[0]+d[0]*L))} ${fx(Y(a[1]+d[1]*L))}" stroke="${c}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''}/>`}
+const snap=p=>p.map(Math.round);
+const near2=(p,q,r=sm?22:26)=>Math.hypot(p[0]-q[0],p[1]-q[1])<r;
+const rightMark=(o,d1,d2,s=sm?9:11)=>{const a=unit(d1),b=unit(d2);return`<path d="M${fx(o[0]+a[0]*s)} ${fx(o[1]+a[1]*s)}L${fx(o[0]+(a[0]+b[0])*s)} ${fx(o[1]+(a[1]+b[1])*s)}L${fx(o[0]+b[0]*s)} ${fx(o[1]+b[1]*s)}" fill="none" stroke="#495057" stroke-width="1.5"/>`};
+
+/* ---------- 평균 공통 ---------- */
+const CA='#e8590c',CB='#1f6feb',CAM='#2f9e44',CGM='#9c36b5',CHM='#d6336c';
+const AM=(a,b)=>(a+b)/2,GM=(a,b)=>Math.sqrt(a*b),HM=(a,b)=>2*a*b/(a+b);
+const n2=v=>{const r=Math.round(v*100)/100;return String(r).replace('-','−')};
+const bar=(x,y,w,h,c,t)=>`<rect x="${fx(x)}" y="${fx(y)}" width="${fx(Math.max(0,w))}" height="${fx(h)}" rx="5" fill="${c}"/>`+(t&&w>t.length*(sm?9:12)?`<text x="${fx(x+w/2)}" y="${fx(y+h/2+(sm?4.5:6))}" font-size="${sm?13:16}" font-weight="800" text-anchor="middle" style="fill:#fff;stroke:none">${t}</text>`:'');
+const lbl=(x,y,t,c,a='middle',s)=>tx(x,y,t,{s:s||(sm?12:14),c,a});
+const meanRows=(a,b)=>`<div><span style="color:${CAM}">■</span> 산술평균 ${fq('a + b','2')} = <b style="color:${CAM}">${n2(AM(a,b))}</b></div><div><span style="color:${CGM}">■</span> 기하평균 √(ab) = <b style="color:${CGM}">${n2(GM(a,b))}</b></div><div><span style="color:${CHM}">■</span> 조화평균 ${fq('2ab','a + b')} = <b style="color:${CHM}">${n2(HM(a,b))}</b></div>`;
+
+/* ---------- 3. 정사각형 퍼즐 ---------- */
+let C3;
+function s1(){C3={a:3,b:6,k:1,mv:0,asked:0,done:1};
+ page('한 변이 a+b인 정사각형 안에 a×b 직사각형 네 개를 돌려 놓아 가운데 빈칸이 남는 퍼즐',`<div class="msg" id="msg" role="status"></div>${slider('a','<span><span style="color:'+CA+'">a</span> =</span>',1,8,.5,3)}${slider('b','<span><span style="color:'+CB+'">b</span> =</span>',1,8,.5,6)}<div class="fml" id="fm"></div><div class="opt" id="op" role="group" aria-label="답 고르기" hidden></div><button class="go" id="mo" hidden></button>${foot()}`);
+ $('rs').onclick=()=>{run++;s1()};
+ const d=()=>{const{a,b,k}=C3,S=a+b,sc=Math.min(W*.8,H*.86)/S,ox=W/2-S*sc/2,oy=H/2-S*sc/2,X=v=>ox+v*sc,Y=v=>oy+v*sc;let s='';
+  s+=`<rect x="${fx(X(0))}" y="${fx(Y(0))}" width="${fx(S*sc)}" height="${fx(S*sc)}" fill="#fff" stroke="#343a40" stroke-width="2.5"/>`;
+  /* 바람개비 배치: 각 직사각형의 최종 위치 */
+  const R4=[[0,0,a,b],[a,0,b,a],[b,a,a,b],[0,b,b,a]],ST=[[-a-1,-1],[S+1,-1],[S+1,S+1-b],[-b-1,S+1-a]],cols=['#ffd8a8','#a5d8ff','#ffd8a8','#a5d8ff'];
+  R4.forEach((r,i)=>{const e=ease(clamp(0,k*4-i*.6,1)),x=ST[i][0]+(r[0]-ST[i][0])*e,y=ST[i][1]+(r[1]-ST[i][1])*e;s+=`<rect x="${fx(X(x))}" y="${fx(Y(y))}" width="${fx(r[2]*sc)}" height="${fx(r[3]*sc)}" fill="${cols[i]}" stroke="#495057" stroke-width="1.5" opacity="${(.35+.65*e).toFixed(2)}"/>`+(e>.9?tx(X(x+r[2]/2),Y(y+r[3]/2)+5,'ab',{s:sm?13:16,c:'#495057'}):'')});
+  if(k>=1&&a!==b){const h0=Math.min(a,b),h1=Math.max(a,b);s+=`<rect x="${fx(X(h0))}" y="${fx(Y(h0))}" width="${fx((h1-h0)*sc)}" height="${fx((h1-h0)*sc)}" fill="#fff3bf" stroke="#e03131" stroke-width="2.5"/>`+((h1-h0)*sc>40?tx(X((h0+h1)/2),Y((h0+h1)/2)+5,'(a−b)²',{s:sm?12:15,c:'#e03131'}):'')}
+  s+=tx(X(a/2),Y(0)-8,'a',{s:15,c:CA})+tx(X(a+b/2),Y(0)-8,'b',{s:15,c:CB})+tx(X(0)-12,Y(b/2)+5,'b',{s:15,c:CB})+tx(X(0)-12,Y(b+a/2)+5,'a',{s:15,c:CA});
+  $('board').innerHTML=clip(s);$('av').textContent=n2(a);$('bv').textContent=n2(b);
+  fml(`<div>큰 정사각형 = (a + b)² = <b>${n2((a+b)**2)}</b></div><div>직사각형 4개 = 4ab = <b>${n2(4*a*b)}</b>, 가운데 빈칸 = (a − b)² = <b style="color:#e03131">${n2((a-b)**2)}</b></div><div>(a + b)² = 4ab + (a − b)² ≥ 4ab → <b>${fq('a + b','2')} ≥ √(ab)</b> <span class="mut">(a, b > 0)</span></div>`)};
+ const mv=()=>{au();C3.a=+$('a').value;C3.b=+$('b').value;C3.mv++;d();if(C3.done&&!C3.asked&&C3.mv>=3){C3.asked=1;say(`<b>빈칸이 사라지는 때는?</b><small>가운데 빈칸이 없어져 (a + b)² = 4ab가 되는 것은 언제일까요?</small>`);
+   choose(['a = b일 때','a = 2b일 때','a + b = 10일 때','빈칸은 사라지지 않는다'],'빈칸의 넓이 (a − b)²이 0이 되려면?',()=>{good();win();say(`<b>맞아요! a = b이면 빈칸이 사라져요.</b><small>반원에서 본 등호 조건과 같지요. 정리하면 a > 0, b > 0일 때 <b>a + b ≥ 2√(ab)</b> (등호는 a = b일 때)예요. 이제 이 부등식을 써먹어 볼까요?</small>`,'ok');more('최대·최소 활용 →',()=>location.hash='use')})}};
+ $('a').oninput=mv;$('b').oninput=mv;redraw=d;d();say(`<b>세 평균의 순서는 왜 늘 같을까?</b><small><a href="mean.html">산술·기하·조화 평균</a> 실험에서 산술평균 ≥ 기하평균임을 반원으로 보았어요. 이번에는 정사각형 퍼즐로 증명해 볼게요. 가로 <b style="color:${CA}">a</b>, 세로 <b style="color:${CB}">b</b>인 직사각형 4개를 한 변이 a + b인 정사각형 안에 바람개비처럼 돌려 놓았어요. 큰 정사각형 (a + b)²은 직사각형 4개(4ab)보다 가운데 빈칸 (a − b)²만큼 커요. 빈칸의 넓이는 0 이상이니 <b>(a + b)² ≥ 4ab</b>예요. a와 b를 바꿔 보며 빈칸의 크기를 살펴보세요.</small>`);
+}
+
+/* ---------- 4. 최대·최소 활용 ---------- */
+let D4;
+function s2(){D4={w:3,ph:0,best:0,mv:0};
+ page('둘레가 20인 직사각형의 가로를 바꾸며 넓이를 그래프로 보는 화면',`<div class="msg" id="msg" role="status"></div><div class="fml" id="fm"></div><div class="opt" id="op" role="group" aria-label="답 고르기" hidden></div><button class="go" id="mo" hidden></button>${foot()}`);
+ $('rs').onclick=()=>{run++;s2()};
+ const d=()=>{let s='';const w=D4.w,h=10-w,A=w*h;
+  const gL=sm?44:60,half=W*(sm?1:.5),sc=Math.min((half-gL*2)/10,(H*(sm?.42:.75))/10),ox=gL,oy=sm?26:(H-10*sc)/2;
+  s+=`<rect x="${fx(ox)}" y="${fx(oy)}" width="${fx(10*sc)}" height="${fx(10*sc)}" fill="none" stroke="#e9ecef" stroke-dasharray="4 4"/>`;
+  s+=`<rect x="${fx(ox)}" y="${fx(oy+10*sc-h*sc)}" width="${fx(w*sc)}" height="${fx(h*sc)}" fill="${CAM}" fill-opacity=".2" stroke="${CAM}" stroke-width="3"/>`;
+  const hx=ox+w*sc,hy=oy+10*sc-h*sc;s+=`<circle cx="${fx(hx)}" cy="${fx(hy)}" r="${sm?9:11}" fill="#fff" stroke="${CAM}" stroke-width="3"/>`+lbl(hx+14,hy-8,'끌기',CAM,'start');
+  s+=lbl(ox+w*sc/2,oy+10*sc+18,`가로 ${n2(w)}`,CA)+lbl(ox-6,hy+h*sc/2,`세로 ${n2(h)}`,CB,'end');
+  s+=lbl(ox+w*sc/2,hy+h*sc/2+5,`넓이 ${n2(A)}`,CAM,'middle',sm?13:16);
+  /* 그래프 */
+  const gx0=sm?gL+10:W*.55,gy1=H-(sm?24:40),gw=sm?W-gL*2-20:W*.4,gh=sm?H*.34:H*.62,gy0=gy1-gh,PX=v=>gx0+gw*v/10,PY=v=>gy1-gh*v/25;
+  s+=`<path d="M${fx(gx0)} ${fx(gy0)}V${fx(gy1)}H${fx(gx0+gw)}" fill="none" stroke="#8796ab" stroke-width="1.5"/>`;let pth='';for(let i=0;i<=50;i++){const x=i/5;pth+=(i?'L':'M')+fx(PX(x))+' '+fx(PY(x*(10-x)))}s+=`<path d="${pth}" fill="none" stroke="${CAM}" stroke-width="2.5"/>`;
+  s+=`<path d="M${fx(PX(w))} ${fx(gy1)}V${fx(PY(A))}" stroke="${CAM}" stroke-dasharray="3 3"/>`+dot2([PX(w),PY(A)],CAM,5)+lbl(gx0+gw,gy1+16,'가로',C.g,'end',sm?11:12)+lbl(gx0+4,gy0-6,'넓이',C.g,'start',sm?11:12)+lbl(PX(5),PY(25)-10,'25',C.g,'middle',sm?11:12);
+  $('board').innerHTML=clip(s);
+  fml(`<div>둘레 20 → 가로 + 세로 = 10</div><div>넓이 = ${n2(w)} × ${n2(h)} = <b>${n2(A)}</b></div><div class="mut">${fq('가로 + 세로','2')} ≥ √(가로 × 세로) → 5 ≥ √(넓이) → 넓이 ≤ 25</div>`)};
+ drag(p=>{const gL=sm?44:60,half=W*(sm?1:.5),sc=Math.min((half-gL*2)/10,(H*(sm?.42:.75))/10);D4.w=clamp(.5,Math.round((p[0]-gL)/sc*2)/2,9.5);D4.mv++;d();
+   if(D4.w===5&&!D4.best&&D4.mv>3){D4.best=1;good();win();say(`<b>정사각형일 때 넓이가 가장 커요! (25)</b><small>가로 + 세로 = 10으로 <b>합이 일정</b>하면, 산술·기하 평균 부등식에서 √(가로 × 세로) ≤ 5이므로 넓이 ≤ 25예요. 등호는 가로 = 세로일 때라서 정사각형이 정답이에요.</small>`,'ok');
+    setTimeout(()=>{if(D4.ph)return;D4.ph=1;say(`<b>하나 더 풀어 볼까요?</b><small>x > 0일 때 <b>x + ${fq('1','x')}</b>의 최솟값은? (힌트: x × ${fq('1','x')} = 1로 <b>곱이 일정</b>해요.)</small>`);
+     choose(['2','1','0','4'],'x + 1/x ≥ 2√(x × 1/x)를 계산해 보세요.',()=>{good();say(`<b>맞아요! 최솟값은 2예요.</b><small>x + 1/x ≥ 2√(x · 1/x) = 2이고, 등호는 x = 1/x, 곧 x = 1일 때예요. 정리하면 <b>합이 일정하면 곱은 같을 때 최대, 곱이 일정하면 합은 같을 때 최소</b>예요.</small>`,'ok');more('코시-슈바르츠 →',()=>location.hash='cs')})},3500)}},
+  p=>{const gL=sm?44:60,half=W*(sm?1:.5),sc=Math.min((half-gL*2)/10,(H*(sm?.42:.75))/10),oy=sm?26:(H-10*sc)/2,hx=gL+D4.w*sc,hy=oy+10*sc-(10-D4.w)*sc;return Math.hypot(p[0]-hx,p[1]-hy)<36});
+ redraw=d;d();say(`<b>둘레가 20인 직사각형 중 가장 넓은 것은?</b><small>직사각형의 오른쪽 위 꼭짓점을 끌어 가로를 바꿔 보세요. 둘레는 늘 20이에요. 오른쪽 그래프에서 넓이가 언제 가장 큰지 찾아보세요.</small>`);
+}
+
+/* ---------- 5. 코시-슈바르츠: 벡터 ---------- */
+let E5;
+function s3(){E5={u:[3,1],v:[1,3],mv:0,par:0};
+ page('두 벡터의 내적과 길이의 곱을 비교하며 코시-슈바르츠 부등식을 보여 주는 좌표평면',`<div class="msg" id="msg" role="status"></div><div class="fml" id="fm"></div><div class="opt" id="op" role="group" aria-label="답 고르기" hidden></div><button class="go" id="mo" hidden></button>${foot()}`);
+ $('rs').onclick=()=>{run++;s3()};
+ const d=()=>{let s=grid2();const{u,v}=E5,o=P2([0,0]),dt=dp(u,v),L=len(u)*len(v);
+  s+=arw(o,P2(u),CA,4)+dot2(P2(u),CA)+(()=>{const t=sm?`u = (${u[0]}, ${u[1]})`:`u = (a, b) = (${u[0]}, ${u[1]})`,x0=X(u[0]),R=x0+12+t.length*(sm?6.6:7.6)>W-6;return tx(R?x0-12:x0+12,Y(u[1])-8,t,{s:sm?12:14,c:CA,a:R?'end':'start'})})();
+  s+=arw(o,P2(v),CB,4)+dot2(P2(v),CB)+(()=>{const t=sm?`v = (${v[0]}, ${v[1]})`:`v = (x, y) = (${v[0]}, ${v[1]})`,x0=X(v[0]),R=x0+12+t.length*(sm?6.6:7.6)>W-6;return tx(R?x0-12:x0+12,Y(v[1])+16,t,{s:sm?12:14,c:CB,a:R?'end':'start'})})();
+  const a1=Math.atan2(u[1],u[0]),a2=Math.atan2(v[1],v[0]),r=sm?22:28;let d1=a2-a1;while(d1>Math.PI)d1-=2*Math.PI;while(d1<-Math.PI)d1+=2*Math.PI;
+  s+=`<path d="M${fx(o[0]+r*Math.cos(a1))} ${fx(o[1]-r*Math.sin(a1))}A${r} ${r} 0 0 ${d1>0?0:1} ${fx(o[0]+r*Math.cos(a2))} ${fx(o[1]-r*Math.sin(a2))}" fill="none" stroke="#495057" stroke-width="1.5"/>`+tx(o[0]+(r+12)*Math.cos((a1+a2)/2+(Math.abs(a2-a1)>Math.PI?Math.PI:0)),o[1]-(r+12)*Math.sin((a1+a2)/2+(Math.abs(a2-a1)>Math.PI?Math.PI:0))+4,'θ',{s:14,c:'#495057'});
+  /* 막대 비교 */
+  const bx=sm?10:18,by=sm?14:20,bw=W*(sm?.5:.34),mx=Math.max(1,L);s+=`<rect x="${bx-6}" y="${by-4}" width="${fx(bw+60)}" height="${sm?52:62}" rx="10" fill="#fff" fill-opacity=".9" stroke="#dee2e6"/>`;
+  s+=bar(bx,by,bw*L/mx,sm?16:20,'#495057','')+lbl(bx+bw*L/mx+6,by+(sm?13:15),`|u||v| = ${n2(L)}`,'#495057','start',sm?11:13);
+  s+=bar(bx,by+(sm?22:28),bw*Math.abs(dt)/mx,sm?16:20,CGM,'')+lbl(bx+bw*Math.abs(dt)/mx+6,by+(sm?35:43),`|ax + by| = ${n2(Math.abs(dt))}`,CGM,'start',sm?11:13);
+  $('board').innerHTML=clip(s);
+  fml(`<div>ax + by = ${u[0]}·${n2(v[0])} + ${u[1]}·${n2(v[1])} = <b style="color:${CGM}">${n2(dt)}</b> <span class="mut">(내적)</span></div><div>√(a² + b²) · √(x² + y²) = <b>${n2(L)}</b> <span class="mut">(길이의 곱)</span></div><div>cos θ = ${L?n2(dt/L):'정할 수 없음'} → |ax + by| ≤ √(a² + b²) · √(x² + y²)</div><div>제곱하면: <b>(ax + by)² ≤ (a² + b²)(x² + y²)</b></div>`)};
+ let gr=0;drag(p=>{const m=snap(inv(p));if(!m[0]&&!m[1])return;if(gr===1)E5.u=m;else E5.v=m;E5.mv++;d();chk()},p=>{if(near2(p,P2(E5.u)))return gr=1;if(near2(p,P2(E5.v)))return gr=2;return false});
+ const chk=()=>{const{u,v}=E5,cr=u[0]*v[1]-u[1]*v[0];if(E5.mv>=3&&!cr&&!E5.par){E5.par=1;good();win();say(`<b>두 막대의 길이가 같아졌어요!</b><small>두 벡터가 <b>원점을 지나는 한 직선 위</b>에 놓이면(cos θ = ±1) |ax + by| = √(a² + b²)·√(x² + y²)이 돼요. 즉 코시-슈바르츠 부등식의 등호는 <b>a : b = x : y</b>(곧 <b>ay = bx</b>)일 때 성립해요. 그 밖에는 언제나 내적의 절댓값이 길이의 곱보다 작아요. cos θ의 크기가 1을 넘지 않기 때문이에요.<br><br><b>평균 부등식과의 연결</b>: 두 벡터를 (√a, √b), (√b, √a)로 두면 (√a√b + √b√a)² ≤ (a + b)(b + a), 곧 <b>2√(ab) ≤ a + b</b>가 돼요. 산술·기하 평균 부등식도 코시-슈바르츠 부등식의 한 경우예요!</small>`,'ok');more('원과 직선으로 최댓값 →',()=>location.hash='max')}};
+ redraw=d;d();say(`<b>코시-슈바르츠 부등식을 벡터로 봐요</b><small>두 벡터 <b style="color:${CA}">u = (a, b)</b>와 <b style="color:${CB}">v = (x, y)</b>의 끝을 끌어 보세요. 위쪽 막대에서 <b style="color:${CGM}">|ax + by|</b>(내적)는 회색 막대 |u||v|(길이의 곱)를 넘을 수 있을까요? 두 막대의 길이가 같아지게 만들어 보세요.</small>`);
+}
+
+/* ---------- 6. 원과 직선으로 최댓값 ---------- */
+let F6;
+function s4(){F6={th:Math.PI*.85,asked:0,more:0};
+ page('원 x²+y²=1 위의 점을 지나는 직선 3x+4y=k를 움직여 최댓값을 찾는 그림',`<div class="msg" id="msg" role="status"></div><div class="fml" id="fm"></div><button id="xm" class="go" style="background:var(--paper);color:inherit;border:1.5px solid var(--line)">더 알아보기: 넓이로 보는 증명</button><div class="fml" id="xp" hidden></div><div class="opt" id="op" role="group" aria-label="답 고르기" hidden></div><button class="go" id="mo" hidden></button>${foot()}`);
+ $('rs').onclick=()=>{run++;s4()};
+ const geo=()=>{const R=Math.min(W,H)*(sm?.3:.32);return{R,cx:W/2,cy:H/2}};
+ const d=()=>{const{R,cx,cy}=geo(),x=Math.cos(F6.th),y=Math.sin(F6.th),k=3*x+4*y,P=[cx+R*x,cy-R*y];let s='';
+  for(let i=-3;i<=3;i++){s+=`<path d="M${fx(cx+i*R/2)} 0V${H}M0 ${fx(cy+i*R/2)}H${W}" stroke="#eef1f6"/>`}s+=`<path d="M0 ${fx(cy)}H${W}M${fx(cx)} 0V${H}" stroke="#8796ab" stroke-width="1.5"/>`+tx(cx+R+6,cy+16,'1',{s:12,c:'#8796ab',a:'start'})+tx(cx+6,cy-R-6,'1',{s:12,c:'#8796ab',a:'start'});
+  s+=`<circle cx="${cx}" cy="${cy}" r="${fx(R)}" fill="#f8f9ff" stroke="#495057" stroke-width="2.5"/>`;
+  /* 직선 3x+4y=k : 방향 (4,-3) */
+  const d0=[4,-3],L=40;s+=`<path d="M${fx(P[0]-d0[0]*R*L/5)} ${fx(P[1]+d0[1]*R*L/5)}L${fx(P[0]+d0[0]*R*L/5)} ${fx(P[1]-d0[1]*R*L/5)}" stroke="${CGM}" stroke-width="3"/>`;
+  const T=[cx+R*.6,cy-R*.8];s+=`<path d="M${fx(T[0]-d0[0]*R*L/5)} ${fx(T[1]+d0[1]*R*L/5)}L${fx(T[0]+d0[0]*R*L/5)} ${fx(T[1]-d0[1]*R*L/5)}" stroke="${CGM}" stroke-width="1.5" stroke-dasharray="5 6" opacity=".35"/>`;
+  s+=arw([cx,cy],[cx+R*.6,cy-R*.8],CA,3)+tx(cx+R*.3-12,cy-R*.4-6,'(3, 4)',{s:sm?12:14,c:CA,a:'end'});
+  s+=`<circle cx="${fx(P[0])}" cy="${fx(P[1])}" r="${sm?9:11}" fill="#fff" stroke="${CGM}" stroke-width="3"/>`+tx(P[0]+14,P[1]-10,`P(${n2(x)}, ${n2(y)})`,{s:sm?12:14,c:CGM,a:'start'});
+  s+=tx(sm?10:18,sm?22:30,`3x + 4y = ${n2(k)}`,{s:sm?16:20,c:CGM,a:'start'});
+  $('board').innerHTML=clip(s);
+  fml(`<div>지금 3x + 4y = <b style="color:${CGM}">${n2(k)}</b></div><div class="mut">코시-슈바르츠로 한 번에: (3x + 4y)² ≤ (3² + 4²)(x² + y²) = 25 × 1</div><div>→ <b>−5 ≤ 3x + 4y ≤ 5</b>, 등호는 x : y = 3 : 4일 때</div>`)};
+ drag(p=>{const{cx,cy}=geo();F6.th=Math.atan2(cy-p[1],p[0]-cx);const k=3*Math.cos(F6.th)+4*Math.sin(F6.th);if(k>4.985)F6.th=Math.atan2(4,3);d();chk()},p=>{const{R,cx,cy}=geo(),x=Math.cos(F6.th),y=Math.sin(F6.th);return Math.hypot(p[0]-cx-R*x,p[1]-cy+R*y)<40});
+ const chk=()=>{const k=3*Math.cos(F6.th)+4*Math.sin(F6.th);if(F6.asked||k<4.9)return;F6.asked=1;good();say(`<b>직선이 원에 딱 닿았어요!</b><small>P를 움직이면 직선이 나란히 움직이며 k가 바뀌어요. x² + y² = 1일 때 <b>3x + 4y의 최댓값</b>은 얼마일까요?</small>`);
+  choose(['5','7','25','1'],'직선이 원에 접할 때의 k를 읽어 보세요.',()=>{win();say(`<b>맞아요! 최댓값은 5예요.</b><small>직선이 원에 <b>접할 때</b> k가 가장 커요. 접점은 P(3/5, 4/5)이고, 이때 (x, y)는 (3, 4)와 같은 방향이에요. 앞에서 본 등호 조건 그대로지요. 코시-슈바르츠 부등식을 쓰면 그림 없이도 (3x + 4y)² ≤ 25 × 1로 바로 구할 수 있어요. 최솟값 −5도 P를 반대쪽으로 옮겨 확인해 보세요.</small>`,'ok');more('확인 문제 →',()=>location.hash='quiz')})};
+ $('xm').onclick=()=>{au();const e=$('xp');e.hidden=!e.hidden;if(!e.hidden)e.innerHTML=`<div><b>왜 (a² + b²)(x² + y²) ≥ (ax + by)²일까?</b></div><div>두 식의 차를 전개해 정리하면</div><div>(a² + b²)(x² + y²) − (ax + by)² = <b>(ay − bx)²</b> ≥ 0</div><div class="mut">ay − bx는 두 벡터 (a, b), (x, y)가 만드는 평행사변형의 넓이(부호 포함)예요. 넓이의 제곱은 0 이상이니 부등식이 늘 성립하고, 넓이가 0, 곧 두 벡터가 원점을 지나는 한 직선 위에 있을 때(a : b = x : y) 등호가 성립해요.</div>`};
+ redraw=d;d();say(`<b>x² + y² = 1일 때 3x + 4y의 최댓값은?</b><small>원 위의 점 P를 끌어 보세요. P를 지나는 직선 3x + 4y = k가 함께 움직여요. k가 가장 커지는 곳을 찾아보세요.</small>`);
+}
+
+/* ---------- 확인 문제 ---------- */
+const Q=[
+ ['a > 0, b > 0일 때 a + b ≥ 2√(ab)에서 등호가 성립하는 조건은?',['a = b','a = 0','a + b = 1','ab = 1'],'정사각형 퍼즐의 빈칸 (a − b)²이 0일 때, 곧 a = b일 때예요.','가운데 빈칸이 사라지는 때를 떠올려 보세요.'],
+ ['합이 10인 두 양수의 곱의 최댓값은?',['25','100','50','20'],'a + b = 10 ≥ 2√(ab)에서 √(ab) ≤ 5, ab ≤ 25이고 등호는 a = b = 5일 때예요.','합이 일정하면 곱은 언제 최대일까요?'],
+ ['x > 0일 때 x + 9/x의 최솟값은?',['6','9','3','10'],'x + 9/x ≥ 2√(x · 9/x) = 6이고, 등호는 x = 3일 때예요.','곱 x · 9/x가 일정해요.'],
+ ['둘레가 40인 직사각형의 넓이의 최댓값은?',['100','400','40','200'],'가로 + 세로 = 20이므로 넓이 ≤ 10 × 10 = 100, 정사각형일 때예요.','합이 일정하면 곱은 언제 최대일까요?'],
+ ['(a² + b²)(x² + y²) ≥ (ax + by)²에서 등호가 성립하는 조건은?',['a : b = x : y','a = x이고 b = y','ax + by = 0','a² + b² = x² + y²'],'두 벡터 (a, b), (x, y)가 원점을 지나는 한 직선 위에 있을 때, 곧 a : b = x : y(ay = bx)일 때예요.','벡터 단계에서 두 막대가 같아질 때를 떠올려 보세요.'],
+ ['x² + y² = 1일 때 x + 2y의 최댓값은?',['√5','3','5','2'],'(x + 2y)² ≤ (1² + 2²)(x² + y²) = 5이므로 최댓값은 √5예요.','(1·x + 2·y)² ≤ (1² + 2²)(x² + y²)'],
+ ['x² + y² = 4일 때 3x + 4y의 최댓값은?',['10','5','20','7'],'(3x + 4y)² ≤ (3² + 4²)(x² + y²) = 25 × 4 = 100이므로 최댓값은 10이에요.','x² + y² 자리에 4를 넣어 보세요.']];
+const NAVX='<a href="mean.html" class="navx">← 앞 실험: 산술·기하·조화 평균</a>';
+let Z;
+const dots=()=>Q.map((_,i)=>Z.d[i]?`<i class="${Z.d[i]===2?'so':''}">★</i>`:'★').join('');
+function sq(){Z={i:0,d:[]};redraw=()=>{};ask()}
+function ask(){const[q,o,w,h]=Q[Z.i];let miss=0;$('main').innerHTML=`<div class="quiz"><div class="dots" role="img" aria-label="${Q.length}문제 중 ${Z.i+1}번째">${dots()}</div><div class="qq">${q}</div><div class="ans">${mix(o.map((_,i)=>i)).map(i=>`<button data-i="${i}">${o[i]}</button>`).join('')}</div><div class="msg" id="msg" role="status"><small>하나를 골라 보세요.</small></div><button class="go" id="nx" hidden>${Z.i<Q.length-1?'다음 문제':'결과 보기'}</button></div>`;
+ document.querySelector('.ans').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;au();if(+b.dataset.i){miss++;b.className='x';b.disabled=true;lose();return say(`<b>다시 생각해 봐요</b><small>${h}</small>`,'no')}b.className='o';document.querySelectorAll('.ans button').forEach(x=>x.disabled=true);good();Z.d.push(miss?2:1);document.querySelector('.dots').innerHTML=dots();say(`<b>맞아요!</b><small>${w}</small>`,'ok');$('nx').hidden=false;$('nx').focus({preventScroll:true})};
+ $('nx').onclick=()=>{if(++Z.i<Q.length)return ask();win();const g=Z.d.filter(x=>x===1).length;$('main').innerHTML=`<div class="fin"><div class="dots big">${dots()}</div><h2>${Q.length}문제 중 ${g}문제를 한 번에 맞혔어요!</h2><p>a > 0, b > 0일 때 a + b ≥ 2√(ab)(등호는 a = b일 때). 코시-슈바르츠 부등식: (a²+b²)(x²+y²) ≥ (ax+by)²(등호는 a : b = x : y일 때).</p><div class="row"><button class="go" id="a1">다시 풀기</button><button class="go b" id="a2">처음 화면으로</button></div></div>`;$('a1').onclick=sq;$('a2').onclick=()=>location.hash='square'}}
+
+const start=i=>{SMK.out(lv,redraw);lv=i;run++;nav();SMK.nav();scrollTo(0,0);const _k=SMK.in(i);if(_k){redraw=_k.r;size();redraw()}else [s1,s2,s3,s4,sq][i]()},route=()=>start(Math.max(0,LV.findIndex(l=>'#'+l[0]===location.hash)));
+addEventListener('hashchange',route);addEventListener('resize',()=>{if($('board')){size();redraw()}});route();
+}
+</script>
+
+<footer id="sm-home-space" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 72px 14px 20px;font-size:15px;font-weight:700;line-height:1.4;text-align:center"><style>#sm-home-space>.sm-c{text-align:left}#sm-home-space>.sm-upd{text-align:right;font-style:italic;font-weight:500;font-size:13px;opacity:.72;white-space:nowrap}</style><span class="sm-c">© 2026 springmk</span><i class="sm-upd">updated 2026-12-26</i></footer>
+<a id="sm-home" href="https://springmk.net" aria-label="springmk 대문으로 가기" title="대문으로">
+<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
+</a>
+<style>
+#sm-home{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:2147483000;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#fffdf7;color:#1d2a22;border:1.5px solid rgb(29 42 34/.18);box-shadow:0 4px 14px -4px rgb(0 0 0/.35);text-decoration:none;transition:transform .15s,background .15s}
+#sm-home:hover{transform:scale(1.08);background:#2f7d4f;color:#fff}
+#sm-home:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+@media print{#sm-home{display:none}}
+@media (prefers-reduced-motion:reduce){#sm-home{transition:none}}
+</style>
+<style>@media(max-width:800px){body{position:relative}#sm-home{position:absolute!important}}</style>
+</body>
+</html>

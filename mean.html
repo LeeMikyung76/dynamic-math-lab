@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><script id="smk">/* 진행 상태 남기기: 같은 기기에서 마지막 단계·해 본 단계를 기억하고, 앱이 열려 있는 동안 단계 화면을 그대로 둔다 */
+(()=>{const K='smk:'+location.pathname.replace(/\/index\.html$/,'/'),ls={g:k=>{try{return localStorage.getItem(K+k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(K+k,v)}catch(e){}},r:k=>{try{localStorage.removeItem(K+k)}catch(e){}}};
+ if(!location.hash){const h=ls.g(':pos');if(h&&/^#[\w-]+$/.test(h))history.replaceState(null,'',location.pathname+location.search+h)}
+ addEventListener('hashchange',()=>{if(location.hash)ls.s(':pos',location.hash)});
+ let done=[];try{done=JSON.parse(ls.g(':done')||'[]')}catch(e){}
+ const cache={},main=()=>document.getElementById('main');
+ let bu=0;const S=window.SMK={allow:null,busy(ms){bu=Math.max(bu,performance.now()+(+ms||0)+150);return 0},ok:i=>!S.allow||S.allow.includes(i),
+  out(i,r){const m=main();if(performance.now()<bu){bu=0;return}if(!S.on||i==null||!m||!m.firstChild||!S.ok(i))return;const f=document.createDocumentFragment();while(m.firstChild)f.appendChild(m.firstChild);cache[i]={f,r}},
+  in(i){S.on=1;const c=cache[i],m=main();if(!c||!m)return null;delete cache[i];m.innerHTML='';m.appendChild(c.f);return c},
+  nav(){const n=document.getElementById('nav');if(!n)return;n.querySelectorAll('a[href^="#"]').forEach(a=>{if(done.includes(a.getAttribute('href'))&&!a.querySelector('.smk-ok'))a.insertAdjacentHTML('beforeend','<span class="smk-ok" aria-label="해 본 단계"> ✓</span>')})},
+  mark(h){if(!h||done.includes(h))return;done.push(h);ls.s(':done',JSON.stringify(done));S.nav()},
+  clear(){if(!confirm('이 실험의 진행 기록(마지막 단계, ✓ 표시, 하던 화면)을 지울까요?'))return;ls.r(':pos');ls.r(':done');location.replace(location.pathname+location.search)}};
+ addEventListener('DOMContentLoaded',()=>{const m=main();
+  if(m)new MutationObserver(()=>{const q=m.querySelector('.quiz,.fin');if(q?m.querySelector('.fin'):m.querySelector('.msg.ok'))S.mark(location.hash||(document.querySelector('#nav a[aria-current]')||{getAttribute:()=>''}).getAttribute('href'))}).observe(m,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+  const ft=document.getElementById('sm-home-space');if(ft&&!document.getElementById('smk-clr')){const c=ft.querySelector('.sm-c');const b=document.createElement('button');b.id='smk-clr';b.type='button';b.textContent='기록 지우기';b.onclick=S.clear;(c||ft).insertAdjacentElement(c?'afterend':'afterbegin',b)}
+  S.nav()})})();
+</script><style id="smk-css">#smk-clr{font:inherit;font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;opacity:.7;cursor:pointer;margin-left:10px;white-space:nowrap}@media(max-width:560px){#sm-home-space{flex-wrap:wrap}#smk-clr{order:3;margin:0}}#smk-clr:hover{opacity:1}.smk-ok{color:#2b8a3e;font-weight:800;margin-left:4px}nav a[aria-current] .smk-ok{color:inherit}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>산술·기하·조화 평균 | 만지는 수학 실험실</title>
+<meta name="description" content="두 수의 평균은 하나뿐일까요? 합을 지키는 산술평균, 곱을 지키는 기하평균, 같은 거리를 왕복할 때의 조화평균을 막대·정사각형·반원으로 비교하고, 원주각과 닮음으로 세 평균이 반원에 숨어 있는 이유를 밝혀요. 생활 속 상황에 알맞은 평균도 골라 봐요.">
+<link rel="canonical" href="https://lab.springmk.net/mean.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="만지는 수학 실험실">
+<meta property="og:title" content="산술·기하·조화 평균 | 만지는 수학 실험실">
+<meta property="og:description" content="두 수의 평균은 하나뿐일까요? 합을 지키는 산술평균, 곱을 지키는 기하평균, 같은 거리를 왕복할 때의 조화평균을 막대·정사각형·반원으로 비교하고, 원주각과 닮음으로 세 평균이 반원에 숨어 있는 이유를 밝혀요. 생활 속 상황에 알맞은 평균도 골라 봐요.">
+<meta property="og:url" content="https://lab.springmk.net/mean.html">
+<meta property="og:image" content="https://lab.springmk.net/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="만지는 수학 실험실 — 수학을 실험해봐!">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="평균 실험. 두 막대로 산술평균(길이), 기하평균(넓이가 같은 정사각형), 조화평균(왕복 평균 속력)이 만들어지는 과정을 보고 크기 순서를 발견한다. 반원 하나에서 반지름, 수선, 투영 길이로 세 평균을 비교하고 a = b일 때 같아짐을 확인한다. 시험 점수, 성장 배율, 왕복 속력, 넓이, 같은 금액으로 산 평균 단가 같은 생활 속 상황에 알맞은 평균을 고른다. 공통수학2 절대부등식. 확인 문제 포함.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--o:light-dark(#d2371d,#ff8f75);--j:light-dark(#1f5fc4,#82b4ff);--h:light-dark(#7a3fb5,#c9a0f5);--t:light-dark(#0c7a58,#4fd1a5);--dim:light-dark(#b9c4d2,#46505f);--tri:light-dark(#ffffffb0,#ffffff10);--ax:light-dark(#56697f,#9fb3c8);--w1:light-dark(#fbfdff,#142434);--w2:light-dark(#e3eff9,#0d1a27);--wl:light-dark(#9cc4da,#2c4a60);--bg:light-dark(#f6f0e4,#1a1712);--paper:light-dark(#fffdf8,#24201a);--ink:light-dark(#14213d,#e6ecf6);--mute:light-dark(#5a6680,#9aa8c0);--line:light-dark(#d5deeb,#3a3a44);--sun:#ffc93a;--ok:light-dark(#0f7a5c,#4fd1a5);--okbg:light-dark(#dff5ea,#123328);--nobg:light-dark(#ffe4db,#43231a);--sw:light-dark(#0c7a58,#4fd1a5);--st:light-dark(#b8541a,#ffac70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+button{font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;padding:0 12px;touch-action:manipulation}
+button:disabled{cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #2f6fd6;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tb{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:8px 14px;padding:8px max(3vw,12px);background:var(--bg);border-bottom:1px solid var(--line);min-height:62px}
+.tb a{flex:none;min-height:44px;display:flex;align-items:center;padding:0 13px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-size:15px;font-weight:700;white-space:nowrap}
+.tb .home{border-radius:10px}.tb b{font:600 19px "Noto Serif KR",serif}.tb nav{display:flex;gap:6px;margin-left:auto}.tb nav a{border-radius:99px}.tb nav a[aria-current]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,390px);gap:12px 22px;max-width:1180px;margin:auto;padding:14px max(3vw,12px) 0;align-items:start}
+.side{display:grid;gap:10px}.msg{border-radius:12px;background:var(--paper);border:1px solid var(--line);padding:11px 15px}.msg.ok{background:var(--okbg);border-color:transparent}.msg.no{background:var(--nobg);border-color:transparent}.msg b{font-size:17px}.msg small{display:block;font-size:15px;line-height:1.55}
+.go{border:0;background:var(--sun);color:#3d1b00;font:400 19px Jua,sans-serif;min-height:54px;box-shadow:0 4px 0 #b97900;margin-bottom:4px}.go:active{translate:0 3px;box-shadow:0 1px 0 #b97900}.go.b{background:#8fd3f4;color:#0d2c40;box-shadow:0 4px 0 #3d86ab}.go:disabled{opacity:.45}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.row{display:flex;flex-wrap:wrap;gap:7px}.row button{flex:1 1 0;min-width:max-content;padding:0 8px}.row .on{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700}
+#board{display:block;width:100%;height:calc(100svh - 96px);min-height:420px;max-height:600px;border-radius:18px;background:linear-gradient(var(--w1),var(--w2));border:3px solid var(--wl);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#board text{font-family:"Noto Sans KR",system-ui,sans-serif;font-weight:700;paint-order:stroke;stroke:var(--w1);stroke-width:4px;stroke-linejoin:round;pointer-events:none}#board .nh{stroke:none}#board *{pointer-events:none}
+.f{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.2;margin:0 3px}.f i{font-style:normal;padding:0 4px}.f>i+i{border-top:1.5px solid var(--ink)}.f u{display:block;width:34px;height:30px;border:2px dashed var(--mute);border-radius:7px;margin:3px auto;text-decoration:none}
+.rr{position:relative;display:inline-block;white-space:nowrap;padding-left:.56em;line-height:1.05}.rr>svg{position:absolute;left:0;top:0;width:.58em;height:100%;overflow:visible}.rr>.h{position:absolute;opacity:0;font-size:1px}.rr>span{display:inline-block;line-height:1.02;border-top:.085em solid;padding:.06em .1em 0 .05em}
+.rg{display:grid;gap:2px;font-weight:700;font-size:15px}.rg output{font:400 22px/1 Jua,sans-serif;color:var(--o)}.rg input{width:100%;height:40px;accent-color:#d98e00;margin:0;touch-action:pan-y}
+.row.big button{font-weight:700;font-size:19px;min-height:54px}.goal{background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:8px 14px;font-weight:700;font-size:21px;text-align:center}.goal .tv{display:inline-block;font-size:16px;margin:0 6px;white-space:nowrap}
+.t{width:100%;border-collapse:collapse;background:var(--paper);border-radius:12px;overflow:hidden;font-variant-numeric:tabular-nums;text-align:center;font-size:15px}.t th,.t td{padding:6px 2px;border-bottom:1px solid var(--line)}.t thead th{font-size:13.5px}.t td:nth-child(n+4){font-weight:700}.t .now{background:light-dark(#fff1bf,#4a3a10)}
+.nt{margin:4px 2px 0;font-size:13.5px;color:var(--mute)}.t.sp{table-layout:fixed}.t.sp tr>:first-child{width:52px}.t.sp td{padding:3px;font-weight:700}.t.sp thead th,.t.sp tbody th{font-size:16px}.t.sp button{width:100%;min-height:58px;padding:2px;font-weight:700;font-size:17px;border-style:dashed;border-width:2px;color:var(--mute)}.t.sp .ok{border-style:solid;border-color:var(--ok);background:var(--okbg);color:var(--ink)}.t.sp .on{border-color:#e0a100;box-shadow:0 0 0 2px #ffc93a}
+.vals{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.vals button{padding:2px;min-height:58px;font-weight:700;font-size:17px;background:var(--sun);color:#3d1b00;border:0;box-shadow:0 3px 0 #b97900;--ink:#3d1b00}
+.v3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.v3>div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;display:grid;gap:3px;align-content:start}.v3 b{color:var(--c);font-size:15px}.v3 output{font:400 25px/1.1 Jua,sans-serif}.v3 small{font-size:14px;min-height:38px;display:grid;place-content:center;grid-auto-flow:column;align-items:center}.v3 .bar{height:9px;border-radius:9px;background:var(--line);overflow:hidden}.v3 .bar i{display:block;height:100%;background:var(--c)}
+.in{background:var(--sun);color:#3d1b00;border:0;font:400 17px Jua,sans-serif;padding:0 16px;margin-top:6px;justify-self:start}.side .row .on{background:var(--ink)}
+.dots{letter-spacing:3px;font-size:22px;line-height:1;color:var(--line)}.dots i{font-style:normal;color:#0f9a6c}.dots .so{color:#e0a100}.dots.big{font-size:40px}
+.fin{grid-column:1/-1;width:min(100%,700px);margin:auto;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:28px 18px;text-align:center}.fin h2{font:400 clamp(24px,5vw,34px)/1.3 Jua,sans-serif;margin:8px 0}.fin p{font-weight:500}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);padding-top:9px;gap:10px}.tb{position:static;flex-wrap:wrap;padding-block:6px}.tb b{flex:1}.tb nav{margin:0;flex-basis:100%;flex-wrap:wrap;gap:5px}.tb nav a{flex:1 1 auto;min-width:max-content;justify-content:center;padding:0 11px;min-height:42px}#board{height:clamp(250px,calc(100svh - 470px),330px);min-height:0}.side{gap:8px}.msg{padding:9px 13px}.rg input{height:36px}.goal{font-size:19px}.t.sp button{min-height:50px}.vals button{min-height:52px}}
+#board{--gr:light-dark(#cfdfec,#233649);--cv:light-dark(#3d5a70,#b5cadb)}
+.nw{white-space:nowrap}.v3 b small{min-height:0;font-size:13px;font-weight:500;display:block}.gr{margin:0;text-align:center;font-weight:700;font-size:15.5px}#ctl{display:grid;gap:10px}#ctl #ok{margin-top:0!important}sup{font-size:.72em;line-height:0}sub{font-size:.7em;line-height:0}.lb{font-size:14.5px}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.chips button{padding:0 2px;font-size:14px}.chips .on{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700}
+.v3 .hit{background:var(--okbg);border-color:var(--ok)}.v3 b{font-size:14px;line-height:1.3}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.t.pk td:nth-child(n+2){font-weight:500}.t.pk button{width:100%;font-weight:700;padding:0 4px}.t.pk td:last-child b{font:400 20px Jua,sans-serif}.t.pk .now button{background:var(--ink);color:var(--paper)}
+.quiz{grid-column:1/-1;width:min(100%,720px);margin:auto;display:grid;gap:12px}.qq{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;font-size:19px;font-weight:500;line-height:1.8}.ans{display:grid;gap:9px}.ans button{min-height:56px;font-size:17px;border-width:2px;padding:6px 14px}.ans .x{border-color:#e8432b;text-decoration:line-through;color:var(--mute)}.ans .o{background:var(--okbg);border-color:var(--ok);font-weight:700}
+#board{--wh:light-dark(#ffffff,#1b2c3d);--r2:light-dark(#8fb6ea,#3e6ea8)}#board *{pointer-events:none}
+.goal small{font-size:15px;color:var(--mute)}.opt{display:grid;gap:8px}.opt.r3{grid-template-columns:repeat(3,1fr)}.opt.r3 button{padding:6px 4px;font-weight:700}.opt button{min-height:52px;font-size:17px;font-weight:500;border-width:2px;padding:6px 12px}.opt .x{text-decoration:line-through;color:var(--mute);border-color:#e8432b}.opt .o{background:var(--okbg);border-color:var(--ok);font-weight:700}
+.iv{display:grid;gap:5px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:14px}.iv div{display:grid;grid-template-columns:58px 1fr max-content;gap:9px;align-items:center;color:var(--mute)}.iv .on{color:var(--ink);font-weight:700}.iv span{position:relative;height:14px;background:var(--line);border-radius:4px}.iv span i{position:absolute;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,var(--j),var(--o))}.iv span u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}.iv em{font-style:normal;font-variant-numeric:tabular-nums}
+#board{background:radial-gradient(circle at 85% 10%,light-dark(#fff6d6,#2a2614) 0 10%,transparent 34%),linear-gradient(light-dark(#f4f8ff,#111b2a),light-dark(#fdfbf5,#0b1420));border-color:light-dark(#b8c7e0,#33465f)}.tb b{line-height:1.3}@media(min-width:821px){.tb b{flex:1 1 220px;max-width:330px;text-wrap:balance}.tb nav{flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;gap:5px}.tb nav a{font-size:14.5px;padding:0 11px}}
+.mt{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;margin:2px 0}.mt span{white-space:nowrap}.mt .bar{flex:1;height:12px;border-radius:6px;background:var(--gr);overflow:hidden}.mt .bar i{display:block;height:100%;border-radius:6px;transition:width .2s}.mt b{white-space:nowrap;min-width:5.5em;text-align:right}
+.goal:empty{display:none}
+.sl{display:grid;gap:2px;margin:4px 0}.sl label{font-weight:700;font-size:15px;display:flex;justify-content:space-between;gap:8px}.sl label b{color:var(--j);white-space:nowrap}.sl input{width:100%;accent-color:var(--j);height:28px}
+.tabs button{font-weight:700}.nn{align-self:center;white-space:nowrap;font-size:17px;padding:0 6px}
+.navx{background:#fff4e6!important;border-color:#f59f00!important;color:#c2410c!important;font-weight:800}
+.fml{border:1.5px solid var(--line);border-radius:14px;background:light-dark(#fbfcff,#141c28);padding:8px 12px;font-family:"Noto Serif KR",serif;font-size:16.5px;line-height:1.9}.fml:empty{display:none}.fml .mut{color:var(--mute,#6b7280);font-size:14.5px;font-family:inherit}.fml b{color:#9c36b5}
+.fq{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em;line-height:1.15}.fq i{font-style:normal;padding:0 .2em}.fq i:first-child{border-bottom:1.5px solid currentColor}
+.vc{display:inline-block;position:relative;font-style:italic;font-weight:700;padding:0 .05em}.vc::before{content:'→';position:absolute;left:50%;top:-.72em;transform:translateX(-50%);font-size:.7em;font-style:normal;line-height:1}
+.vrow{display:flex;align-items:center;gap:3px;flex-wrap:wrap;font-weight:700;font-size:15px}.vrow>b{margin-right:4px}.sp{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;background:var(--paper)}.sp button{min-width:32px;min-height:38px;border:0;background:none;font-size:19px;font-weight:700;padding:0}.sp b{min-width:1.9em;text-align:center;font-size:16px}
+.row button.on{background:#1f6feb;color:#fff;border-color:#1f6feb}
+.pulse{animation:pu 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes pu{50%{transform:scale(1.18)}}
+</style>
+</head>
+<body>
+<header class="tb"><a class="home" href="index.html" title="만지는 수학 실험실 첫 화면으로 돌아가기">← 실험실</a><b>산술·기하·조화 평균</b><nav id="nav" aria-label="단계"></nav></header>
+<main id="main"></main>
+<script>
+{
+const $=id=>document.getElementById(id),still=matchMedia('(prefers-reduced-motion: reduce)').matches,E=Math.E,mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const LV=[['three','평균이 세 가지?'],['circle','반원 하나로 보기'],['when','언제 어떤 평균?'],['situ','어떤 평균을 써야 할까?'],['quiz','확인 문제']];
+/* 색의 뜻: --o 내 추측, --t 어림값, --j 인수, --h 기하평균 */
+const cs=(k,t)=>`<span style="color:var(--${k})">${t}</span>`,fr=(a,b)=>`<span class="f"><i>${a}</i><i>${b}</i></span>`,nw=t=>`<span class="nw">${t}</span>`;
+let lv=0,run=0,ac,snd=load('mean-snd',true),W=600,H=400,sm=false,redraw=()=>{};
+const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}};
+const beep=(f,d=.12,at=0)=>{if(!snd||!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)};
+const good=()=>{[660,880].forEach((f,i)=>beep(f,.16,i*.1));confetti(28)},win=()=>{[523,659,784,1047].forEach((f,i)=>beep(f,.22,i*.09));confetti(90)},lose=()=>[300,230].forEach((f,i)=>beep(f,.22,i*.14));
+const sndBtn=()=>`<button id="snd">소리 ${snd?'켬':'끔'}</button>`,wireSnd=()=>{$('snd').onclick=()=>{snd=!snd;save('mean-snd',snd);$('snd').textContent='소리 '+(snd?'켬':'끔');au();beep(660)}};
+const say=(h,c='')=>{$('msg').className='msg '+c;$('msg').innerHTML=h},foot=(b='<button id="rs">처음부터</button>')=>`<div class="row">${b}${sndBtn()}</div>`;
+const nav=()=>$('nav').innerHTML=LV.map(([h,n],i)=>`<a href="#${h}"${i===lv?' aria-current="page"':''}>${i+1}. ${n}</a>`).join('')+(typeof NAVX==='string'?NAVX:'');
+const size=()=>{const b=$('board');if(!b)return;W=b.clientWidth||340;H=b.clientHeight||280;sm=W<480;b.setAttribute('viewBox',`0 0 ${W} ${H}`)};
+const page=(label,side)=>{$('main').innerHTML=`<div><svg id="board" role="img" aria-label="${label}"></svg></div><div class="side">${side}</div>`;wireSnd();size()};
+const tx=(x,y,t,o={})=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${o.s||(sm?14:17)}" text-anchor="${o.a||'middle'}" style="fill:${o.c||'var(--ink)'}">${t}</text>`,up=(b,e)=>`${b}<tspan dy="-.42em" font-size="74%">${e}</tspan>`;
+const dot=(x,y,r=sm?12:14)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#ffc93a" stroke="#8a5a00" stroke-width="2.5"/>`,ln=(p,q,c,w=2,d='')=>`<path d="M${p}L${q}" style="stroke:${c}" stroke-width="${w}" stroke-linecap="round" ${d?`stroke-dasharray="${d}"`:''}/>`;
+/* 좌표 상자 */
+function box(x0,x1,y0,y1){const l=sm?34:52,r=sm?14:26,t=sm?14:22,b=sm?28:38,X=x=>l+(W-l-r)*(x-x0)/(x1-x0),Y=y=>t+(H-t-b)*(y1-y)/(y1-y0);return{X,Y,x0,x1,y0,y1,l,r,t,b,ix:p=>x0+(p-l)/(W-l-r)*(x1-x0),
+ curve:(f,c,w=4,a=x0,z=x1,d='')=>{const s=[];for(let i=0;i<=120;i++){const x=a+(z-a)*i/120,y=f(x);if(y<=y1+(y1-y0)*.2&&y>=y0-(y1-y0)*.2)s.push((s.length?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1))}return`<path d="${s.join('')}" fill="none" style="stroke:${c}" stroke-width="${w}" stroke-linecap="round" ${d?`stroke-dasharray="${d}"`:''}/>`},
+ grid:(xs,ys,fx=v=>v<0?'−'+-v:v,fy=v=>v<0?'−'+-v:v)=>xs.map(v=>ln([X(v),Y(y1)],[X(v),Y(y0)],'var(--gr)',1)+tx(X(v),Y(Math.max(0,y0))+(sm?17:21),fx(v),{s:sm?12:14,c:'var(--ax)'})).join('')+ys.map(v=>ln([X(x0),Y(v)],[X(x1),Y(v)],'var(--gr)',1)+tx(X(Math.max(x0,Math.min(0,x1)))-6,Y(v)+5,fy(v),{s:sm?12:14,c:'var(--ax)',a:'end'})).join('')}}
+const clip=s=>`<clipPath id="cp"><rect width="${W}" height="${H}" rx="15"/></clipPath><g clip-path="url(#cp)">${s}</g>`;
+function drag(mv,near=()=>true){const b=$('board'),at=e=>{const r=b.getBoundingClientRect();return[e.clientX-r.left-3,e.clientY-r.top-3]};let on=false;b.onpointerdown=e=>{const p=at(e);if(e.button||!near(p))return;on=true;au();b.setPointerCapture(e.pointerId);mv(p)};b.onpointermove=e=>{const p=at(e);if(on)mv(p);else b.style.cursor=near(p)?'grab':''};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>on=false;b.addEventListener('touchstart',e=>{if(on)e.preventDefault()},{passive:false})}
+const josa=(v,a,b)=>'013678'.includes(String(v).slice(-1))?a:b,clamp=(a,v,b)=>Math.max(a,Math.min(b,v));
+
+const tween=async(ms,f)=>{SMK.busy(ms);const id=run,t0=performance.now();return new Promise(r=>{const s=t=>{if(id!==run)return;const u=still?1:clamp(0,(t-t0)/ms,1);f(u);u<1?requestAnimationFrame(s):r(true)};requestAnimationFrame(s)})},ease=u=>1-(1-u)**3,wait=ms=>new Promise(r=>setTimeout(r,SMK.busy(ms)||still?0:ms));
+/* 보기 고르기: opts[0]이 정답 */
+function choose(opts,hint,ok){const o=$('op');o.hidden=false;o.className='opt';o.innerHTML=mix(opts.map((_,i)=>i)).map(i=>`<button data-i="${i}">${opts[i]}</button>`).join('');o.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;au();if(+b.dataset.i){b.disabled=true;b.className='x';lose();return say(`<b>다시 생각해 봐요</b><small>${hint}</small>`,'no')}o.hidden=true;good();ok()}}
+const more=(t,f)=>{$('mo').hidden=false;$('mo').disabled=false;$('mo').innerHTML=t;$('mo').onclick=()=>{au();beep(520);f()}};
+const r1=v=>Math.round(v*10)/10,num=v=>{const t=r1(v);return(t<0?'−':'')+Math.abs(t).toLocaleString('ko-KR')};
+const tap=f=>{const b=$('board');b.onclick=e=>{const r=b.getBoundingClientRect();f(e.clientX-r.left-3,e.clientY-r.top-3)}};
+function confetti(n=40){if(still)return;const c=document.createElement('canvas'),x=c.getContext('2d'),W0=innerWidth,H0=innerHeight,dp=Math.min(2,devicePixelRatio||1);c.width=W0*dp;c.height=H0*dp;Object.assign(c.style,{position:'fixed',inset:0,width:'100%',height:'100%',pointerEvents:'none',zIndex:50});document.body.appendChild(c);x.scale(dp,dp);
+ const b=$('board')?.getBoundingClientRect()||{left:W0/2,top:H0/3,width:0,height:0},P=Array.from({length:n},()=>({x:b.left+b.width*(.2+.6*Math.random()),y:b.top+b.height*.35,vx:(Math.random()-.5)*9,vy:-5-Math.random()*8,r:Math.random()*6.28,vr:(Math.random()-.5)*.4,s:5+Math.random()*6,c:PAL[Math.floor(Math.random()*PAL.length)]})),t0=performance.now();
+ const f=t=>{const k=(t-t0)/1400;x.clearRect(0,0,W0,H0);P.forEach(p=>{p.vy+=.32;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.globalAlpha=Math.max(0,1-k);x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);x.restore()});k<1?requestAnimationFrame(f):c.remove()};requestAnimationFrame(f)}
+const PAL=['#1f6feb','#e8590c','#2f9e44','#9c36b5','#e03131','#f59f00','#0ca678','#d6336c'];
+/* ---------- 공통 ---------- */
+const C={a:'#e8590c',u:'#1f6feb',v:'#2f9e44',p:'#9c36b5',n:'#e03131',g:'#868e96'};
+const fx=v=>v.toFixed(1),rnd=v=>Math.round(v*100)/100;
+const nf=v=>{const r=rnd(v);return(Math.abs(r)<1e-9?'0':String(r)).replace('-','−')};
+const sqr=v=>{const r=Math.sqrt(v);return Math.abs(r-Math.round(r))<1e-9?String(Math.round(r)):`√${v}`};
+/* 1차식 꼴로: [[계수,'x'],…,[상수,'']] */
+const lin=T=>{let s='';for(const[c0,v]of T){const c=rnd(c0);if(!c)continue;const a=Math.abs(c),neg=c<0;s+=s?(neg?' − ':' + '):(neg?'−':'');s+=(a===1&&v?'':nf(a))+v}return s||'0'};
+const sh=(v,a)=>Math.abs(a)<1e-9?v:`${v} ${a>0?'−':'+'} ${nf(Math.abs(a))}`;
+const vc=l=>`<span class="vc">${l}</span>`;
+const fq=(t,d)=>`<span class="fq"><i>${t}</i><i>${d}</i></span>`;
+const tup=a=>`(${a.map(nf).join(', ')})`;
+const fml=h=>{$('fm').innerHTML=h};
+const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,k)=>a.map(x=>x*k),dp=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),len=a=>Math.hypot(...a);
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>{const l=len(a)||1;return a.map(x=>x/l)};
+const slider=(id,lab,min,max,st,v)=>`<div class="sl"><label for="${id}">${lab} <b id="${id}v"></b></label><input type="range" id="${id}" min="${min}" max="${max}" step="${st}" value="${v}"></div>`;
+
+/* ---------- 2D 좌표평면 ---------- */
+let G2={s:30};
+const g2=()=>{G2.s=Math.min(W,H)/(sm?12:13)};
+const X=x=>W/2+x*G2.s,Y=y=>H/2-y*G2.s,P2=p=>[X(p[0]),Y(p[1])],inv=p=>[(p[0]-W/2)/G2.s,(H/2-p[1])/G2.s];
+function grid2(){g2();const s=G2.s,nx=Math.ceil(W/2/s),ny=Math.ceil(H/2/s);let o='';
+ for(let i=-nx;i<=nx;i++)o+=`<path d="M${fx(X(i))} 0V${H}" stroke="#dbe4f0" stroke-width="1"/>`;for(let j=-ny;j<=ny;j++)o+=`<path d="M0 ${fx(Y(j))}H${W}" stroke="#dbe4f0" stroke-width="1"/>`;
+ o+=`<path d="M0 ${fx(Y(0))}H${W}M${fx(X(0))} 0V${H}" stroke="#8796ab" stroke-width="1.6"/>`;
+ for(let i=-nx;i<=nx;i++)if(i&&i%2===0)o+=tx(X(i),Y(0)+(sm?13:15),nf(i),{s:sm?10:11,c:'#8796ab'});for(let j=-ny;j<=ny;j++)if(j&&j%2===0)o+=tx(X(0)-(sm?6:8),Y(j)+4,nf(j),{s:sm?10:11,c:'#8796ab',a:'end'});
+ return o+tx(W-8,Y(0)-6,'x',{s:13,c:'#8796ab',a:'end'})+tx(X(0)+8,14,'y',{s:13,c:'#8796ab',a:'start'})}
+/* 화살표 (화면 좌표) */
+function arw(p,q,c,w=3,dash=''){const d=[q[0]-p[0],q[1]-p[1]],L=Math.hypot(...d);if(L<1)return'';const u=[d[0]/L,d[1]/L],h=Math.min(sm?11:14,L*.45),b=[q[0]-u[0]*h,q[1]-u[1]*h],nn=[-u[1]*h*.45,u[0]*h*.45];
+ return`<path d="M${fx(p[0])} ${fx(p[1])}L${fx(b[0])} ${fx(b[1])}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${dash?`stroke-dasharray="${dash}"`:''}/><path d="M${fx(q[0])} ${fx(q[1])}L${fx(b[0]+nn[0])} ${fx(b[1]+nn[1])}L${fx(b[0]-nn[0])} ${fx(b[1]-nn[1])}Z" fill="${c}"/>`}
+const dot2=(p,c,r=sm?6:7.5)=>`<circle cx="${fx(p[0])}" cy="${fx(p[1])}" r="${r}" fill="${c}" stroke="#fff" stroke-width="2"/>`;
+const vlab=(x,y,l,c,s=sm?15:18)=>`<path d="M${fx(x-s*.3)} ${fx(y-s*.95)}h${fx(s*.6)}m-${fx(s*.2)} -${fx(s*.15)}l${fx(s*.2)} ${fx(s*.15)}l-${fx(s*.2)} ${fx(s*.15)}" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`+tx(x,y,l,{s,c});
+const ptlab=(p,l,c)=>tx(p[0]+(sm?9:11),p[1]-(sm?8:10),l,{s:sm?13:15,c,a:'start'});
+/* 화면 끝까지 가는 직선 (수학 좌표 a, 방향 d) */
+function fullLine(a,d,c,w=2,dash=''){const L=40;return`<path d="M${fx(X(a[0]-d[0]*L))} ${fx(Y(a[1]-d[1]*L))}L${fx(X(a[0]+d[0]*L))} ${fx(Y(a[1]+d[1]*L))}" stroke="${c}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''}/>`}
+const snap=p=>p.map(Math.round);
+const near2=(p,q,r=sm?22:26)=>Math.hypot(p[0]-q[0],p[1]-q[1])<r;
+const rightMark=(o,d1,d2,s=sm?9:11)=>{const a=unit(d1),b=unit(d2);return`<path d="M${fx(o[0]+a[0]*s)} ${fx(o[1]+a[1]*s)}L${fx(o[0]+(a[0]+b[0])*s)} ${fx(o[1]+(a[1]+b[1])*s)}L${fx(o[0]+b[0]*s)} ${fx(o[1]+b[1]*s)}" fill="none" stroke="#495057" stroke-width="1.5"/>`};
+
+/* ---------- 평균 공통 ---------- */
+const CA='#e8590c',CB='#1f6feb',CAM='#2f9e44',CGM='#9c36b5',CHM='#d6336c';
+const AM=(a,b)=>(a+b)/2,GM=(a,b)=>Math.sqrt(a*b),HM=(a,b)=>2*a*b/(a+b);
+const n2=v=>{const r=Math.round(v*100)/100;return String(r).replace('-','−')};
+const bar=(x,y,w,h,c,t)=>`<rect x="${fx(x)}" y="${fx(y)}" width="${fx(Math.max(0,w))}" height="${fx(h)}" rx="5" fill="${c}"/>`+(t&&w>t.length*(sm?9:12)?`<text x="${fx(x+w/2)}" y="${fx(y+h/2+(sm?4.5:6))}" font-size="${sm?13:16}" font-weight="800" text-anchor="middle" style="fill:#fff;stroke:none">${t}</text>`:'');
+const lbl=(x,y,t,c,a='middle',s)=>tx(x,y,t,{s:s||(sm?12:14),c,a});
+const meanRows=(a,b)=>`<div><span style="color:${CAM}">■</span> 산술평균 ${fq('a + b','2')} = <b style="color:${CAM}">${n2(AM(a,b))}</b></div><div><span style="color:${CGM}">■</span> 기하평균 √(ab) = <b style="color:${CGM}">${n2(GM(a,b))}</b></div><div><span style="color:${CHM}">■</span> 조화평균 ${fq('2ab','a + b')} = <b style="color:${CHM}">${n2(HM(a,b))}</b></div>`;
+
+/* ---------- 1. 평균이 세 가지? ---------- */
+let A1;
+function s1(){A1={a:2,b:8,mv:0,asked:0,eq:0};
+ page('두 수 a, b의 산술평균, 기하평균, 조화평균을 막대, 정사각형, 수직선으로 보여 주는 그림',`<div class="msg" id="msg" role="status"></div>${slider('a','<span><span style="color:'+CA+'">a</span> =</span>',.5,10,.5,2)}${slider('b','<span><span style="color:'+CB+'">b</span> =</span>',.5,10,.5,8)}<div class="fml" id="fm"></div><div class="opt" id="op" role="group" aria-label="답 고르기" hidden></div><button class="go" id="mo" hidden></button>${foot()}`);
+ $('rs').onclick=()=>{run++;s1()};
+ const d=()=>{const{a,b}=A1,A=AM(a,b),G=GM(a,b),Hm=HM(a,b),L=sm?14:30,R=W-(sm?14:30),u=(R-L)/(a+b);let s='';
+  const y0=sm?24:36,bh=sm?22:30;
+  /* (1) 길이: 두 막대를 이어 붙여 반으로 */
+  s+=lbl(L,y0,'① 합을 지키는 평균: a + b = m + m',C.g,'start');
+  s+=bar(L,y0+8,a*u-1.5,bh,CA,'a')+bar(L+a*u+1.5,y0+8,b*u-1.5,bh,CB,'b')+`<path d="M${fx(L+A*u)} ${fx(y0+2)}V${fx(y0+bh+14)}" stroke="${CAM}" stroke-width="2.5" stroke-dasharray="4 3"/>`;
+  s+=bar(L,y0+bh+16,A*u-1.5,bh,CAM,'산술평균')+bar(L+A*u+1.5,y0+bh+16,A*u-1.5,bh,CAM,'산술평균');
+  /* (2) 넓이: 직사각형 a×b와 넓이가 같은 정사각형 */
+  const y2=y0+bh*2+(sm?44:62),sc=Math.min((H-y2-(sm?78:96))/Math.max(a,b,G),(W*.45)/(a+G+1));
+  s+=lbl(L,y2,'② 곱을 지키는 평균: a × b = g × g',C.g,'start');
+  const ry=y2+10;s+=`<rect x="${fx(L)}" y="${fx(ry)}" width="${fx(a*sc)}" height="${fx(b*sc)}" fill="${CA}" fill-opacity=".18" stroke="${CA}" stroke-width="2"/>`+lbl(L,ry+b*sc+16,`a × b = ${n2(a*b)}`,CA,'start');
+  const qx=L+a*sc+(sm?14:28);s+=`<rect x="${fx(qx)}" y="${fx(ry)}" width="${fx(G*sc)}" height="${fx(G*sc)}" fill="${CGM}" fill-opacity=".18" stroke="${CGM}" stroke-width="2"/>`+lbl(qx+G*sc/2,ry+G*sc+16,`한 변 √(ab) = ${n2(G)}`,CGM);
+  /* (3) 속력: 왕복 */
+  const tx3=qx+G*sc+(sm?12:30);if(!sm&&W-tx3>200){s+=lbl(tx3,y2,'③ 왕복 평균 속력: 같은 길을 왕복',C.g,'start');s+=lbl(tx3,y2+(sm?24:30),`갈 때 시속 ${n2(a)}`,CA,'start')+lbl(tx3,y2+(sm?44:54),`올 때 시속 ${n2(b)}`,CB,'start')+lbl(tx3,y2+(sm?66:80),`평균 시속 ${n2(Hm)}`,CHM,'start',sm?13:16)}
+  /* 수직선 */
+  const yl=H-(sm?34:42),mx=Math.max(a,b),X0=L+6,X1=R-6,Xp=v=>X0+(X1-X0)*v/mx;s+=`<path d="M${fx(X0)} ${fx(yl)}H${fx(X1)}" stroke="#8796ab" stroke-width="2"/>`;
+  for(const[v,c,t,up]of[[a,CA,'a',0],[b,CB,'b',0],[A,CAM,'산술',1],[G,CGM,'기하',1],[Hm,CHM,'조화',1]]){const x=Xp(v);s+=`<circle cx="${fx(x)}" cy="${fx(yl)}" r="${up?6:5}" fill="${c}" stroke="#fff" stroke-width="1.5"/>`+lbl(x,up?yl-11:yl+19,t,c,'middle',sm?11:13)}
+  $('board').innerHTML=clip(s);$('av').textContent=n2(a);$('bv').textContent=n2(b);
+  fml(meanRows(a,b)+`<div class="mut">③ 왕복 평균 속력 = 전체 거리 ÷ 전체 시간 = 2 ÷ (1/a + 1/b)</div>`)};
+ const mv=()=>{au();A1.a=+$('a').value;A1.b=+$('b').value;A1.mv++;d();
+  if(A1.a===A1.b&&A1.asked===2&&!A1.eq){A1.eq=1;good();say(`<b>a = b이면 세 평균이 모두 같아요!</b><small>두 수가 같으면 어떤 방법으로 평균을 내도 그 수 그대로예요. 두 수가 다를 때는 언제나 <b>산술평균 ≥ 기하평균 ≥ 조화평균</b>이에요. 정말 늘 그런지, 그림으로 확인해 볼까요?</small>`,'ok');more('반원 하나로 보기 →',()=>location.hash='circle')}
+  if(A1.mv>=6&&!A1.asked){A1.asked=1;say(`<b>세 평균의 크기 순서를 찾았나요?</b><small>a와 b를 여러 번 바꿔 보았을 때, 수직선 위의 세 평균은 어떤 순서로 놓였나요?</small>`);
+   choose(['산술평균 ≥ 기하평균 ≥ 조화평균','기하평균 ≥ 산술평균 ≥ 조화평균','조화평균 ≥ 산술평균 ≥ 기하평균','a, b에 따라 순서가 바뀐다'],'수직선에서 초록, 보라, 분홍 점이 오른쪽부터 어떤 순서로 놓이는지 보세요.',()=>{A1.asked=2;good();say(`<b>맞아요! 산술평균 ≥ 기하평균 ≥ 조화평균</b><small>이번에는 a와 b를 <b>같은 값</b>으로 맞춰 보세요. 세 평균은 어떻게 될까요?</small>`,'ok')})}};
+ $('a').oninput=mv;$('b').oninput=mv;redraw=d;d();
+ say(`<b>두 수의 '평균'은 하나뿐일까요?</b><small>두 수 a, b를 똑같은 두 수로 바꿀 때, 무엇을 그대로 지키느냐에 따라 평균이 달라져요. ① 합을 지키는 평균, ② 곱을 지키는 평균, ③ 왕복 평균 속력을 그림으로 보여 줄게요. 슬라이더로 <b style="color:${CA}">a</b>와 <b style="color:${CB}">b</b>를 바꾸며 아래 수직선의 세 점을 살펴보세요.</small>`);
+}
+
+/* ---------- 2. 반원 하나로 보기 ---------- */
+let B2;
+const WHY=['','OD = 반지름 = 지름의 절반','∠ADB = 90°, △APD ∽ △DPB → PD² = ab','∠OPD = 90°, △DEP ∽ △DPO → DE·DO = DP²','빗변이 가장 길다: OD ≥ PD ≥ ED'];
+function s2(){B2={t:.2,mv:0,asked:0,hl:0};
+ page('지름을 a와 b로 나눈 반원에서 반지름, 수선, 투영 길이로 세 평균을 보여 주는 그림',`<div class="msg" id="msg" role="status"></div><div class="fml" id="fm"></div><div class="opt" id="op" role="group" aria-label="답 고르기" hidden></div><div class="row" id="bkr" hidden style="margin-bottom:8px"><button id="bk">← 이전 설명</button></div><button class="go" id="mo" hidden></button>${foot()}`);
+ $('rs').onclick=()=>{run++;s2()};
+ const back=k=>{const r=$('bkr');if(!k){r.hidden=true;return}r.hidden=false;$('bk').innerHTML=k===4?'← 이전 설명 (4/4)':`← 이전 설명 (${k}/4)`;$('bk').onclick=()=>{au();beep(440);$('op').hidden=true;$('op').innerHTML='';why(k)}};
+ const geo=()=>{const R=Math.min(W*.42,H*.72),cx=W/2,cy=H*.5+R*.5;return{R,cx,cy}};
+ const d=()=>{const{R,cx,cy}=geo(),Ax=cx-R,Px=Ax+2*R*B2.t,D=[Px,cy-Math.sqrt(Math.max(0,R*R-(Px-cx)**2))],O=[cx,cy],P=[Px,cy];
+  const od=[D[0]-cx,D[1]-cy],L=Math.hypot(...od),uo=[od[0]/L,od[1]/L],k=(P[0]-cx)*uo[0]+(P[1]-cy)*uo[1],E=[cx+uo[0]*k,cy+uo[1]*k];
+  const tot=10,a=tot*B2.t,b=tot-a;let s='';
+  s+=`<path d="M${fx(cx-R)} ${fx(cy)}A${fx(R)} ${fx(R)} 0 0 1 ${fx(cx+R)} ${fx(cy)}" fill="#f8f9ff" stroke="#8796ab" stroke-width="2"/>`;
+  const A=[Ax,cy],Bp=[cx+R,cy],pg=(q,c)=>`<path d="M${q.map(v=>fx(v[0])+' '+fx(v[1])).join('L')}Z" fill="${c}" fill-opacity=".16" stroke="${c}" stroke-width="1.5" stroke-opacity=".6"/>`;const pl=(q,c)=>`<path d="M${q.map(v=>fx(v[0])+' '+fx(v[1])).join('L')}Z" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="6 4"/>`;const hl=B2.hl||0;
+  if(hl===2){s+=pg([A,P,D],CA)+pg([P,Bp,D],CB)}
+  if(hl===3&&Math.abs(Px-cx)>2){s+=pl([O,P,D],CAM)+pg([D,E,P],CHM)}
+  if(hl===4&&Math.abs(Px-cx)>2){s+=pl([O,P,D],CAM)+pg([D,E,P],CHM)}
+  s+=`<path d="M${fx(Ax)} ${fx(cy)}H${fx(Px)}" stroke="${CA}" stroke-width="6" stroke-linecap="round"/><path d="M${fx(Px)} ${fx(cy)}H${fx(cx+R)}" stroke="${CB}" stroke-width="6" stroke-linecap="round"/>`;
+  s+=lbl((Ax+Px)/2,cy+22,`a = ${n2(a)}`,CA)+lbl((Px+cx+R)/2,cy+22,`b = ${n2(b)}`,CB);
+  const nv=[-uo[1],uo[0]],sd=(Px<cx?1:-1)*(sm?7:9),off=[nv[0]*sd,nv[1]*sd];s+=`<path d="M${fx(cx)} ${fx(cy)}L${fx(D[0])} ${fx(D[1])}" stroke="${CAM}" stroke-width="7" stroke-linecap="round"/><path d="M${fx(Px)} ${fx(cy)}L${fx(D[0])} ${fx(D[1])}" stroke="${CGM}" stroke-width="4.5" stroke-linecap="round"/>`;
+  if(Math.abs(Px-cx)>2){s+=`<path d="M${fx(P[0])} ${fx(P[1])}L${fx(E[0])} ${fx(E[1])}" stroke="#adb5bd" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M${fx(E[0]+off[0])} ${fx(E[1]+off[1])}L${fx(D[0]+off[0])} ${fx(D[1]+off[1])}" stroke="${CHM}" stroke-width="5" stroke-linecap="round"/><path d="M${fx(E[0])} ${fx(E[1])}l${fx(off[0])} ${fx(off[1])}M${fx(D[0])} ${fx(D[1])}l${fx(off[0])} ${fx(off[1])}" stroke="${CHM}" stroke-width="1.5"/>`}
+  else s+=`<path d="M${fx(cx+9)} ${fx(cy)}L${fx(D[0]+9)} ${fx(D[1])}" stroke="${CHM}" stroke-width="5" stroke-linecap="round"/><path d="M${fx(cx-9)} ${fx(cy)}L${fx(D[0]-9)} ${fx(D[1])}" stroke="${CGM}" stroke-width="4.5" stroke-linecap="round"/>`;
+  const mid=(p,q,o=[0,0])=>[(p[0]+q[0])/2+o[0],(p[1]+q[1])/2+o[1]];{const m1=mid(O,D,[-nv[0]*sd*2.2,-nv[1]*sd*2.2]);s+=lbl(m1[0],m1[1]+5,'산술',CAM,'middle',sm?11:13)}
+  if(Math.abs(Px-cx)>14){const m2=mid(E,D,[off[0]*3,off[1]*3]);s+=lbl(m2[0],m2[1]+5,'조화',CHM,'middle',sm?11:13);const m3=mid(P,D);s+=lbl(m3[0]+(Px<cx?-8:8),m3[1]+5,'기하',CGM,Px<cx?'end':'start',sm?11:13)}
+  if(Math.abs(Px-cx)>2){s+=dot2(E,'#343a40',4);const ev=[-uo[0],-uo[1]],lx=E[0]-off[0]*2.6+ev[0]*10,ly=E[1]-off[1]*2.6+ev[1]*10;s+=tx(lx,ly+5,'E',{s:sm?13:15,c:'#343a40'})+rightMark(E,[-uo[0],-uo[1]],[P[0]-E[0],P[1]-E[1]],sm?6:8)}
+  s+=dot2(O,'#495057',4)+lbl(cx,cy+40,'O (중심)','#495057')+dot2(D,'#343a40',4)+tx(D[0],D[1]-10,'D',{s:sm?13:15,c:'#343a40'});
+  s+=`<circle cx="${fx(Px)}" cy="${fx(cy)}" r="${sm?9:11}" fill="#fff" stroke="#343a40" stroke-width="3"/>`+lbl(Px,cy-14,'P (끌기)','#343a40');
+  const Am=a/2+b/2,Gm=Math.sqrt(a*b),Hm=a*b?2*a*b/(a+b):0;
+  s+=lbl(sm?10:18,sm?20:28,`OD = 반지름 = ${n2(Am)}`,CAM,'start',sm?12:15)+lbl(sm?10:18,sm?38:50,`PD = ${n2(Gm)}`,CGM,'start',sm?12:15)+lbl(sm?10:18,sm?56:72,`ED = ${n2(Hm)}`,CHM,'start',sm?12:15);
+  if(hl===1){const yy=cy+(sm?58:66);s+=`<path d="M${fx(Ax)} ${fx(yy)}H${fx(cx+R)}M${fx(Ax)} ${fx(yy-6)}v12M${fx(cx+R)} ${fx(yy-6)}v12M${fx(cx)} ${fx(yy-6)}v12" stroke="${CAM}" stroke-width="2"/>`+lbl(cx,yy+(sm?18:22),`지름 = a + b = ${n2(a+b)}, 반지름 = ${n2((a+b)/2)}`,CAM,'middle',sm?12:14)}
+  if(hl>=2){s+=tx(A[0]-(sm?8:12),A[1]+5,'A',{s:sm?13:15,c:'#343a40'})+tx(Bp[0]+(sm?8:12),Bp[1]+5,'B',{s:sm?13:15,c:'#343a40'})}
+  if(hl===2){s+=`<path d="M${fx(A[0])} ${fx(A[1])}L${fx(D[0])} ${fx(D[1])}L${fx(Bp[0])} ${fx(Bp[1])}" fill="none" stroke="#495057" stroke-width="2"/>`+rightMark(D,[A[0]-D[0],A[1]-D[1]],[Bp[0]-D[0],Bp[1]-D[1]])+rightMark(P,[Bp[0]-P[0],0],[0,-1],sm?7:9)}
+  if((hl===3||hl===4)&&Math.abs(Px-cx)>2){s+=rightMark(P,[cx-P[0],0],[0,-1],sm?7:9)}
+  $('board').innerHTML=clip(s);
+  fml(`<div><span style="color:${CAM}">■</span> <b style="color:${CAM}">OD</b> = 반지름 = ${fq('a + b','2')} → 산술평균</div><div><span style="color:${CGM}">■</span> <b style="color:${CGM}">PD</b> = √(ab) → 기하평균 <span class="mut">(PD² = a × b)</span></div><div><span style="color:${CHM}">■</span> <b style="color:${CHM}">ED</b> = ${fq('PD²','OD')} = ${fq('2ab','a + b')} → 조화평균</div>`+(WHY[hl]?`<div class="mut" style="margin-top:6px">${WHY[hl]}</div>`:''))};
+ let gr=0;drag(p=>{const{R,cx}=geo();B2.t=clamp(.02,(p[0]-(cx-R))/(2*R),.98);if(Math.abs(B2.t-.5)<.02)B2.t=.5;B2.mv++;d();chk()},p=>{const{R,cx,cy}=geo();return Math.abs(p[1]-cy)<40&&p[0]>cx-R-20&&p[0]<cx+R+20});
+ const ask=()=>{B2.hl=0;d();back(4);say(`<b>세 선분을 비교해 보세요</b><small>반지름 OD는 반원 안에서 가장 긴 선분이에요. P를 어디로 옮겨도 OD ≥ PD ≥ ED예요. 그럼 세 선분의 길이가 <b>모두 같아지는</b> 것은 P가 어디에 있을 때일까요?</small>`);
+  choose(['P가 중심 O에 있을 때 (a = b)','P가 왼쪽 끝에 있을 때','P가 오른쪽 끝에 있을 때','언제나 같다'],'P를 천천히 가운데로 옮겨 보세요.',()=>{good();B2.t=.5;d();win();say(`<b>맞아요! P가 중심에 오면 a = b이고, 세 선분이 하나로 겹쳐요.</b><small>그래서 a + b ≥ 2√(ab)의 <b>등호는 a = b일 때만</b> 성립해요. 반원 하나에 세 평균이 모두 들어 있다니 신기하지요?</small>`,'ok');more('언제 어떤 평균? →',()=>location.hash='when')})};
+ const T=[0,
+ `<b>① 왜 OD가 산술평균일까?</b><small>지름의 길이는 <b style="color:${CA}">a</b> + <b style="color:${CB}">b</b>예요. 중심 O에서 반원 위의 점 D까지는 <b>반지름</b>이니 지름의 절반, 곧 ${fq('a + b','2')} = 산술평균이에요. P를 어디로 옮겨도 OD의 길이는 변하지 않아요.</small>`,
+ `<b>② 왜 PD가 기하평균일까?</b><small>지름의 양 끝 A, B와 D를 이으면 <b>지름에 대한 원주각</b>이라 ∠ADB = 90°예요. 직각삼각형 ADB에서 D가 빗변에 내린 수선이 PD예요. 이때 <b style="color:${CA}">△APD</b>와 <b style="color:${CB}">△DPB</b>는 닮음이에요(∠PAD = ∠PDB, 직각 하나씩). 그래서<br>AP : PD = PD : PB → a : PD = PD : b → <b>PD² = ab</b>, 곧 PD = √(ab) = 기하평균이에요.</small>`,
+ `<b>③ 왜 ED가 조화평균일까?</b><small>이번엔 <b style="color:${CAM}">직각삼각형 OPD</b>(∠P = 90°)를 보세요. P에서 빗변 OD에 수선 PE를 내렸어요. <b style="color:${CHM}">△DEP</b>와 △DPO는 ∠D를 함께 갖고 직각이 하나씩 있어 닮음이에요. 그래서<br>DE : DP = DP : DO → DE = ${fq('PD²','OD')} = ab ÷ ${fq('a + b','2')} = ${fq('2ab','a + b')} = 조화평균이에요.</small>`,
+ `<b>④ 그래서 순서가 늘 같아요</b><small>직각삼각형에서는 <b>빗변이 가장 길어요</b>. <b style="color:${CAM}">△OPD</b>의 빗변 OD ≥ PD, <b style="color:${CHM}">△DEP</b>의 빗변 PD ≥ ED. 그래서 언제나 <b>산술평균 ≥ 기하평균 ≥ 조화평균</b>이에요. P를 움직여 확인해 보세요.</small>`];
+ const why=k=>{B2.hl=k;if(k===1)B2.t=.2;d();say(T[k]);back(k>1?k-1:0);if(k<4)more(`다음 설명 (${k+1}/4) →`,()=>why(k+1));else more('세 선분이 같아지는 때는? →',ask)};
+ const chk=()=>{if(B2.asked||B2.mv<8)return;B2.asked=1;more('왜 이런 결과가 나올까? →',()=>why(1))};
+ redraw=d;d();say(`<b>반원 하나에 세 평균이 숨어 있어요</b><small>지름을 <b style="color:${CA}">a</b>와 <b style="color:${CB}">b</b>로 나누는 점 P를 좌우로 끌어 보세요. 초록 <b style="color:${CAM}">OD</b>, 보라 <b style="color:${CGM}">PD</b>, 분홍 <b style="color:${CHM}">ED</b>의 길이가 각각 산술·기하·조화평균이에요. 몇 번 움직여 보면 <b>왜 그런지</b> 설명을 볼 수 있어요.</small>`);
+}
+
+/* ---------- 2.5 언제 어떤 평균? ---------- */
+let SW;
+function sW(){SW={k:-1,seen:new Set()};
+ page('산술·기하·조화평균을 각각 어떤 상황에서 쓰는지 그림 카드로 정리한 화면',`<div class="msg" id="msg" role="status"></div><div class="row" id="tb" style="margin-bottom:10px"></div><div class="fml" id="fm"></div><button class="go" id="mo" hidden></button>${foot()}`);
+ $('rs').onclick=()=>{run++;sW()};
+ const NM=['산술평균','기하평균','조화평균','같은 시간 vs 같은 거리'],CL=[CAM,CGM,CHM,'#495057'];
+ const bt=(x,y,t,c,s,a='middle')=>`<text x="${fx(x)}" y="${fx(y)}" font-size="${s}" font-weight="700" text-anchor="${a}" style="fill:${c}">${t}</text>`;
+ const rc=(x,y,w,h,c,t,o=1)=>`<rect x="${fx(x)}" y="${fx(y)}" width="${fx(Math.max(0,w))}" height="${fx(h)}" rx="5" fill="${c}" fill-opacity="${o}"/>`+(t?`<text x="${fx(x+w/2)}" y="${fx(y+h/2+5)}" font-size="${sm?12:14}" font-weight="700" text-anchor="middle" style="fill:#fff;stroke:none">${t}</text>`:'');
+ const ar=(x1,y,x2,c,t)=>`<path d="M${fx(x1)} ${fx(y)}H${fx(x2-6)}" stroke="${c}" stroke-width="2"/><path d="M${fx(x2-8)} ${fx(y-5)}L${fx(x2)} ${fx(y)}L${fx(x2-8)} ${fx(y+5)}z" fill="${c}"/>`+lbl((x1+x2)/2,y-7,t,c,'middle',sm?11:13);
+ const pic=(k,x,y,w,h)=>{let s='';const f=sm?12:14;
+  if(k===0){const u=(w-10)/170,bh=sm?26:36,y1=y+h*.2,y2=y+h*.52;
+   s+=lbl(x,y1-8,'두 번의 점수',CA,'start',f)+rc(x,y1,80*u-2,bh,CA,'80')+rc(x+80*u,y1,90*u,bh,CB,'90');
+   s+=lbl(x,y2-8,'똑같이 나누면',CAM,'start',f)+rc(x,y2,85*u-2,bh,CAM,'85')+rc(x+85*u,y2,85*u,bh,CAM,'85');
+   s+=bt(x+w/2,y+h*.9,'80 + 90 = 85 + 85',CAM,sm?15:18)}
+  if(k===1){const c4=[x,x+w*.36,x+w*.72],nod=(cx,cy,t,c)=>`<circle cx="${fx(cx+14)}" cy="${fx(cy)}" r="${sm?15:18}" fill="#fff" stroke="${c}" stroke-width="2.5"/>`+bt(cx+14,cy+5,t,c,sm?13:15);
+   const y1=y+h*.26,y2=y+h*.6;s+=lbl(x,y1-28,'실제',CA,'start',f)+lbl(x,y2-28,'해마다 똑같이',CGM,'start',f);
+   [[y1,['1','2','16'],['× 2','× 8'],CA],[y2,['1','4','16'],['× 4','× 4'],CGM]].forEach(([yy,v,m,c])=>{s+=ar(c4[0]+32,yy,c4[1]-4,c,m[0])+ar(c4[1]+32,yy,c4[2]-4,c,m[1]);v.forEach((t,i)=>s+=nod(c4[i],yy,t,c))});
+   s+=bt(x+w/2,y+h*.9,'2 × 8 = 4 × 4',CGM,sm?15:18)}
+  if(k===2){const u=(w-10)/3,bh=sm?24:34,y1=y+h*.34,y2=y+h*.64;s+=lbl(x,y+h*.06,'같은 거리 120 km를 왕복',CHM,'start',f)+`<path d="M${fx(x)} ${fx(y+h*.12)}H${fx(x+w)}" stroke="#8796ab" stroke-width="4" stroke-linecap="round"/>`;
+   s+=lbl(x,y1-8,'갈 때 시속 40 km: 3시간',CA,'start',f)+rc(x,y1,3*u-2,bh,CA,'3시간');
+   s+=lbl(x,y2-8,'올 때 시속 60 km: 2시간',CB,'start',f)+rc(x,y2,2*u-2,bh,CB,'2시간');
+   s+=bt(x+w/2,y+h*(sm?.97:.9),'240 km ÷ 5시간 = 48',CHM,sm?15:18)}
+  return s};
+ const CAP=[['합이 같게','점수 · 키 · 몸무게 · 시간'],['곱이 같게','배율 · 성장률 · 넓이'],['같은 거리 · 같은 금액','속력 · 단가 · 함께 일하기']];
+ const card=(k,x,y,w,h,dim)=>{let s=`<g opacity="${dim?.32:1}"><rect x="${fx(x)}" y="${fx(y)}" width="${fx(w)}" height="${fx(h)}" rx="14" fill="#fff" stroke="${CL[k]}" stroke-width="${SW.k===k?3.5:2}"/>`;
+  s+=bt(x+w/2,y+(sm?28:34),NM[k],CL[k],sm?17:20);
+  s+=pic(k,x+(sm?14:18),y+(sm?44:62),w-(sm?28:36),h-(sm?96:150));
+  s+=`<rect x="${fx(x+12)}" y="${fx(y+h-(sm?44:76))}" width="${fx(w-24)}" height="${sm?34:64}" rx="10" fill="${CL[k]}" fill-opacity=".1"/>`;
+  s+=sm?bt(x+w/2,y+h-22,CAP[k][0]+' · '+CAP[k][1].split(' · ')[0],CL[k],13):bt(x+w/2,y+h-48,CAP[k][0],CL[k],16)+lbl(x+w/2,y+h-24,CAP[k][1],'#495057','middle',13);
+  return s+'</g>'};
+ const cmp=()=>{let s='';const L=sm?16:40,w=W-2*L,u=w/240,f=sm?12:15,bh=sm?22:28;
+  const row=(y,ttl,c,segs,res,rc2)=>{s+=bt(L,y,ttl,c,sm?15:18,'start');let x=L;segs.forEach(([d,t,cc])=>{s+=rc(x,y+12,d*u-2,bh,cc,t);x+=d*u});s+=bt(L+w,y+12+bh+(sm?26:32),res,rc2,sm?15:19,'end')};
+  row(H*.14,'같은 시간(1시간씩) 달리면',CAM,[[40,'40 km',CA],[60,'60 km',CB]],'100 km ÷ 2시간 = 50 → 산술평균',CAM);
+  row(H*.5,'같은 거리(120 km씩) 달리면',CHM,[[120,'3시간',CA],[120,'2시간',CB]],'240 km ÷ 5시간 = 48 → 조화평균',CHM);
+  s+=lbl(W/2,H*.93,'같은 숫자 40, 60이어도 무엇이 같은지에 따라 평균이 달라요',"#495057",'middle',sm?12:15);return s};
+ const d=()=>{let s='';
+  if(SW.k===3)s=cmp();
+  else if(sm){const k=Math.max(0,SW.k);s=card(k,12,12,W-24,H-24,0)}
+  else{const g=14,cw=(W-4*g)/3;for(let k=0;k<3;k++)s+=card(k,g+k*(cw+g),g,cw,H-2*g,SW.k>=0&&SW.k!==k)}
+  $('board').innerHTML=clip(s)};
+ const TX=[
+  `<b style="color:${CAM}">산술평균: 더해서 전체가 되는 양</b><small>점수, 키, 몸무게, 공부 시간처럼 <b>모두 더한 값</b>에 의미가 있을 때 써요. 두 값을 똑같은 두 값으로 바꿔도 <b>합이 그대로</b>예요. 단, 각 값의 비중(인원, 횟수)이 같아야 해요.</small>`,
+  `<b style="color:${CGM}">기하평균: 곱해서 전체가 되는 양</b><small>2배, 8배처럼 <b>배율이 차례로 곱해질 때</b> 써요. 해마다 똑같이 늘었다면 □ × □ = 16이라 4배예요. 산술평균 5배로 하면 5 × 5 = 25배가 되어 틀려요. 넓이가 같은 정사각형의 한 변도 기하평균이에요.</small>`,
+  `<b style="color:${CHM}">조화평균: '~당' 비율인데 분자 쪽이 같을 때</b><small>속력(km/시간), 단가(원/개)처럼 비율을 평균 낼 때, <b>같은 거리</b>나 <b>같은 금액</b>이 기준이면 조화평균이에요. 느린 쪽에 시간이 더 쓰이니 평균이 작은 값 쪽으로 끌려가요.</small>`,
+  `<b>무엇이 같은지가 평균을 정해요</b><small>같은 시속 40, 60이라도 <b>같은 시간</b>씩 달리면 산술평균 50, <b>같은 거리</b>씩 달리면 조화평균 48이에요. 평균을 구하기 전에 먼저 <b>"이 상황에서 무엇이 같은가?"</b>를 물어보세요.</small>`];
+ const FM=[`<div>산술평균 = ${fq('a + b','2')} <span class="mut">(a + b = m + m)</span></div>`,`<div>기하평균 = √(ab) <span class="mut">(a × b = g × g)</span></div>`,`<div>조화평균 = ${fq('2ab','a + b')} <span class="mut">(같은 분자 기준의 비율)</span></div>`,`<div>같은 시간 → 산술 50 &nbsp;/&nbsp; 같은 거리 → 조화 48</div>`];
+ const sel=k=>{SW.k=k;SW.seen.add(k);[...$('tb').children].forEach((b,i)=>b.classList.toggle('on',i===k));d();say(TX[k]);fml(FM[k]);
+  if(SW.seen.size>=4)more('어떤 평균을 써야 할까? →',()=>location.hash='situ');else{const nx=[0,1,2,3].find(i=>!SW.seen.has(i));more(`다음: ${NM[nx]} →`,()=>sel(nx))}};
+ $('tb').innerHTML=NM.map((n,i)=>`<button>${i<3?n:'비교'}</button>`).join('');[...$('tb').children].forEach((b,i)=>b.onclick=()=>{au();beep(520);sel(i)});
+ redraw=d;d();fml(`<div><b>먼저 물어보기:</b> 이 상황에서 <b>무엇이 같은가?</b></div>`);
+ say(`<b>언제 어떤 평균을 쓸까요?</b><small>세 평균은 <b>무엇을 그대로 지키고 싶은지</b>에 따라 골라 써요. 아래 버튼을 눌러 카드를 하나씩 살펴보세요.</small>`);
+ more('산술평균부터 보기 →',()=>sel(0));
+}
+
+/* ---------- 3. 어떤 평균을 써야 할까? ---------- */
+const SIT=[
+ {t:'두 번의 수학 시험',q:'수학 시험을 두 번 봤어요. 80점과 90점을 받았다면 평균 점수는?',ans:0,v:'85점',why:'점수는 더해서 개수로 나누는 양이에요. (80 + 90) ÷ 2 = 85점, 산술평균이에요.',k:'score'},
+ {t:'두 해 동안 늘어난 돈',q:'저금통의 돈이 첫해에 2배, 다음 해에 8배가 되었어요. 해마다 평균 몇 배씩 늘어난 셈일까요?',ans:1,v:'4배',why:'2배 → 8배는 곱해지는 양이라 전체는 2 × 8 = 16배예요. 해마다 똑같이 늘었다면 □ × □ = 16이니 □ = √16 = 4배, 기하평균이에요. 산술평균 5배로 계산하면 5 × 5 = 25배가 되어 틀려요.',k:'grow'},
+ {t:'자전거로 왕복하기',q:'120 km 떨어진 곳에 갈 때는 시속 40 km, 올 때는 시속 60 km로 달렸어요. 왕복 평균 속력은?',ans:2,v:'시속 48 km',why:'갈 때 3시간, 올 때 2시간이라 240 km를 5시간에 달렸어요. 240 ÷ 5 = 48. 같은 거리를 다른 속력으로 달렸을 때는 조화평균 2 × 40 × 60 ÷ (40 + 60) = 48이에요. 느리게 달린 시간이 더 길어서 산술평균 50보다 작아요.',k:'trip'},
+ {t:'넓이가 같은 정사각형 땅',q:'가로 4 m, 세로 9 m인 직사각형 텃밭과 넓이가 같은 정사각형 텃밭을 만들려면 한 변은 몇 m?',ans:1,v:'6 m',why:'넓이 4 × 9 = 36 m²인 정사각형의 한 변은 √36 = 6 m예요. 넓이(곱)를 지키는 평균이라 기하평균이에요.',k:'square'},
+ {t:'같은 돈으로 두 번 장보기',q:'사과를 한 번은 1개 2,000원일 때 12,000원어치, 한 번은 1개 3,000원일 때 12,000원어치 샀어요. 사과 1개의 평균 가격은?',ans:2,v:'2,400원',why:'2,000원짜리 6개, 3,000원짜리 4개로 24,000원에 10개를 샀으니 1개에 2,400원이에요. 같은 금액으로 산 평균 단가는 조화평균 2 × 2000 × 3000 ÷ 5000 = 2,400원이에요.',k:'price'},
+ {t:'인원이 같은 두 반',q:'학생 수가 25명으로 같은 두 반의 평균 키가 160 cm, 170 cm예요. 두 반 전체의 평균 키는?',ans:0,v:'165 cm',why:'학생 수가 같으니 (160 + 170) ÷ 2 = 165 cm, 산술평균이에요. 인원이 다르면 인원수를 고려해 평균을 내야 해요.',k:'class'}];
+const MN=['산술평균','기하평균','조화평균'],MC=[CAM,CGM,CHM];
+let S3;
+function s3(){S3={i:0,shown:0,ok:new Set()};
+ page('생활 속 상황 카드를 보고 알맞은 평균을 고르는 화면',`<div class="msg" id="msg" role="status"></div><div class="fml" id="fm"></div><div class="opt" id="op" role="group" aria-label="답 고르기" hidden></div><button class="go" id="nx" hidden>다음 상황 ▶</button><button class="go" id="mo" hidden></button>${foot()}`);
+ $('rs').onclick=()=>{run++;s3()};
+ const d=()=>{const c=SIT[S3.i],sh=S3.shown;let s='';const cx=W/2,T=sm?18:26;
+  s+=tx(sm?10:18,T,`상황 ${S3.i+1}/${SIT.length} · ${c.t}`,{s:sm?13:16,c:'#495057',a:'start'});
+  if(c.k==='score'||c.k==='class'){const vs=c.k==='score'?[80,90]:[160,170],mn=c.k==='score'?0:140,mxv=c.k==='score'?100:180,bw=sm?50:80,bh=H*.55,by=H*.82,lab=c.k==='score'?['1회','2회']:['1반','2반'];
+   vs.forEach((v,j)=>{const x=cx+(j?20:-20-bw),h=bh*(v-mn)/(mxv-mn);s+=`<rect x="${fx(x)}" y="${fx(by-h)}" width="${bw}" height="${fx(h)}" rx="6" fill="${j?CB:CA}"/>`+lbl(x+bw/2,by-h-8,c.k==='score'?v+'점':v+' cm',j?CB:CA,'middle',sm?13:16)+lbl(x+bw/2,by+18,lab[j]+(c.k==='class'?' (25명)':''),'#495057')});
+   if(sh){const v=(vs[0]+vs[1])/2,h=bh*(v-mn)/(mxv-mn);s+=`<path d="M${fx(cx-bw-60)} ${fx(by-h)}H${fx(cx+bw+60)}" stroke="${CAM}" stroke-width="3" stroke-dasharray="7 5"/>`+lbl(cx+bw+64,by-h+5,c.v,CAM,'start',sm?14:17)}}
+  else if(c.k==='grow'){const bw=sm?26:40,by=H*.85,sc=H*.6/16,rows=[[1,2,16,'실제: 2배 → 8배',CA]];if(sh)rows.push([1,4,16,'해마다 4배씩',CGM]);
+   rows.forEach((r,j)=>{const x0=(sm?20:60)+j*(W/2),g=sm?10:18;[0,1,2].forEach(k=>{const v=r[k],x=x0+k*(bw+g);s+=`<rect x="${fx(x)}" y="${fx(by-v*sc)}" width="${bw}" height="${fx(Math.max(2,v*sc))}" rx="4" fill="${r[4]}"/>`+lbl(x+bw/2,by-v*sc-6,v+'',r[4],'middle',sm?12:14)+lbl(x+bw/2,by+16,['처음','1년 뒤','2년 뒤'][k],'#868e96','middle',sm?10:12)});s+=lbl(x0,by-16*sc-26,r[3],r[4],'start',sm?12:15)})}
+  else if(c.k==='trip'){const y=H*.5,x0=sm?30:70,x1=W-(sm?30:70);s+=`<path d="M${x0} ${y}H${x1}" stroke="#868e96" stroke-width="6" stroke-linecap="round"/>`+lbl(x0,y+28,'출발','#495057')+lbl(x1,y+28,'목적지 (120 km)','#495057','end');
+   s+=`<path d="M${x0+10} ${y-30}H${x1-10}" stroke="${CA}" stroke-width="2.5" marker-end="url(#ah)"/><path d="M${x1-10} ${y+52}H${x0+10}" stroke="${CB}" stroke-width="2.5" marker-end="url(#ah2)"/>`+lbl(W/2,y-38,'갈 때 시속 40 km'+(sh?' → 3시간':''),CA,'middle',sm?13:16)+lbl(W/2,y+52+26,'올 때 시속 60 km'+(sh?' → 2시간':''),CB,'middle',sm?13:16);
+   if(sh)s+=lbl(W/2,H*.88,'240 km ÷ 5시간 = 시속 48 km',CHM,'middle',sm?15:19)}
+  else if(c.k==='square'){const sc=Math.min(W/(sm?16:20),H/12),x0=cx-(4+6+1.5)*sc/2,y0=H*.18;s+=`<rect x="${fx(x0)}" y="${fx(y0)}" width="${fx(4*sc)}" height="${fx(9*sc)}" fill="${CA}" fill-opacity=".2" stroke="${CA}" stroke-width="2.5"/>`+lbl(x0+2*sc,y0+9*sc+18,'4 m × 9 m',CA);
+   if(sh){const x1=x0+5.5*sc;s+=`<rect x="${fx(x1)}" y="${fx(y0)}" width="${fx(6*sc)}" height="${fx(6*sc)}" fill="${CGM}" fill-opacity=".2" stroke="${CGM}" stroke-width="2.5"/>`+lbl(x1+3*sc,y0+6*sc+18,'6 m × 6 m',CGM)}else s+=lbl(x0+5.5*sc+3*sc,y0+3*sc,'? m × ? m','#868e96','middle',sm?14:18)}
+  else if(c.k==='price'){const r=sm?9:13,y1=H*.38,y2=H*.66,x0=sm?20:50;[[2000,6,CA,y1],[3000,4,CB,y2]].forEach(([p,n,c2,y])=>{s+=lbl(x0,y-r-10,`1개 ${p.toLocaleString()}원 · 12,000원어치`,c2,'start',sm?12:15);for(let k=0;k<n;k++)s+=`<circle cx="${fx(x0+r+k*(r*2.5))}" cy="${y}" r="${r}" fill="#ff6b6b" stroke="#c92a2a"/><path d="M${fx(x0+r+k*(r*2.5))} ${fx(y-r)}q2 -6 6 -7" stroke="#2f9e44" stroke-width="2" fill="none"/>`;if(sh)s+=lbl(x0+r+n*(r*2.5),y+5,`${n}개`,c2,'start',sm?13:16)});
+   if(sh)s+=lbl(W/2,H*.9,'24,000원 ÷ 10개 = 2,400원',CHM,'middle',sm?15:19)}
+  $('board').innerHTML=clip(`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${CA}"/></marker><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${CB}"/></marker></defs>`+s)};
+ const ask=()=>{const c=SIT[S3.i];S3.shown=0;d();fml('');$('nx').hidden=true;say(`<b>상황 ${S3.i+1}. ${c.q}</b><small>어떤 평균으로 구해야 할까요?</small>`);
+  const o=[0,1,2].sort((x,y)=>x===c.ans?-1:y===c.ans?1:x-y).map(k=>MN[k]);
+  choose(o,'더해서 나누는 양인지, 곱해지는 양인지, 같은 거리·같은 금액처럼 무엇이 같게 정해져 있는지 생각해 보세요.',()=>{good();S3.shown=1;S3.ok.add(S3.i);d();
+   fml(`<div><b style="color:${MC[c.ans]}">${MN[c.ans]}</b> → <b>${c.v}</b></div>`);say(`<b>맞아요! ${MN[c.ans]}이에요. 답은 ${c.v}</b><small>${c.why}</small>`,'ok');
+   if(S3.i<SIT.length-1){$('nx').hidden=false}else{win();setTimeout(()=>{say(`<b>평균마다 쓰임이 달라요</b><small><b style="color:${CAM}">산술평균</b>: 합(점수, 키의 총합)을 지키고 싶을 때<br><b style="color:${CGM}">기하평균</b>: 곱(배율, 넓이)을 지키고 싶을 때<br><b style="color:${CHM}">조화평균</b>: 같은 거리를 다른 속력으로, 같은 금액을 다른 가격으로처럼 '같은 양'을 기준으로 한 비율의 평균</small>`,'ok');more('확인 문제 →',()=>location.hash='quiz')},2600)}})};
+ $('nx').onclick=()=>{au();S3.i++;ask()};
+ redraw=d;ask();
+}
+
+/* ---------- 확인 문제 ---------- */
+const Q=[
+ ['두 양수 a = 2, b = 8의 기하평균은?',['4','5','3.2','16'],'√(2 × 8) = √16 = 4예요. 산술평균은 5, 조화평균은 2 × 2 × 8 ÷ (2 + 8) = 3.2예요.','√(ab)를 계산해 보세요.'],
+ ['두 양수 a, b의 세 평균 사이의 관계로 옳은 것은?',['(a + b)/2 ≥ √(ab) ≥ 2ab/(a + b)','√(ab) ≥ (a + b)/2 ≥ 2ab/(a + b)','2ab/(a + b) ≥ √(ab) ≥ (a + b)/2','a, b에 따라 순서가 바뀐다'],'산술평균 ≥ 기하평균 ≥ 조화평균이에요. 반원 그림에서 OD ≥ PD ≥ ED였지요.','반원에서 가장 긴 선분은 반지름이었어요.'],
+ ['세 평균이 모두 같아지는 때는?',['a = b일 때','a = 2b일 때','a + b = 1일 때','언제나 같다'],'P가 반원의 중심에 오면, 곧 a = b이면 세 선분이 하나로 겹쳐요.','반원에서 P를 어디에 두었을 때였나요?'],
+ ['시속 40 km로 가고 시속 60 km로 같은 길을 돌아왔어요. 왕복 평균 속력은?',['시속 48 km','시속 50 km','시속 49 km','시속 100 km'],'같은 거리를 다른 속력으로 달리면 조화평균이에요. 2 × 40 × 60 ÷ (40 + 60) = 48이에요.','같은 거리를 왕복할 때 쓰는 평균은?'],
+ ['어떤 식물의 키가 첫 달에 3배, 다음 달에 12배가 되었어요. 한 달에 평균 몇 배씩 자란 셈일까요?',['6배','7.5배','4.8배','36배'],'전체 36배이고 한 달에 똑같이 □배씩 자랐다면 □ × □ = 36, □ = 6이에요. 기하평균이에요.','곱해지는 양의 평균은?'],
+ ['가로 2 m, 세로 18 m인 직사각형과 넓이가 같은 정사각형의 한 변은?',['6 m','10 m','9 m','36 m'],'넓이 36 m²인 정사각형의 한 변은 √36 = 6 m, 기하평균이에요.','넓이를 먼저 구해 보세요.'],
+ ['두 양수의 산술평균이 5, 기하평균이 4일 때 조화평균은?',['3.2','4.5','3','2.5'],'조화평균 = (기하평균)² ÷ 산술평균 = 16 ÷ 5 = 3.2예요. 반원에서 ED = PD² ÷ OD였던 것과 같아요.','반원에서 ED = PD² ÷ OD였어요.']];
+const NAVX='<a href="meanineq.html" class="navx">다음 실험: 평균 부등식 →</a>';
+let Z;
+const dots=()=>Q.map((_,i)=>Z.d[i]?`<i class="${Z.d[i]===2?'so':''}">★</i>`:'★').join('');
+function sq(){Z={i:0,d:[]};redraw=()=>{};ask()}
+function ask(){const[q,o,w,h]=Q[Z.i];let miss=0;$('main').innerHTML=`<div class="quiz"><div class="dots" role="img" aria-label="${Q.length}문제 중 ${Z.i+1}번째">${dots()}</div><div class="qq">${q}</div><div class="ans">${mix(o.map((_,i)=>i)).map(i=>`<button data-i="${i}">${o[i]}</button>`).join('')}</div><div class="msg" id="msg" role="status"><small>하나를 골라 보세요.</small></div><button class="go" id="nx" hidden>${Z.i<Q.length-1?'다음 문제':'결과 보기'}</button></div>`;
+ document.querySelector('.ans').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;au();if(+b.dataset.i){miss++;b.className='x';b.disabled=true;lose();return say(`<b>다시 생각해 봐요</b><small>${h}</small>`,'no')}b.className='o';document.querySelectorAll('.ans button').forEach(x=>x.disabled=true);good();Z.d.push(miss?2:1);document.querySelector('.dots').innerHTML=dots();say(`<b>맞아요!</b><small>${w}</small>`,'ok');$('nx').hidden=false;$('nx').focus({preventScroll:true})};
+ $('nx').onclick=()=>{if(++Z.i<Q.length)return ask();win();const g=Z.d.filter(x=>x===1).length;$('main').innerHTML=`<div class="fin"><div class="dots big">${dots()}</div><h2>${Q.length}문제 중 ${g}문제를 한 번에 맞혔어요!</h2><p>두 양수 a, b의 산술평균은 (a+b)/2, 기하평균은 √(ab), 조화평균은 2ab/(a+b)이고, 언제나 산술평균 ≥ 기하평균 ≥ 조화평균이에요. 등호는 a = b일 때예요.</p><div class="row"><button class="go" id="a1">다시 풀기</button><button class="go b" id="a2">처음 화면으로</button></div></div>`;$('a1').onclick=sq;$('a2').onclick=()=>location.hash='three'}}
+
+const start=i=>{SMK.out(lv,redraw);lv=i;run++;nav();SMK.nav();scrollTo(0,0);const _k=SMK.in(i);if(_k){redraw=_k.r;size();redraw()}else [s1,s2,sW,s3,sq][i]()},route=()=>start(Math.max(0,LV.findIndex(l=>'#'+l[0]===location.hash)));
+addEventListener('hashchange',route);addEventListener('resize',()=>{if($('board')){size();redraw()}});route();
+}
+</script>
+
+<footer id="sm-home-space" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 72px 14px 20px;font-size:15px;font-weight:700;line-height:1.4;text-align:center"><style>#sm-home-space>.sm-c{text-align:left}#sm-home-space>.sm-upd{text-align:right;font-style:italic;font-weight:500;font-size:13px;opacity:.72;white-space:nowrap}</style><span class="sm-c">© 2026 springmk</span><i class="sm-upd">updated 2026-12-26</i></footer>
+<a id="sm-home" href="https://springmk.net" aria-label="springmk 대문으로 가기" title="대문으로">
+<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
+</a>
+<style>
+#sm-home{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:2147483000;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#fffdf7;color:#1d2a22;border:1.5px solid rgb(29 42 34/.18);box-shadow:0 4px 14px -4px rgb(0 0 0/.35);text-decoration:none;transition:transform .15s,background .15s}
+#sm-home:hover{transform:scale(1.08);background:#2f7d4f;color:#fff}
+#sm-home:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+@media print{#sm-home{display:none}}
+@media (prefers-reduced-motion:reduce){#sm-home{transition:none}}
+</style>
+<style>@media(max-width:800px){body{position:relative}#sm-home{position:absolute!important}}</style>
+</body>
+</html>
