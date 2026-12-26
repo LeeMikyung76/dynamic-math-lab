@@ -1,6 +1,22 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head>
+<head><script id="smk">/* 진행 상태 남기기: 같은 기기에서 마지막 단계·해 본 단계를 기억하고, 앱이 열려 있는 동안 단계 화면을 그대로 둔다 */
+(()=>{const K='smk:'+location.pathname.replace(/\/index\.html$/,'/'),ls={g:k=>{try{return localStorage.getItem(K+k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(K+k,v)}catch(e){}},r:k=>{try{localStorage.removeItem(K+k)}catch(e){}}};
+ if(!location.hash){const h=ls.g(':pos');if(h&&/^#[\w-]+$/.test(h))history.replaceState(null,'',location.pathname+location.search+h)}
+ addEventListener('hashchange',()=>{if(location.hash)ls.s(':pos',location.hash)});
+ let done=[];try{done=JSON.parse(ls.g(':done')||'[]')}catch(e){}
+ const cache={},main=()=>document.getElementById('main');
+ let bu=0;const S=window.SMK={allow:null,busy(ms){bu=Math.max(bu,performance.now()+(+ms||0)+150);return 0},ok:i=>!S.allow||S.allow.includes(i),
+  out(i,r){const m=main();if(performance.now()<bu){bu=0;return}if(!S.on||i==null||!m||!m.firstChild||!S.ok(i))return;const f=document.createDocumentFragment();while(m.firstChild)f.appendChild(m.firstChild);cache[i]={f,r}},
+  in(i){S.on=1;const c=cache[i],m=main();if(!c||!m)return null;delete cache[i];m.innerHTML='';m.appendChild(c.f);return c},
+  nav(){const n=document.getElementById('nav');if(!n)return;n.querySelectorAll('a[href^="#"]').forEach(a=>{if(done.includes(a.getAttribute('href'))&&!a.querySelector('.smk-ok'))a.insertAdjacentHTML('beforeend','<span class="smk-ok" aria-label="해 본 단계"> ✓</span>')})},
+  mark(h){if(!h||done.includes(h))return;done.push(h);ls.s(':done',JSON.stringify(done));S.nav()},
+  clear(){if(!confirm('이 실험의 진행 기록(마지막 단계, ✓ 표시, 하던 화면)을 지울까요?'))return;ls.r(':pos');ls.r(':done');location.replace(location.pathname+location.search)}};
+ addEventListener('DOMContentLoaded',()=>{const m=main();
+  if(m)new MutationObserver(()=>{const q=m.querySelector('.quiz,.fin');if(q?m.querySelector('.fin'):m.querySelector('.msg.ok'))S.mark(location.hash||(document.querySelector('#nav a[aria-current]')||{getAttribute:()=>''}).getAttribute('href'))}).observe(m,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+  const ft=document.getElementById('sm-home-space');if(ft&&!document.getElementById('smk-clr')){const c=ft.querySelector('.sm-c');const b=document.createElement('button');b.id='smk-clr';b.type='button';b.textContent='기록 지우기';b.onclick=S.clear;(c||ft).insertAdjacentElement(c?'afterend':'afterbegin',b)}
+  S.nav()})})();
+</script><style id="smk-css">#smk-clr{font:inherit;font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;opacity:.7;cursor:pointer;margin-left:10px;white-space:nowrap}@media(max-width:560px){#sm-home-space{flex-wrap:wrap}#smk-clr{order:3;margin:0}}#smk-clr:hover{opacity:1}.smk-ok{color:#2b8a3e;font-weight:800;margin-left:4px}nav a[aria-current] .smk-ok{color:inherit}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>벡터로 그리는 직선과 평면 | 만지는 수학 실험실</title>
@@ -99,7 +115,7 @@ const clip=s=>`<clipPath id="cp"><rect width="${W}" height="${H}" rx="15"/></cli
 function drag(mv,near=()=>true){const b=$('board'),at=e=>{const r=b.getBoundingClientRect();return[e.clientX-r.left-3,e.clientY-r.top-3]};let on=false;b.onpointerdown=e=>{const p=at(e);if(e.button||!near(p))return;on=true;au();b.setPointerCapture(e.pointerId);mv(p)};b.onpointermove=e=>{const p=at(e);if(on)mv(p);else b.style.cursor=near(p)?'grab':''};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>on=false;b.addEventListener('touchstart',e=>{if(on)e.preventDefault()},{passive:false})}
 const josa=(v,a,b)=>'013678'.includes(String(v).slice(-1))?a:b,clamp=(a,v,b)=>Math.max(a,Math.min(b,v));
 
-const tween=async(ms,f)=>{const id=run,t0=performance.now();return new Promise(r=>{const s=t=>{if(id!==run)return r(false);const u=still?1:clamp(0,(t-t0)/ms,1);f(u);u<1?requestAnimationFrame(s):r(true)};requestAnimationFrame(s)})},ease=u=>1-(1-u)**3,wait=ms=>new Promise(r=>setTimeout(r,still?0:ms));
+const tween=async(ms,f)=>{SMK.busy(ms);const id=run,t0=performance.now();return new Promise(r=>{const s=t=>{if(id!==run)return;const u=still?1:clamp(0,(t-t0)/ms,1);f(u);u<1?requestAnimationFrame(s):r(true)};requestAnimationFrame(s)})},ease=u=>1-(1-u)**3,wait=ms=>new Promise(r=>setTimeout(r,SMK.busy(ms)||still?0:ms));
 /* 보기 고르기: opts[0]이 정답 */
 function choose(opts,hint,ok){const o=$('op');o.hidden=false;o.className='opt';o.innerHTML=mix(opts.map((_,i)=>i)).map(i=>`<button data-i="${i}">${opts[i]}</button>`).join('');o.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;au();if(+b.dataset.i){b.disabled=true;b.className='x';lose();return say(`<b>다시 생각해 봐요</b><small>${hint}</small>`,'no')}o.hidden=true;good();ok()}}
 const more=(t,f)=>{$('mo').hidden=false;$('mo').disabled=false;$('mo').innerHTML=t;$('mo').onclick=()=>{au();beep(520);f()}};
@@ -327,12 +343,12 @@ function ask(){const[q,o,w,h]=Q[Z.i];let miss=0;$('main').innerHTML=`<div class=
  document.querySelector('.ans').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;au();if(+b.dataset.i){miss++;b.className='x';b.disabled=true;lose();return say(`<b>다시 생각해 봐요</b><small>${h}</small>`,'no')}b.className='o';document.querySelectorAll('.ans button').forEach(x=>x.disabled=true);good();Z.d.push(miss?2:1);document.querySelector('.dots').innerHTML=dots();say(`<b>맞아요!</b><small>${w}</small>`,'ok');$('nx').hidden=false;$('nx').focus({preventScroll:true})};
  $('nx').onclick=()=>{if(++Z.i<Q.length)return ask();win();const g=Z.d.filter(x=>x===1).length;$('main').innerHTML=`<div class="fin"><div class="dots big">${dots()}</div><h2>${Q.length}문제 중 ${g}문제를 한 번에 맞혔어요!</h2><p>벡터는 크기와 방향을 가진 양이에요. 한 점과 방향벡터로 직선을, 한 점과 법선벡터로 평면을 나타낼 수 있어요: 직선 p = a + tu, 평면 n · (p − a) = 0.</p><div class="row"><button class="go" id="a1">다시 풀기</button><button class="go b" id="a2">처음 화면으로</button></div></div>`;$('a1').onclick=sq;$('a2').onclick=()=>location.hash='what'}}
 
-const start=i=>{lv=i;run++;nav();scrollTo(0,0);[s1,s2,s3,s4,s5,sq][i]()},route=()=>start(Math.max(0,LV.findIndex(l=>'#'+l[0]===location.hash)));
+const start=i=>{SMK.out(lv,redraw);lv=i;run++;nav();SMK.nav();scrollTo(0,0);const _k=SMK.in(i);if(_k){redraw=_k.r;size();redraw()}else [s1,s2,s3,s4,s5,sq][i]()},route=()=>start(Math.max(0,LV.findIndex(l=>'#'+l[0]===location.hash)));
 addEventListener('hashchange',route);addEventListener('resize',()=>{if($('board')){size();redraw()}});route();
 }
 </script>
 
-<footer id="sm-home-space" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 72px 14px 20px;font-size:15px;font-weight:700;line-height:1.4;text-align:center"><style>#sm-home-space>.sm-c{text-align:left}#sm-home-space>.sm-upd{text-align:right;font-style:italic;font-weight:500;font-size:13px;opacity:.72;white-space:nowrap}</style><span class="sm-c">© 2026 springmk</span><i class="sm-upd">updated 2026-12-24</i></footer>
+<footer id="sm-home-space" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 72px 14px 20px;font-size:15px;font-weight:700;line-height:1.4;text-align:center"><style>#sm-home-space>.sm-c{text-align:left}#sm-home-space>.sm-upd{text-align:right;font-style:italic;font-weight:500;font-size:13px;opacity:.72;white-space:nowrap}</style><span class="sm-c">© 2026 springmk</span><i class="sm-upd">updated 2026-12-26</i></footer>
 <a id="sm-home" href="https://springmk.net" aria-label="springmk 대문으로 가기" title="대문으로">
 <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
 </a>

@@ -1,6 +1,22 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head>
+<head><script id="smk">/* 진행 상태 남기기: 같은 기기에서 마지막 단계·해 본 단계를 기억하고, 앱이 열려 있는 동안 단계 화면을 그대로 둔다 */
+(()=>{const K='smk:'+location.pathname.replace(/\/index\.html$/,'/'),ls={g:k=>{try{return localStorage.getItem(K+k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(K+k,v)}catch(e){}},r:k=>{try{localStorage.removeItem(K+k)}catch(e){}}};
+ if(!location.hash){const h=ls.g(':pos');if(h&&/^#[\w-]+$/.test(h))history.replaceState(null,'',location.pathname+location.search+h)}
+ addEventListener('hashchange',()=>{if(location.hash)ls.s(':pos',location.hash)});
+ let done=[];try{done=JSON.parse(ls.g(':done')||'[]')}catch(e){}
+ const cache={},main=()=>document.getElementById('main');
+ let bu=0;const S=window.SMK={allow:null,busy(ms){bu=Math.max(bu,performance.now()+(+ms||0)+150);return 0},ok:i=>!S.allow||S.allow.includes(i),
+  out(i,r){const m=main();if(performance.now()<bu){bu=0;return}if(!S.on||i==null||!m||!m.firstChild||!S.ok(i))return;const f=document.createDocumentFragment();while(m.firstChild)f.appendChild(m.firstChild);cache[i]={f,r}},
+  in(i){S.on=1;const c=cache[i],m=main();if(!c||!m)return null;delete cache[i];m.innerHTML='';m.appendChild(c.f);return c},
+  nav(){const n=document.getElementById('nav');if(!n)return;n.querySelectorAll('a[href^="#"]').forEach(a=>{if(done.includes(a.getAttribute('href'))&&!a.querySelector('.smk-ok'))a.insertAdjacentHTML('beforeend','<span class="smk-ok" aria-label="해 본 단계"> ✓</span>')})},
+  mark(h){if(!h||done.includes(h))return;done.push(h);ls.s(':done',JSON.stringify(done));S.nav()},
+  clear(){if(!confirm('이 실험의 진행 기록(마지막 단계, ✓ 표시, 하던 화면)을 지울까요?'))return;ls.r(':pos');ls.r(':done');location.replace(location.pathname+location.search)}};
+ addEventListener('DOMContentLoaded',()=>{const m=main();
+  if(m)new MutationObserver(()=>{const q=m.querySelector('.quiz,.fin');if(q?m.querySelector('.fin'):m.querySelector('.msg.ok'))S.mark(location.hash||(document.querySelector('#nav a[aria-current]')||{getAttribute:()=>''}).getAttribute('href'))}).observe(m,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+  const ft=document.getElementById('sm-home-space');if(ft&&!document.getElementById('smk-clr')){const c=ft.querySelector('.sm-c');const b=document.createElement('button');b.id='smk-clr';b.type='button';b.textContent='기록 지우기';b.onclick=S.clear;(c||ft).insertAdjacentElement(c?'afterend':'afterbegin',b)}
+  S.nav()})})();
+SMK.allow=[0];</script><style id="smk-css">#smk-clr{font:inherit;font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;opacity:.7;cursor:pointer;margin-left:10px;white-space:nowrap}@media(max-width:560px){#sm-home-space{flex-wrap:wrap}#smk-clr{order:3;margin:0}}#smk-clr:hover{opacity:1}.smk-ok{color:#2b8a3e;font-weight:800;margin-left:4px}nav a[aria-current] .smk-ok{color:inherit}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>접선 롤러코스터 | 만지는 수학 실험실</title>
@@ -70,7 +86,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,390px);gap:10
 <script>
 {
 const $=id=>document.getElementById(id),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),one=a=>a[R(0,a.length-1)],N=v=>v<0?'−'+-v:''+v,PT=p=>`(${N(p[0])}, ${N(p[1])})`,same=(a,b)=>a[0]===b[0]&&a[1]===b[1],wait=ms=>new Promise(r=>setTimeout(r,still?Math.min(ms,250):ms));
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),one=a=>a[R(0,a.length-1)],N=v=>v<0?'−'+-v:''+v,PT=p=>`(${N(p[0])}, ${N(p[1])})`,same=(a,b)=>a[0]===b[0]&&a[1]===b[1],wait=ms=>new Promise(r=>setTimeout(r,SMK.busy(ms)||still?Math.min(ms,250):ms));
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const LV=[{h:'secant',name:'두 점을 가까이'},{h:'slope',name:'접선의 기울기'},{h:'line',name:'접선의 방정식'},{h:'game',name:'별 맞히기 60초'}],TOTAL=8;
 let lv=0,run=0,k=0,score=0,miss=0,tries=0,q=null,dots=[],log={},best=load('tan-best',{});
@@ -138,7 +154,7 @@ function scene(o,win){cur=o;size();S=Math.min(W/(win[1]-win[0]),H/(win[3]-win[2]
 const put=(x,y,deg,o=1)=>{const c=$('car');if(c){c.setAttribute('transform',`translate(${PX(x)} ${PY(y)}) rotate(${-deg})`);c.setAttribute('opacity',o)}},A=m=>Math.atan(m)*180/PI,park=x=>put(x,cur.f(x),A(cur.g(x)));
 const ln=(m,n,c,w=3,da='')=>{const a=cx-W/2/S,b=cx+W/2/S;return`<path d="M${PX(a)} ${PY(m*a+n)}L${PX(b)} ${PY(m*b+n)}" stroke="${c}" stroke-width="${w}" ${da?`stroke-dasharray="${da}"`:''}/>`},dot=(x,y,c,r=6)=>`<circle cx="${PX(x)}" cy="${PY(y)}" r="${r}" fill="${c}" stroke="#fff" stroke-width="2"/>`;
 const star=(p,lit)=>$('st').innerHTML=p?`<g transform="translate(${PX(p[0])} ${PY(p[1])})">${lit?'<circle r="26" fill="#ffd23f" fill-opacity=".35"/>':''}<path d="${STAR}" transform="scale(${lit?1.6:1.25})" fill="#ffd23f" stroke="#a86f00" stroke-width="1.6" stroke-linejoin="round"/></g>`:'';
-const tween=(ms,f)=>{if(still){f(1);return Promise.resolve()}const id=run;return new Promise(r=>{const t=performance.now(),g=n=>{if(id!==run||!$('board'))return;const u=Math.min(1,(n-t)/ms);f(u);u<1?requestAnimationFrame(g):r()};requestAnimationFrame(g)})};
+const tween=(ms,f)=>{SMK.busy(ms);if(still){f(1);return Promise.resolve()}const id=run;return new Promise(r=>{const t=performance.now(),g=n=>{if(id!==run||!$('board'))return;const u=Math.min(1,(n-t)/ms);f(u);u<1?requestAnimationFrame(g):r()};requestAnimationFrame(g)})};
 /* 레일을 달리다 x=k에서 직선 y=mx+n 으로 날아간다 */
 async function ride(k,m,n,fast){const id=run,fk=cur.f(k),len=fast?1.2:2,a0=Math.max(k-len,cur.lo!=null?.12:-99);beep(220,.3,0,'sawtooth',.03);
  await tween(fast?380:900,u=>{const x=a0+(k-a0)*u*u;park(x)});if(id!==run)return;
@@ -247,7 +263,7 @@ async function endGame(){run++;const id=run,sc=G.sc,c=G.hit;
  const at=rank.findIndex(isMe),mine=at>=0&&rank[at].score===sc,m=sc<=0?'아직 별을 못 맞혔어요. 다시 도전해 봐요!':at===0&&mine?'축하해요! <b>최고 점수, 새로운 접선왕이에요!</b>'+(place?`<br>${place.total.toLocaleString('ko-KR')}명 중 1위`:''):place?`이번 점수는 <b class="plc">${place.total.toLocaleString('ko-KR')}명 중 ${place.place.toLocaleString('ko-KR')}위</b>예요.${place.next>sc?`<br>바로 앞 사람까지 <b>${place.next-sc}점</b> 더!`:''}${at>=0&&!mine?`<br>내 최고 기록은 ${rank[at].score}점(${at+1}위)이에요.`:''}`:mine?`지금 <b>${at+1}위</b>예요. 1위까지 ${rank[0].score-sc+1}점 더!`:at>=0?`내 최고 기록은 ${rank[at].score}점(${at+1}위)이에요.`:rank[0]?`1위는 ${rank[0].score}점이에요. ${TOPN}위 안에 도전해 봐요!`:'';
  $('main').innerHTML=page(`<p>${m}</p><div id="rk">${rankBox()}</div>`);wire();wireRank()}
 /* ---------- 이동 ---------- */
-function start(i){lv=i;run++;nav();scrollTo({top:0});[s1,()=>quiz(false),()=>quiz(true),lobby][i]()}
+function start(i){SMK.out(lv,null);lv=i;run++;nav();SMK.nav();scrollTo({top:0});if(!SMK.in(i))[s1,()=>quiz(false),()=>quiz(true),lobby][i]();else{if(i===0){scene(FN[V.k],FN[V.k].w);paint1()}}}
 function nav(){$('nav').innerHTML=LV.map((l,i)=>`<a href="#${l.h}"${i===lv?' aria-current="page"':''}>${i<3?i+1+'. ':''}${l.name}${best[i]?' '+'★'.repeat(best[i]):''}</a>`).join('')}
 function route(){const i=LV.findIndex(l=>'#'+l.h===location.hash);start(i<0?0:i)}
 let rz,rw=innerWidth;addEventListener('resize',()=>{if(innerWidth===rw)return;rw=innerWidth;clearTimeout(rz);rz=setTimeout(()=>{if(!$('board')||!cur)return;if(lv===0){scene(FN[V.k],FN[V.k].w);paint1()}else if(lv<3){if(!busy&&!dots[k])ask()}else if(G.o&&!G.fly){scene(G.o,G.o.w);star(G.s);aim()}},150)});
@@ -255,7 +271,7 @@ addEventListener('hashchange',route);route();
 }
 </script>
 <script src="fine.js" data-for="#ra,#rh"></script>
-<footer id="sm-home-space" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 72px 14px 20px;font-size:15px;font-weight:700;line-height:1.4;text-align:center"><style>#sm-home-space>.sm-c{text-align:left}#sm-home-space>.sm-upd{text-align:right;font-style:italic;font-weight:500;font-size:13px;opacity:.72;white-space:nowrap}</style><span class="sm-c">© 2026 springmk</span><i class="sm-upd">updated 2026-12-24</i></footer>
+<footer id="sm-home-space" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 72px 14px 20px;font-size:15px;font-weight:700;line-height:1.4;text-align:center"><style>#sm-home-space>.sm-c{text-align:left}#sm-home-space>.sm-upd{text-align:right;font-style:italic;font-weight:500;font-size:13px;opacity:.72;white-space:nowrap}</style><span class="sm-c">© 2026 springmk</span><i class="sm-upd">updated 2026-12-26</i></footer>
 <a id="sm-home" href="https://springmk.net" aria-label="springmk 대문으로 가기" title="대문으로">
 <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
 </a>

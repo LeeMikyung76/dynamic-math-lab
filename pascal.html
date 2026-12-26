@@ -1,6 +1,22 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head>
+<head><script id="smk">/* 진행 상태 남기기: 같은 기기에서 마지막 단계·해 본 단계를 기억하고, 앱이 열려 있는 동안 단계 화면을 그대로 둔다 */
+(()=>{const K='smk:'+location.pathname.replace(/\/index\.html$/,'/'),ls={g:k=>{try{return localStorage.getItem(K+k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(K+k,v)}catch(e){}},r:k=>{try{localStorage.removeItem(K+k)}catch(e){}}};
+ if(!location.hash){const h=ls.g(':pos');if(h&&/^#[\w-]+$/.test(h))history.replaceState(null,'',location.pathname+location.search+h)}
+ addEventListener('hashchange',()=>{if(location.hash)ls.s(':pos',location.hash)});
+ let done=[];try{done=JSON.parse(ls.g(':done')||'[]')}catch(e){}
+ const cache={},main=()=>document.getElementById('main');
+ let bu=0;const S=window.SMK={allow:null,busy(ms){bu=Math.max(bu,performance.now()+(+ms||0)+150);return 0},ok:i=>!S.allow||S.allow.includes(i),
+  out(i,r){const m=main();if(performance.now()<bu){bu=0;return}if(!S.on||i==null||!m||!m.firstChild||!S.ok(i))return;const f=document.createDocumentFragment();while(m.firstChild)f.appendChild(m.firstChild);cache[i]={f,r}},
+  in(i){S.on=1;const c=cache[i],m=main();if(!c||!m)return null;delete cache[i];m.innerHTML='';m.appendChild(c.f);return c},
+  nav(){const n=document.getElementById('nav');if(!n)return;n.querySelectorAll('a[href^="#"]').forEach(a=>{if(done.includes(a.getAttribute('href'))&&!a.querySelector('.smk-ok'))a.insertAdjacentHTML('beforeend','<span class="smk-ok" aria-label="해 본 단계"> ✓</span>')})},
+  mark(h){if(!h||done.includes(h))return;done.push(h);ls.s(':done',JSON.stringify(done));S.nav()},
+  clear(){if(!confirm('이 실험의 진행 기록(마지막 단계, ✓ 표시, 하던 화면)을 지울까요?'))return;ls.r(':pos');ls.r(':done');location.replace(location.pathname+location.search)}};
+ addEventListener('DOMContentLoaded',()=>{const m=main();
+  if(m)new MutationObserver(()=>{const q=m.querySelector('.quiz,.fin');if(q?m.querySelector('.fin'):m.querySelector('.msg.ok'))S.mark(location.hash||(document.querySelector('#nav a[aria-current]')||{getAttribute:()=>''}).getAttribute('href'))}).observe(m,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+  const ft=document.getElementById('sm-home-space');if(ft&&!document.getElementById('smk-clr')){const c=ft.querySelector('.sm-c');const b=document.createElement('button');b.id='smk-clr';b.type='button';b.textContent='기록 지우기';b.onclick=S.clear;(c||ft).insertAdjacentElement(c?'afterend':'afterbegin',b)}
+  S.nav()})})();
+</script><style id="smk-css">#smk-clr{font:inherit;font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;opacity:.7;cursor:pointer;margin-left:10px;white-space:nowrap}@media(max-width:560px){#sm-home-space{flex-wrap:wrap}#smk-clr{order:3;margin:0}}#smk-clr:hover{opacity:1}.smk-ok{color:#2b8a3e;font-weight:800;margin-left:4px}nav a[aria-current] .smk-ok{color:inherit}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>파스칼의 삼각형 탐구 | 만지는 수학 실험실</title>
@@ -334,7 +350,7 @@ function route(){
 addEventListener('hashchange',route);route();
 }
 </script>
-<footer id="sm-home-space" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 72px 14px 20px;font-size:15px;font-weight:700;line-height:1.4;text-align:center"><style>#sm-home-space>.sm-c{text-align:left}#sm-home-space>.sm-upd{text-align:right;font-style:italic;font-weight:500;font-size:13px;opacity:.72;white-space:nowrap}</style><span class="sm-c">© 2026 springmk</span><i class="sm-upd">updated 2026-12-17</i></footer>
+<footer id="sm-home-space" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 72px 14px 20px;font-size:15px;font-weight:700;line-height:1.4;text-align:center"><style>#sm-home-space>.sm-c{text-align:left}#sm-home-space>.sm-upd{text-align:right;font-style:italic;font-weight:500;font-size:13px;opacity:.72;white-space:nowrap}</style><span class="sm-c">© 2026 springmk</span><i class="sm-upd">updated 2026-12-26</i></footer>
 <a id="sm-home" href="https://springmk.net" aria-label="springmk 대문으로 가기" title="대문으로">
 <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
 </a>
