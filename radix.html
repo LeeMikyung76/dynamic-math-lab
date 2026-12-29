@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><script id="smk">/* 진행 상태 남기기: 같은 기기에서 마지막 단계·해 본 단계를 기억하고, 앱이 열려 있는 동안 단계 화면을 그대로 둔다 */
+(()=>{const K='smk:'+location.pathname.replace(/\/index\.html$/,'/'),ls={g:k=>{try{return localStorage.getItem(K+k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(K+k,v)}catch(e){}},r:k=>{try{localStorage.removeItem(K+k)}catch(e){}}};
+ if(!location.hash){const h=ls.g(':pos');if(h&&/^#[\w-]+$/.test(h))history.replaceState(null,'',location.pathname+location.search+h)}
+ addEventListener('hashchange',()=>{if(location.hash)ls.s(':pos',location.hash)});
+ let done=[];try{done=JSON.parse(ls.g(':done')||'[]')}catch(e){}
+ const cache={},main=()=>document.getElementById('main');
+ let bu=0;const S=window.SMK={allow:null,busy(ms){bu=Math.max(bu,performance.now()+(+ms||0)+150);return 0},ok:i=>!S.allow||S.allow.includes(i),
+  out(i,r){const m=main();if(performance.now()<bu){bu=0;return}if(!S.on||i==null||!m||!m.firstChild||!S.ok(i))return;const f=document.createDocumentFragment();while(m.firstChild)f.appendChild(m.firstChild);cache[i]={f,r}},
+  in(i){S.on=1;const c=cache[i],m=main();if(!c||!m)return null;delete cache[i];m.innerHTML='';m.appendChild(c.f);return c},
+  nav(){const n=document.getElementById('nav');if(!n)return;n.querySelectorAll('a[href^="#"]').forEach(a=>{if(done.includes(a.getAttribute('href'))&&!a.querySelector('.smk-ok'))a.insertAdjacentHTML('beforeend','<span class="smk-ok" aria-label="해 본 단계"> ✓</span>')})},
+  mark(h){if(!h||done.includes(h))return;done.push(h);ls.s(':done',JSON.stringify(done));S.nav()},
+  clear(){if(!confirm('이 실험의 진행 기록(마지막 단계, ✓ 표시, 하던 화면)을 지울까요?'))return;ls.r(':pos');ls.r(':done');location.replace(location.pathname+location.search)}};
+ addEventListener('DOMContentLoaded',()=>{const m=main();
+  if(m)new MutationObserver(()=>{const q=m.querySelector('.quiz,.fin');if(q?m.querySelector('.fin'):m.querySelector('.msg.ok'))S.mark(location.hash||(document.querySelector('#nav a[aria-current]')||{getAttribute:()=>''}).getAttribute('href'))}).observe(m,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+  const ft=document.getElementById('sm-home-space');if(ft&&!document.getElementById('smk-clr')){const c=ft.querySelector('.sm-c');const b=document.createElement('button');b.id='smk-clr';b.type='button';b.textContent='기록 지우기';b.onclick=S.clear;(c||ft).insertAdjacentElement(c?'afterend':'afterbegin',b)}
+  S.nav()})})();
+</script><style id="smk-css">#smk-clr{font:inherit;font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;opacity:.7;cursor:pointer;margin-left:10px;white-space:nowrap}@media(max-width:560px){#sm-home-space{flex-wrap:wrap}#smk-clr{order:3;margin:0}}#smk-clr:hover{opacity:1}.smk-ok{color:#2b8a3e;font-weight:800;margin-left:4px}nav a[aria-current] .smk-ok{color:inherit}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>진법 이해하기 | 만지는 수학 실험실</title>
+<meta name="description" content="사탕을 10개, 5개, 2개씩 묶어 왼쪽 자리로 올리며 십진법·오진법·이진법의 원리를 발견해요. 숫자 바퀴 계수기, 이진법 카드 놀이, 16진법 색깔 코드, 나눗셈으로 진법 바꾸기를 해 보고, 바빌로니아·마야·로마·산가지 등 역사 속 진법도 만나요.">
+<link rel="canonical" href="https://lab.springmk.net/radix.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="만지는 수학 실험실">
+<meta property="og:title" content="진법 이해하기 | 만지는 수학 실험실">
+<meta property="og:description" content="사탕을 10개, 5개, 2개씩 묶어 왼쪽 자리로 올리며 십진법·오진법·이진법의 원리를 발견해요. 숫자 바퀴 계수기, 이진법 카드 놀이, 16진법 색깔 코드, 나눗셈으로 진법 바꾸기를 해 보고, 바빌로니아·마야·로마·산가지 등 역사 속 진법도 만나요.">
+<meta property="og:url" content="https://lab.springmk.net/radix.html">
+<meta property="og:image" content="https://lab.springmk.net/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="만지는 수학 실험실 — 수학을 실험해봐!">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="진법 실험. 사탕을 10개, 5개, 2개씩 묶어 자리로 올리며 십진법, 오진법, 이진법의 원리를 발견한다. 숫자 바퀴 계수기로 자리올림을 보고, 자리의 값으로 n진법의 수를 십진법으로 바꾼다. 이진법 카드 놀이, 16진법 색깔 코드, 나눗셈으로 십진법을 다른 진법으로 바꾸기, 바빌로니아 60진법, 마야 20진법, 로마 숫자, 산가지, 12진법, 라이프니츠의 이진법과 컴퓨터. 확인 문제 포함.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--o:light-dark(#d2371d,#ff8f75);--j:light-dark(#1f5fc4,#82b4ff);--h:light-dark(#7a3fb5,#c9a0f5);--t:light-dark(#0c7a58,#4fd1a5);--dim:light-dark(#b9c4d2,#46505f);--tri:light-dark(#ffffffb0,#ffffff10);--ax:light-dark(#56697f,#9fb3c8);--w1:light-dark(#fbfdff,#142434);--w2:light-dark(#e3eff9,#0d1a27);--wl:light-dark(#9cc4da,#2c4a60);--bg:light-dark(#f6f0e4,#1a1712);--paper:light-dark(#fffdf8,#24201a);--ink:light-dark(#14213d,#e6ecf6);--mute:light-dark(#5a6680,#9aa8c0);--line:light-dark(#d5deeb,#3a3a44);--sun:#ffc93a;--ok:light-dark(#0f7a5c,#4fd1a5);--okbg:light-dark(#dff5ea,#123328);--nobg:light-dark(#ffe4db,#43231a);--sw:light-dark(#0c7a58,#4fd1a5);--st:light-dark(#b8541a,#ffac70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+button{font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;padding:0 12px;touch-action:manipulation}
+button:disabled{cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #2f6fd6;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tb{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:8px 14px;padding:8px max(3vw,12px);background:var(--bg);border-bottom:1px solid var(--line);min-height:62px}
+.tb a{flex:none;min-height:44px;display:flex;align-items:center;padding:0 13px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-size:15px;font-weight:700;white-space:nowrap}
+.tb .home{border-radius:10px}.tb b{font:600 19px "Noto Serif KR",serif}.tb nav{display:flex;gap:6px;margin-left:auto}.tb nav a{border-radius:99px}.tb nav a[aria-current]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,390px);gap:12px 22px;max-width:1180px;margin:auto;padding:14px max(3vw,12px) 0;align-items:start}
+.side{display:grid;gap:10px}.msg{border-radius:12px;background:var(--paper);border:1px solid var(--line);padding:11px 15px}.msg.ok{background:var(--okbg);border-color:transparent}.msg.no{background:var(--nobg);border-color:transparent}.msg b{font-size:17px}.msg small{display:block;font-size:15px;line-height:1.55}
+.go{border:0;background:var(--sun);color:#3d1b00;font:400 19px Jua,sans-serif;min-height:54px;box-shadow:0 4px 0 #b97900;margin-bottom:4px}.go:active{translate:0 3px;box-shadow:0 1px 0 #b97900}.go.b{background:#8fd3f4;color:#0d2c40;box-shadow:0 4px 0 #3d86ab}.go:disabled{opacity:.45}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.row{display:flex;flex-wrap:wrap;gap:7px}.row button{flex:1 1 0;min-width:max-content;padding:0 8px}.row .on{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700}
+#board{display:block;width:100%;height:calc(100svh - 96px);min-height:420px;max-height:600px;border-radius:18px;background:linear-gradient(var(--w1),var(--w2));border:3px solid var(--wl);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#board text{font-family:"Noto Sans KR",system-ui,sans-serif;font-weight:700;paint-order:stroke;stroke:var(--w1);stroke-width:4px;stroke-linejoin:round;pointer-events:none}#board .nh{stroke:none}#board *{pointer-events:none}
+.f{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.2;margin:0 3px}.f i{font-style:normal;padding:0 4px}.f>i+i{border-top:1.5px solid var(--ink)}.f u{display:block;width:34px;height:30px;border:2px dashed var(--mute);border-radius:7px;margin:3px auto;text-decoration:none}
+.rr{position:relative;display:inline-block;white-space:nowrap;padding-left:.56em;line-height:1.05}.rr>svg{position:absolute;left:0;top:0;width:.58em;height:100%;overflow:visible}.rr>.h{position:absolute;opacity:0;font-size:1px}.rr>span{display:inline-block;line-height:1.02;border-top:.085em solid;padding:.06em .1em 0 .05em}
+.rg{display:grid;gap:2px;font-weight:700;font-size:15px}.rg output{font:400 22px/1 Jua,sans-serif;color:var(--o)}.rg input{width:100%;height:40px;accent-color:#d98e00;margin:0;touch-action:pan-y}
+.row.big button{font-weight:700;font-size:19px;min-height:54px}.goal{background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:8px 14px;font-weight:700;font-size:21px;text-align:center}.goal .tv{display:inline-block;font-size:16px;margin:0 6px;white-space:nowrap}
+.t{width:100%;border-collapse:collapse;background:var(--paper);border-radius:12px;overflow:hidden;font-variant-numeric:tabular-nums;text-align:center;font-size:15px}.t th,.t td{padding:6px 2px;border-bottom:1px solid var(--line)}.t thead th{font-size:13.5px}.t td:nth-child(n+4){font-weight:700}.t .now{background:light-dark(#fff1bf,#4a3a10)}
+.nt{margin:4px 2px 0;font-size:13.5px;color:var(--mute)}.t.sp{table-layout:fixed}.t.sp tr>:first-child{width:52px}.t.sp td{padding:3px;font-weight:700}.t.sp thead th,.t.sp tbody th{font-size:16px}.t.sp button{width:100%;min-height:58px;padding:2px;font-weight:700;font-size:17px;border-style:dashed;border-width:2px;color:var(--mute)}.t.sp .ok{border-style:solid;border-color:var(--ok);background:var(--okbg);color:var(--ink)}.t.sp .on{border-color:#e0a100;box-shadow:0 0 0 2px #ffc93a}
+.vals{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.vals button{padding:2px;min-height:58px;font-weight:700;font-size:17px;background:var(--sun);color:#3d1b00;border:0;box-shadow:0 3px 0 #b97900;--ink:#3d1b00}
+.v3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.v3>div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;display:grid;gap:3px;align-content:start}.v3 b{color:var(--c);font-size:15px}.v3 output{font:400 25px/1.1 Jua,sans-serif}.v3 small{font-size:14px;min-height:38px;display:grid;place-content:center;grid-auto-flow:column;align-items:center}.v3 .bar{height:9px;border-radius:9px;background:var(--line);overflow:hidden}.v3 .bar i{display:block;height:100%;background:var(--c)}
+.in{background:var(--sun);color:#3d1b00;border:0;font:400 17px Jua,sans-serif;padding:0 16px;margin-top:6px;justify-self:start}.side .row .on{background:var(--ink)}
+.dots{letter-spacing:3px;font-size:22px;line-height:1;color:var(--line)}.dots i{font-style:normal;color:#0f9a6c}.dots .so{color:#e0a100}.dots.big{font-size:40px}
+.fin{grid-column:1/-1;width:min(100%,700px);margin:auto;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:28px 18px;text-align:center}.fin h2{font:400 clamp(24px,5vw,34px)/1.3 Jua,sans-serif;margin:8px 0}.fin p{font-weight:500}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);padding-top:9px;gap:10px}.tb{position:static;flex-wrap:wrap;padding-block:6px}.tb b{flex:1}.tb nav{margin:0;flex-basis:100%;flex-wrap:wrap;gap:5px}.tb nav a{flex:1 1 auto;min-width:max-content;justify-content:center;padding:0 11px;min-height:42px}#board{height:clamp(250px,calc(100svh - 470px),330px);min-height:0}.side{gap:8px}.msg{padding:9px 13px}.rg input{height:36px}.goal{font-size:19px}.t.sp button{min-height:50px}.vals button{min-height:52px}}
+#board{--gr:light-dark(#cfdfec,#233649);--cv:light-dark(#3d5a70,#b5cadb)}
+.nw{white-space:nowrap}.v3 b small{min-height:0;font-size:13px;font-weight:500;display:block}.gr{margin:0;text-align:center;font-weight:700;font-size:15.5px}#ctl{display:grid;gap:10px}#ctl #ok{margin-top:0!important}sup{font-size:.72em;line-height:0}sub{font-size:.7em;line-height:0}.lb{font-size:14.5px}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.chips button{padding:0 2px;font-size:14px}.chips .on{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700}
+.v3 .hit{background:var(--okbg);border-color:var(--ok)}.v3 b{font-size:14px;line-height:1.3}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.t.pk td:nth-child(n+2){font-weight:500}.t.pk button{width:100%;font-weight:700;padding:0 4px}.t.pk td:last-child b{font:400 20px Jua,sans-serif}.t.pk .now button{background:var(--ink);color:var(--paper)}
+.quiz{grid-column:1/-1;width:min(100%,720px);margin:auto;display:grid;gap:12px}.qq{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;font-size:19px;font-weight:500;line-height:1.8}.ans{display:grid;gap:9px}.ans button{min-height:56px;font-size:17px;border-width:2px;padding:6px 14px}.ans .x{border-color:#e8432b;text-decoration:line-through;color:var(--mute)}.ans .o{background:var(--okbg);border-color:var(--ok);font-weight:700}
+#board{--wh:light-dark(#ffffff,#1b2c3d);--r2:light-dark(#8fb6ea,#3e6ea8)}#board *{pointer-events:none}
+.goal small{font-size:15px;color:var(--mute)}.opt{display:grid;gap:8px}.opt.r3{grid-template-columns:repeat(3,1fr)}.opt.r3 button{padding:6px 4px;font-weight:700}.opt button{min-height:52px;font-size:17px;font-weight:500;border-width:2px;padding:6px 12px}.opt .x{text-decoration:line-through;color:var(--mute);border-color:#e8432b}.opt .o{background:var(--okbg);border-color:var(--ok);font-weight:700}
+.iv{display:grid;gap:5px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:14px}.iv div{display:grid;grid-template-columns:58px 1fr max-content;gap:9px;align-items:center;color:var(--mute)}.iv .on{color:var(--ink);font-weight:700}.iv span{position:relative;height:14px;background:var(--line);border-radius:4px}.iv span i{position:absolute;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,var(--j),var(--o))}.iv span u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}.iv em{font-style:normal;font-variant-numeric:tabular-nums}
+#board{background:radial-gradient(circle at 85% 10%,light-dark(#fff6d6,#2a2614) 0 10%,transparent 34%),linear-gradient(light-dark(#f4f8ff,#111b2a),light-dark(#fdfbf5,#0b1420));border-color:light-dark(#b8c7e0,#33465f)}.tb b{line-height:1.3}@media(min-width:821px){.tb b{flex:1 1 220px;max-width:330px;text-wrap:balance}.tb nav{flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;gap:5px}.tb nav a{font-size:14.5px;padding:0 11px}}
+.mt{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;margin:2px 0}.mt span{white-space:nowrap}.mt .bar{flex:1;height:12px;border-radius:6px;background:var(--gr);overflow:hidden}.mt .bar i{display:block;height:100%;border-radius:6px;transition:width .2s}.mt b{white-space:nowrap;min-width:5.5em;text-align:right}
+.goal:empty{display:none}
+.sl{display:grid;gap:2px;margin:4px 0}.sl label{font-weight:700;font-size:15px;display:flex;justify-content:space-between;gap:8px}.sl label b{color:var(--j);white-space:nowrap}.sl input{width:100%;accent-color:var(--j);height:28px}
+.tabs button{font-weight:700}.nn{align-self:center;white-space:nowrap;font-size:17px;padding:0 6px}
+.navx{background:#fff4e6!important;border-color:#f59f00!important;color:#c2410c!important;font-weight:800}
+.fml{border:1.5px solid var(--line);border-radius:14px;background:light-dark(#fbfcff,#141c28);padding:8px 12px;font-family:"Noto Serif KR",serif;font-size:16.5px;line-height:1.9}.fml:empty{display:none}.fml .mut{color:var(--mute,#6b7280);font-size:14.5px;font-family:inherit}.fml b{color:#9c36b5}
+.fq{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em;line-height:1.15}.fq i{font-style:normal;padding:0 .2em}.fq i:first-child{border-bottom:1.5px solid currentColor}
+.vc{display:inline-block;position:relative;font-style:italic;font-weight:700;padding:0 .05em}.vc::before{content:'→';position:absolute;left:50%;top:-.72em;transform:translateX(-50%);font-size:.7em;font-style:normal;line-height:1}
+.vrow{display:flex;align-items:center;gap:3px;flex-wrap:wrap;font-weight:700;font-size:15px}.vrow>b{margin-right:4px}.sp{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;background:var(--paper)}.sp button{min-width:32px;min-height:38px;border:0;background:none;font-size:19px;font-weight:700;padding:0}.sp b{min-width:1.9em;text-align:center;font-size:16px}
+.row button.on{background:#1f6feb;color:#fff;border-color:#1f6feb}
+.pulse{animation:pu 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes pu{50%{transform:scale(1.18)}}
+.bs{font-size:.62em;vertical-align:-.25em}.row.bsel,.row.hist,.row.pre{flex-wrap:wrap}.row.hist button{flex:1 1 30%;font-size:14px;padding:6px 8px}.row.pre button{flex:1 1 28%}.row button.big{font-size:20px;font-weight:800}
+</style>
+</head>
+<body>
+<header class="tb"><a class="home" href="index.html" title="만지는 수학 실험실 첫 화면으로 돌아가기">← 실험실</a><b>진법 이해하기</b><nav id="nav" aria-label="단계"></nav></header>
+<main id="main"></main>
+<script>
+{
+const $=id=>document.getElementById(id),still=matchMedia('(prefers-reduced-motion: reduce)').matches,E=Math.E,mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const LV=[['bundle','묶어서 세기'],['count','숫자 계수기'],['place','자리의 값'],['card','이진법 카드'],['color','16진법 색깔'],['conv','십진법을 바꾸기'],['hist','역사 속 진법'],['quiz','확인 문제']];
+/* 색의 뜻: --o 내 추측, --t 어림값, --j 인수, --h 기하평균 */
+const cs=(k,t)=>`<span style="color:var(--${k})">${t}</span>`,fr=(a,b)=>`<span class="f"><i>${a}</i><i>${b}</i></span>`,nw=t=>`<span class="nw">${t}</span>`;
+let lv=0,run=0,ac,snd=load('jin-snd',true),W=600,H=400,sm=false,redraw=()=>{};
+const au=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}};
+const beep=(f,d=.12,at=0)=>{if(!snd||!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)};
+const good=()=>{[660,880].forEach((f,i)=>beep(f,.16,i*.1));confetti(28)},win=()=>{[523,659,784,1047].forEach((f,i)=>beep(f,.22,i*.09));confetti(90)},lose=()=>[300,230].forEach((f,i)=>beep(f,.22,i*.14));
+const sndBtn=()=>`<button id="snd">소리 ${snd?'켬':'끔'}</button>`,wireSnd=()=>{$('snd').onclick=()=>{snd=!snd;save('jin-snd',snd);$('snd').textContent='소리 '+(snd?'켬':'끔');au();beep(660)}};
+const say=(h,c='')=>{$('msg').className='msg '+c;$('msg').innerHTML=h},foot=(b='<button id="rs">처음부터</button>')=>`<div class="row">${b}${sndBtn()}</div>`;
+const nav=()=>$('nav').innerHTML=LV.map(([h,n],i)=>`<a href="#${h}"${i===lv?' aria-current="page"':''}>${i+1}. ${n}</a>`).join('')+(typeof NAVX==='string'?NAVX:'');
+const size=()=>{const b=$('board');if(!b)return;W=b.clientWidth||340;H=b.clientHeight||280;sm=W<480;b.setAttribute('viewBox',`0 0 ${W} ${H}`)};
+const page=(label,side)=>{$('main').innerHTML=`<div><svg id="board" role="img" aria-label="${label}"></svg></div><div class="side">${side}</div>`;wireSnd();size()};
+const tx=(x,y,t,o={})=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${o.s||(sm?14:17)}" text-anchor="${o.a||'middle'}" style="fill:${o.c||'var(--ink)'}">${t}</text>`,up=(b,e)=>`${b}<tspan dy="-.42em" font-size="74%">${e}</tspan>`;
+const dot=(x,y,r=sm?12:14)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#ffc93a" stroke="#8a5a00" stroke-width="2.5"/>`,ln=(p,q,c,w=2,d='')=>`<path d="M${p}L${q}" style="stroke:${c}" stroke-width="${w}" stroke-linecap="round" ${d?`stroke-dasharray="${d}"`:''}/>`;
+/* 좌표 상자 */
+function box(x0,x1,y0,y1){const l=sm?34:52,r=sm?14:26,t=sm?14:22,b=sm?28:38,X=x=>l+(W-l-r)*(x-x0)/(x1-x0),Y=y=>t+(H-t-b)*(y1-y)/(y1-y0);return{X,Y,x0,x1,y0,y1,l,r,t,b,ix:p=>x0+(p-l)/(W-l-r)*(x1-x0),
+ curve:(f,c,w=4,a=x0,z=x1,d='')=>{const s=[];for(let i=0;i<=120;i++){const x=a+(z-a)*i/120,y=f(x);if(y<=y1+(y1-y0)*.2&&y>=y0-(y1-y0)*.2)s.push((s.length?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1))}return`<path d="${s.join('')}" fill="none" style="stroke:${c}" stroke-width="${w}" stroke-linecap="round" ${d?`stroke-dasharray="${d}"`:''}/>`},
+ grid:(xs,ys,fx=v=>v<0?'−'+-v:v,fy=v=>v<0?'−'+-v:v)=>xs.map(v=>ln([X(v),Y(y1)],[X(v),Y(y0)],'var(--gr)',1)+tx(X(v),Y(Math.max(0,y0))+(sm?17:21),fx(v),{s:sm?12:14,c:'var(--ax)'})).join('')+ys.map(v=>ln([X(x0),Y(v)],[X(x1),Y(v)],'var(--gr)',1)+tx(X(Math.max(x0,Math.min(0,x1)))-6,Y(v)+5,fy(v),{s:sm?12:14,c:'var(--ax)',a:'end'})).join('')}}
+const clip=s=>`<clipPath id="cp"><rect width="${W}" height="${H}" rx="15"/></clipPath><g clip-path="url(#cp)">${s}</g>`;
+function drag(mv,near=()=>true){const b=$('board'),at=e=>{const r=b.getBoundingClientRect();return[e.clientX-r.left-3,e.clientY-r.top-3]};let on=false;b.onpointerdown=e=>{const p=at(e);if(e.button||!near(p))return;on=true;au();b.setPointerCapture(e.pointerId);mv(p)};b.onpointermove=e=>{const p=at(e);if(on)mv(p);else b.style.cursor=near(p)?'grab':''};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>on=false;b.addEventListener('touchstart',e=>{if(on)e.preventDefault()},{passive:false})}
+const josa=(v,a,b)=>'013678'.includes(String(v).slice(-1))?a:b,clamp=(a,v,b)=>Math.max(a,Math.min(b,v));
+
+const tween=async(ms,f)=>{SMK.busy(ms);const id=run,t0=performance.now();return new Promise(r=>{const s=t=>{if(id!==run)return;const u=still?1:clamp(0,(t-t0)/ms,1);f(u);u<1?requestAnimationFrame(s):r(true)};requestAnimationFrame(s)})},ease=u=>1-(1-u)**3,wait=ms=>new Promise(r=>setTimeout(r,SMK.busy(ms)||still?0:ms));
+/* 보기 고르기: opts[0]이 정답 */
+function choose(opts,hint,ok){const o=$('op');o.hidden=false;o.className='opt';o.innerHTML=mix(opts.map((_,i)=>i)).map(i=>`<button data-i="${i}">${opts[i]}</button>`).join('');o.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;au();if(+b.dataset.i){b.disabled=true;b.className='x';lose();return say(`<b>다시 생각해 봐요</b><small>${hint}</small>`,'no')}o.hidden=true;good();ok()}}
+const more=(t,f)=>{$('mo').hidden=false;$('mo').disabled=false;$('mo').innerHTML=t;$('mo').onclick=()=>{au();beep(520);f()}};
+const r1=v=>Math.round(v*10)/10,num=v=>{const t=r1(v);return(t<0?'−':'')+Math.abs(t).toLocaleString('ko-KR')};
+const tap=f=>{const b=$('board');b.onclick=e=>{const r=b.getBoundingClientRect();f(e.clientX-r.left-3,e.clientY-r.top-3)}};
+function confetti(n=40){if(still)return;const c=document.createElement('canvas'),x=c.getContext('2d'),W0=innerWidth,H0=innerHeight,dp=Math.min(2,devicePixelRatio||1);c.width=W0*dp;c.height=H0*dp;Object.assign(c.style,{position:'fixed',inset:0,width:'100%',height:'100%',pointerEvents:'none',zIndex:50});document.body.appendChild(c);x.scale(dp,dp);
+ const b=$('board')?.getBoundingClientRect()||{left:W0/2,top:H0/3,width:0,height:0},P=Array.from({length:n},()=>({x:b.left+b.width*(.2+.6*Math.random()),y:b.top+b.height*.35,vx:(Math.random()-.5)*9,vy:-5-Math.random()*8,r:Math.random()*6.28,vr:(Math.random()-.5)*.4,s:5+Math.random()*6,c:PAL[Math.floor(Math.random()*PAL.length)]})),t0=performance.now();
+ const f=t=>{const k=(t-t0)/1400;x.clearRect(0,0,W0,H0);P.forEach(p=>{p.vy+=.32;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.globalAlpha=Math.max(0,1-k);x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);x.restore()});k<1?requestAnimationFrame(f):c.remove()};requestAnimationFrame(f)}
+const PAL=['#1f6feb','#e8590c','#2f9e44','#9c36b5','#e03131','#f59f00','#0ca678','#d6336c'];
+/* ---------- 공통 ---------- */
+const C={a:'#e8590c',u:'#1f6feb',v:'#2f9e44',p:'#9c36b5',n:'#e03131',g:'#868e96'};
+const fx=v=>v.toFixed(1),rnd=v=>Math.round(v*100)/100;
+const nf=v=>{const r=rnd(v);return(Math.abs(r)<1e-9?'0':String(r)).replace('-','−')};
+const sqr=v=>{const r=Math.sqrt(v);return Math.abs(r-Math.round(r))<1e-9?String(Math.round(r)):`√${v}`};
+/* 1차식 꼴로: [[계수,'x'],…,[상수,'']] */
+const lin=T=>{let s='';for(const[c0,v]of T){const c=rnd(c0);if(!c)continue;const a=Math.abs(c),neg=c<0;s+=s?(neg?' − ':' + '):(neg?'−':'');s+=(a===1&&v?'':nf(a))+v}return s||'0'};
+const sh=(v,a)=>Math.abs(a)<1e-9?v:`${v} ${a>0?'−':'+'} ${nf(Math.abs(a))}`;
+const vc=l=>`<span class="vc">${l}</span>`;
+const fq=(t,d)=>`<span class="fq"><i>${t}</i><i>${d}</i></span>`;
+const tup=a=>`(${a.map(nf).join(', ')})`;
+const fml=h=>{$('fm').innerHTML=h};
+const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,k)=>a.map(x=>x*k),dp=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),len=a=>Math.hypot(...a);
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>{const l=len(a)||1;return a.map(x=>x/l)};
+const slider=(id,lab,min,max,st,v)=>`<div class="sl"><label for="${id}">${lab} <b id="${id}v"></b></label><input type="range" id="${id}" min="${min}" max="${max}" step="${st}" value="${v}"></div>`;
+
+/* ---------- 2D 좌표평면 ---------- */
+let G2={s:30};
+const g2=()=>{G2.s=Math.min(W,H)/(sm?12:13)};
+const X=x=>W/2+x*G2.s,Y=y=>H/2-y*G2.s,P2=p=>[X(p[0]),Y(p[1])],inv=p=>[(p[0]-W/2)/G2.s,(H/2-p[1])/G2.s];
+function grid2(){g2();const s=G2.s,nx=Math.ceil(W/2/s),ny=Math.ceil(H/2/s);let o='';
+ for(let i=-nx;i<=nx;i++)o+=`<path d="M${fx(X(i))} 0V${H}" stroke="#dbe4f0" stroke-width="1"/>`;for(let j=-ny;j<=ny;j++)o+=`<path d="M0 ${fx(Y(j))}H${W}" stroke="#dbe4f0" stroke-width="1"/>`;
+ o+=`<path d="M0 ${fx(Y(0))}H${W}M${fx(X(0))} 0V${H}" stroke="#8796ab" stroke-width="1.6"/>`;
+ for(let i=-nx;i<=nx;i++)if(i&&i%2===0)o+=tx(X(i),Y(0)+(sm?13:15),nf(i),{s:sm?10:11,c:'#8796ab'});for(let j=-ny;j<=ny;j++)if(j&&j%2===0)o+=tx(X(0)-(sm?6:8),Y(j)+4,nf(j),{s:sm?10:11,c:'#8796ab',a:'end'});
+ return o+tx(W-8,Y(0)-6,'x',{s:13,c:'#8796ab',a:'end'})+tx(X(0)+8,14,'y',{s:13,c:'#8796ab',a:'start'})}
+/* 화살표 (화면 좌표) */
+function arw(p,q,c,w=3,dash=''){const d=[q[0]-p[0],q[1]-p[1]],L=Math.hypot(...d);if(L<1)return'';const u=[d[0]/L,d[1]/L],h=Math.min(sm?11:14,L*.45),b=[q[0]-u[0]*h,q[1]-u[1]*h],nn=[-u[1]*h*.45,u[0]*h*.45];
+ return`<path d="M${fx(p[0])} ${fx(p[1])}L${fx(b[0])} ${fx(b[1])}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${dash?`stroke-dasharray="${dash}"`:''}/><path d="M${fx(q[0])} ${fx(q[1])}L${fx(b[0]+nn[0])} ${fx(b[1]+nn[1])}L${fx(b[0]-nn[0])} ${fx(b[1]-nn[1])}Z" fill="${c}"/>`}
+const dot2=(p,c,r=sm?6:7.5)=>`<circle cx="${fx(p[0])}" cy="${fx(p[1])}" r="${r}" fill="${c}" stroke="#fff" stroke-width="2"/>`;
+const vlab=(x,y,l,c,s=sm?15:18)=>`<path d="M${fx(x-s*.3)} ${fx(y-s*.95)}h${fx(s*.6)}m-${fx(s*.2)} -${fx(s*.15)}l${fx(s*.2)} ${fx(s*.15)}l-${fx(s*.2)} ${fx(s*.15)}" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`+tx(x,y,l,{s,c});
+const ptlab=(p,l,c)=>tx(p[0]+(sm?9:11),p[1]-(sm?8:10),l,{s:sm?13:15,c,a:'start'});
+/* 화면 끝까지 가는 직선 (수학 좌표 a, 방향 d) */
+function fullLine(a,d,c,w=2,dash=''){const L=40;return`<path d="M${fx(X(a[0]-d[0]*L))} ${fx(Y(a[1]-d[1]*L))}L${fx(X(a[0]+d[0]*L))} ${fx(Y(a[1]+d[1]*L))}" stroke="${c}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''}/>`}
+const snap=p=>p.map(Math.round);
+const near2=(p,q,r=sm?22:26)=>Math.hypot(p[0]-q[0],p[1]-q[1])<r;
+const rightMark=(o,d1,d2,s=sm?9:11)=>{const a=unit(d1),b=unit(d2);return`<path d="M${fx(o[0]+a[0]*s)} ${fx(o[1]+a[1]*s)}L${fx(o[0]+(a[0]+b[0])*s)} ${fx(o[1]+(a[1]+b[1])*s)}L${fx(o[0]+b[0]*s)} ${fx(o[1]+b[1]*s)}" fill="none" stroke="#495057" stroke-width="1.5"/>`};
+
+/* ---------- 진법 공통 ---------- */
+const DG='0123456789ABCDEF',PC=['#e8590c','#1f6feb','#2f9e44','#9c36b5','#d6336c','#0ca678','#f59f00','#495057'];
+const toB=(n,b)=>n.toString(b).toUpperCase();
+const sb=b=>`<sub class="bs">(${b})</sub>`;
+const ssb=(t,b)=>`${t}<tspan dy=".38em" font-size="58%">(${b})</tspan>`;
+const pwh=(b,k)=>k===0?'1':k===1?String(b):`${b}<sup>${k}</sup>`;
+const pws=(b,k)=>k===0?'1':k===1?String(b):up(b,k);
+const lbl=(x,y,t,c,a='middle',s)=>tx(x,y,t,{s:s||(sm?12:14),c,a});
+const bt=(x,y,t,c,s,a='middle')=>`<text x="${fx(x)}" y="${fx(y)}" font-size="${s}" font-weight="800" text-anchor="${a}" style="fill:${c}">${t}</text>`;
+const wt=(x,y,t,s)=>`<text x="${fx(x)}" y="${fx(y)}" font-size="${s}" font-weight="800" text-anchor="middle" style="fill:#fff;stroke:none">${t}</text>`;
+const rr=(x,y,w,h,r,f,st='none',sw=2,ex='')=>`<rect x="${fx(x)}" y="${fx(y)}" width="${fx(Math.max(0,w))}" height="${fx(Math.max(0,h))}" rx="${r}" fill="${f}" stroke="${st}" stroke-width="${sw}" ${ex}/>`;
+const bsel=(id,list,cur,f=b=>`${b}진법`)=>`<div class="row bsel" id="${id}" role="group" aria-label="진법 고르기">${list.map(b=>`<button data-b="${b}" class="${b===cur?'on':''}">${f(b)}</button>`).join('')}</div>`;
+const wireSel=(id,f)=>{$(id).onclick=e=>{const t=e.target.closest('button');if(!t)return;au();beep(520);[...$(id).children].forEach(x=>x.classList.toggle('on',x===t));f(+t.dataset.b,t)}};
+/* 각 자리 숫자 배열(낮은 자리부터) */
+const digs=(n,b,K)=>{const a=[];for(let k=0;k<K;k++){a.push(n%b);n=Math.floor(n/b)}return a};
+/* 전개식: d×b^k + … (0인 자리는 뺌) */
+const expand=(a,b)=>{const t=[];for(let k=a.length-1;k>=0;k--)if(a[k])t.push(`${DG[a[k]]===String(a[k])?a[k]:DG[a[k]]+'('+a[k]+')'} × ${pwh(b,k)}`);return t.join(' + ')||'0'};
+const strD=a=>{let s=a.slice().reverse().map(v=>DG[v]).join('').replace(/^0+(?=.)/,'');return s};
+
+/* ---------- 1. 묶어서 세기 ---------- */
+let B1;
+function s1(){B1={n:23,b:10,c:[],an:null,busy:0,tried:new Set()};
+ page('흩어진 사탕을 정한 개수씩 묶어 자리마다 모으는 그림',`<div class="msg" id="msg" role="status"></div>${slider('n','사탕 개수',1,40,1,23)}${bsel('bs',[10,5,2],10,b=>`${b}개씩 묶기`)}<div class="row"><button id="b1">한 번 묶기</button><button id="b2">끝까지 묶기</button></div><div class="fml" id="fm"></div><button class="go" id="mo" hidden></button>${foot()}`);
+ $('rs').onclick=()=>{run++;s1()};
+ const reset=()=>{const K=toB(40,B1.b).length;B1.c=Array(K).fill(0);B1.c[0]=B1.n;B1.an=null;B1.busy=0;$('nv').textContent=B1.n+'개';d();report()};
+ const geo=()=>{const K=B1.c.length,L=sm?8:16,top=sm?50:64,bot=sm?46:58,gap=sm?5:9,cw=(W-2*L-gap*(K-1))/K,ch=H-top-bot;return{K,L,top,bot,gap,cw,ch,cx:k=>L+(K-1-k)*(cw+gap)}};
+ /* k번째 칸에서 cnt개 중 i번째 토큰의 자리 */
+ const pos=(k,i,cnt)=>{const g=geo(),x0=g.cx(k),n=Math.max(cnt,1);let r=sm?13:22;for(;r>4;r-=.5){const per=Math.max(1,Math.floor((g.cw-8)/(2*r+4))),rows=Math.ceil(n/per);if(rows*(2*r+4)<=g.ch-10)break}
+  const per=Math.max(1,Math.floor((g.cw-8)/(2*r+4))),row=Math.floor(i/per),col=i%per,inRow=Math.min(per,n-row*per),w=inRow*(2*r+4);
+  return[x0+g.cw/2-w/2+col*(2*r+4)+r+2,g.top+g.ch-8-row*(2*r+4)-r-2,r]};
+ const tok=(x,y,r,k,o=1)=>{const c=PC[k%8];if(k===0)return`<g opacity="${o}"><path d="M${fx(x-r)} ${fx(y)}l${fx(-r*.6)} ${fx(-r*.5)}v${fx(r)}z M${fx(x+r)} ${fx(y)}l${fx(r*.6)} ${fx(-r*.5)}v${fx(r)}z" fill="${c}" fill-opacity=".7"/><circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(r*.9)}" fill="${c}"/><path d="M${fx(x-r*.45)} ${fx(y-r*.3)}q${fx(r*.4)} ${fx(-r*.35)} ${fx(r*.75)} ${fx(r*.1)}" stroke="#fff" stroke-opacity=".7" stroke-width="${fx(Math.max(1,r*.18))}" fill="none" stroke-linecap="round"/></g>`;
+  const v=B1.b**k;return`<g opacity="${o}">${rr(x-r,y-r,2*r,2*r,r*.35,c)}${r>=8?wt(x,y+r*.35,v,Math.min(r*.95,v>9?r*.85:r*1.05)):''}</g>`};
+ const d=()=>{const{b,c,an}=B1,g=geo();let s='';
+  for(let k=0;k<g.K;k++){const x=g.cx(k),col=PC[k%8],over=c[k]>=b;
+   s+=rr(x,g.top,g.cw,g.ch,12,col,col,over?3:1.5,`fill-opacity=".07" stroke-opacity="${over?.9:.45}" ${over?'stroke-dasharray="7 5"':''}`);
+   s+=bt(x+g.cw/2,g.top-(sm?27:34),k===0?'낱개':`${b**k}개 묶음`,col,sm?(g.K>4?10.5:12.5):15);
+   s+=lbl(x+g.cw/2,g.top-(sm?10:12),`자리값 `+pws(b,k),'#6b7280','middle',sm?(g.K>4?10:11.5):13);
+   const n=c[k];for(let i=0;i<n;i++){let[p,q,r]=pos(k,i,n),o=1;
+    if(an&&an.k===k&&i>=n-b){const[tx2,ty2]=pos(k+1,c[k+1],c[k+1]+1),u=an.u;p+=(tx2-p)*u;q+=(ty2-q)*u;r*=1-.45*u;o=1-.5*u}
+    s+=tok(p,q,r,k,o)}
+   if(an&&an.k+1===k&&an.u>.85){const[p,q,r]=pos(k,c[k],c[k]+1);s+=tok(p,q,r,k,(an.u-.85)/.15)}
+   s+=bt(x+g.cw/2,H-g.bot+(sm?32:42),String(n),over?'#e03131':col,sm?22:32)}
+  $('board').innerHTML=clip(s)};
+ const report=()=>{const{n,b,c}=B1,k=c.findIndex(v=>v>=b);
+  if(k>=0){say(`<b>${n}개를 ${b}개씩 묶어 볼까요?</b><small>점선으로 표시된 칸에 ${b}개 이상이 있어요. <b>${b}개가 모이면 한 묶음으로 바꿔 왼쪽 칸</b>으로 보내요. '한 번 묶기'를 눌러 보세요.</small>`);fml(`<div>칸마다 남은 개수: ${c.slice().reverse().join(' | ')}</div>`);return}
+  const s=strD(c);B1.tried.add(b);
+  say(`<b>${n}개를 ${b}개씩 묶으면 ${s}${sb(b)}</b><small>더 묶을 수 없으면 칸마다 남은 개수를 왼쪽부터 읽어요. 각 칸에는 ${b===2?'0과 1만':`0부터 ${b-1}까지만`} 남아요. ${b}개가 되면 묶어서 왼쪽으로 보냈으니까요. ${B1.tried.size<2?'<b>다른 묶음 단위</b>로도 해 보세요.':''}</small>`,'ok');
+  fml(`<div>${n} = ${expand(c,b)} = <b>${s}</b>${sb(b)}</div><div class="mut">읽을 때는 ‘${b}진법으로 ${s.split('').join(' ')}’이라고 읽어요.</div>`);
+  if(B1.tried.size>=2)more('숫자 계수기 →',()=>location.hash='count')};
+ const once=async(fast)=>{if(B1.busy)return 0;const k=B1.c.findIndex(v=>v>=B1.b);if(k<0||k>=B1.c.length-1)return 0;B1.busy=1;
+  B1.an={k,u:0};await tween(fast?280:650,u=>{B1.an.u=ease(u);d()});B1.an=null;B1.c[k]-=B1.b;B1.c[k+1]++;B1.busy=0;beep(440+90*k);d();report();return 1};
+ $('b1').onclick=()=>{au();once()};
+ $('b2').onclick=async()=>{au();while(await once(1))await wait(60)};
+ $('n').oninput=e=>{run++;B1.n=+e.target.value;reset()};
+ wireSel('bs',b=>{run++;B1.b=b;reset()});
+ redraw=d;reset();
+ say(`<b>사탕을 몇 개씩 묶어 셀까요?</b><small>사탕 23개가 있어요. <b>10개씩</b> 묶어 봉지에 담고, 봉지가 10개 모이면 큰 상자에 담아요. '한 번 묶기'를 눌러 보세요.</small>`);
+}
+
+/* ---------- 2. 숫자 계수기 ---------- */
+let C2;
+function s2(){C2={b:10,v:0,K:4,an:null,busy:0,play:0,seen:new Set(),hexA:0};
+ page('자리마다 숫자 바퀴가 돌아가는 계수기 그림',`<div class="msg" id="msg" role="status"></div>${bsel('bs',[10,5,2,16],10)}<div class="row"><button id="p1" class="big">+1</button><button id="pa">자동으로 세기</button><button id="p0">0으로</button></div><div class="fml" id="fm"></div><button class="go" id="mo" hidden></button>${foot()}`);
+ $('rs').onclick=()=>{run++;s2()};
+ const d=()=>{const{b,v,K,an}=C2,a=digs(v,b,K),L=sm?10:30,gap=sm?6:14,ww=Math.min(sm?62:130,(W-2*L-gap*(K-1))/K),hh=Math.min(H*.46,ww*1.5),x0=W/2-(K*ww+(K-1)*gap)/2,y0=Math.max(sm?50:70,H/2-Math.min(H*.46,Math.min(sm?62:130,(W-2*(sm?10:30)-(sm?6:14)*(K-1))/K)*1.5)/2-20);let s='';
+  s+=bt(W/2,sm?24:32,`지금까지 센 개수: ${v}개`,'#343a40',sm?15:19);
+  for(let k=0;k<K;k++){const x=x0+(K-1-k)*(ww+gap),col=PC[k%8],dd=a[k],roll=an&&an.ch[k],u=roll?an.u:0,fs=ww*.62,cy=y0+hh/2+fs*.35,step=hh*.42;
+   s+=`<clipPath id="wc${k}"><rect x="${fx(x)}" y="${fx(y0)}" width="${fx(ww)}" height="${fx(hh)}" rx="12"/></clipPath>`;
+   s+=rr(x,y0,ww,hh,12,'#fff',col,3);
+   s+=`<g clip-path="url(#wc${k})"><rect x="${fx(x)}" y="${fx(y0)}" width="${fx(ww)}" height="${fx(hh*.22)}" fill="${col}" fill-opacity=".10"/><rect x="${fx(x)}" y="${fx(y0+hh*.78)}" width="${fx(ww)}" height="${fx(hh*.22)}" fill="${col}" fill-opacity=".10"/>`;
+   const from=roll?an.old[k]:dd;
+   for(const[dg,off,o]of[[(from-1+b)%b,-1,.25],[from,0,1],[(from+1)%b,1,.25],[(from+2)%b,2,.25]]){const yy=cy+(off-u)*step,op=off-u===0?1:Math.max(.12,.28-Math.abs(off-u)*.04);if(Math.abs(off-u)>1.6)continue;s+=bt(x+ww/2,yy-(Math.abs(off-u)<.5?0:(off-u)*fs*.12),DG[dg],Math.abs(off-u)<.5?col:'#ced4da',fs*(1-Math.min(1,Math.abs(off-u))*.5))}
+   s+='</g>';
+   s+=lbl(x+ww/2,y0+hh+(sm?20:26),'자리값','#6b7280','middle',sm?11:13)+bt(x+ww/2,y0+hh+(sm?38:50),pws(b,k),col,sm?14:18);
+   if(b===16&&dd>=10)s+=lbl(x+ww/2,y0-8,`= ${dd}`,col,'middle',sm?11:13)}
+  s+=lbl(W/2,H-(sm?12:16),b===16?'16진법 숫자: 0 1 2 3 4 5 6 7 8 9 A B C D E F':`${b}진법 숫자: ${[...Array(b).keys()].join(' ')}`,'#495057','middle',sm?11.5:14);
+  $('board').innerHTML=clip(s)};
+ const info=()=>{const{b,v,K}=C2,a=digs(v,b,K),s=strD(a);fml(`<div><b>${s}</b>${sb(b)} = ${expand(a,b)} = ${v}</div>`)};
+ const inc=async(fast)=>{if(C2.busy)return;const{b,v,K}=C2,old=digs(v,b,K),nv=(v+1)%(b**K),nw=digs(nv,b,K),ch=old.map((x,i)=>x!==nw[i]);C2.busy=1;
+  C2.an={old,ch,u:0};await tween(fast?150:320,u=>{C2.an.u=ease(u);d()});C2.an=null;C2.v=nv;C2.busy=0;d();info();
+  const nc=ch.filter(x=>x).length;
+  if(nc>1){beep(784);C2.seen.add(b);say(`<b>자리올림!</b><small>오른쪽 자리가 ${b===16?'F(15)':b-1} 다음에 <b>${b}</b>${josa(b,'이','가')} 될 차례지만, ${b}진법에는 ${b}${josa(b,'을','를')} 나타내는 한 자리 숫자가 없어요. 그래서 <b>0이 되고 왼쪽 자리로 1이 올라가요</b>. 사탕 ${b}개를 한 묶음으로 바꾼 것과 같아요.</small>`,'ok')}
+  else{beep(520);if(b===16&&nw[0]===10&&!C2.hexA){C2.hexA=1;say(`<b>10 다음은 A!</b><small>16진법은 한 자리에 0부터 15까지 써야 해요. 9 다음에는 숫자가 모자라서 <b>A(10), B(11), C(12), D(13), E(14), F(15)</b>를 빌려 써요.</small>`,'ok')}}
+  if(C2.seen.size>=2)more('자리의 값 →',()=>location.hash='place')};
+ $('p1').onclick=()=>{au();inc()};
+ $('p0').onclick=()=>{au();run++;C2.play=0;C2.busy=0;C2.an=null;C2.v=0;$('pa').textContent='자동으로 세기';d();info()};
+ $('pa').onclick=async()=>{au();C2.play=!C2.play;$('pa').textContent=C2.play?'멈추기':'자동으로 세기';const id=run;while(C2.play&&id===run){await inc(true);await wait(C2.b===10?180:330)}};
+ wireSel('bs',b=>{run++;C2.play=0;$('pa').textContent='자동으로 세기';C2.b=b;C2.K=b===2?6:4;C2.v=0;C2.busy=0;C2.an=null;C2.hexA=0;d();info();
+  say(`<b>${b}진법 계수기</b><small>${b}진법은 한 자리에 ${b===16?'0부터 F(15)':'0부터 '+(b-1)}까지만 써요. +1을 눌러 ${b===16?'F':b-1} 다음에 무슨 일이 일어나는지 보세요.</small>`)});
+ redraw=d;d();info();
+ say(`<b>숫자 바퀴를 돌려 볼까요?</b><small>+1을 누를 때마다 오른쪽 바퀴가 한 칸씩 돌아가요. 9 다음에는 어떻게 될까요? 5진법, 2진법으로 바꿔서도 세어 보세요.</small>`);
+}
+
+/* ---------- 3. 자리의 값 ---------- */
+let P3;
+const PR3=[[5,[3,4,2],73,['73','243','53','48'],'2 × 25 + 4 × 5 + 3 × 1을 계산해요.'],[2,[1,0,1,1],13,['13','11','1101','7'],'오른쪽부터 자리값이 1, 2, 4, 8이에요. 1이 있는 자리의 값만 더해요.'],[16,[10,2],42,['42','210','26','32'],'A는 10이에요. 2 × 16 + 10 × 1을 계산해요.']];
+function s3(){P3={b:2,dg:[1,1,0,1],taps:0,q:-1,show:1};
+ page('각 자리 숫자에 자리값을 곱해 더하는 과정을 보여 주는 그림',`<div class="msg" id="msg" role="status"></div><div id="selw">${bsel('bs',[2,5,10,16],2)}</div><div class="fml" id="fm"></div><div class="opt" id="op" role="group" aria-label="답 고르기" hidden></div><button class="go" id="mo" hidden></button>${foot()}`);
+ $('rs').onclick=()=>{run++;s3()};
+ const geo=()=>{const K=P3.dg.length,gap=sm?8:16,bw=Math.min(sm?62:96,(W-(sm?20:60)-gap*(K-1))/K),x0=W/2-(K*bw+(K-1)*gap)/2;return{K,gap,bw,x0,y0:sm?36:50,cx:k=>x0+(K-1-k)*(bw+gap)}};
+ const d=()=>{const{b,dg,q,show}=P3,g=geo();let s='',tot=0;
+  s+=bt(W/2,sm?22:30,q<0?'숫자 칸을 눌러 바꿔 보세요':`문제 ${q+1}: 이 수는 십진법으로 얼마일까요?`,'#495057',sm?13:16);
+  for(let k=0;k<g.K;k++){const x=g.cx(k),col=PC[k%8],v=dg[k]*b**k;tot+=v;
+   s+=rr(x,g.y0+10,g.bw,g.bw*1.05,14,'#fff',col,3)+bt(x+g.bw/2,g.y0+10+g.bw*.75,DG[dg[k]],col,g.bw*.66);
+   s+=lbl(x+g.bw/2,g.y0+g.bw*1.05+(sm?30:38),'× '+pws(b,k),col,'middle',sm?14:17);
+   if(show){s+=`<path d="M${fx(x+g.bw/2)} ${fx(g.y0+g.bw*1.05+(sm?38:48))}v${sm?14:20}" stroke="${col}" stroke-width="2" stroke-dasharray="3 3"/>`;s+=bt(x+g.bw/2,g.y0+g.bw*1.05+(sm?70:92),String(v),col,sm?17:23)}}
+  if(show)s+=bt(W/2,H-(sm?18:26),`${ssb(strD(dg),b)} = ${tot}`,'#343a40',sm?18:24);
+  else s+=bt(W/2,H-(sm?18:26),`${ssb(strD(dg),b)} = ?`,'#343a40',sm?18:24);
+  $('board').innerHTML=clip(s);
+  fml(show?`<div>${strD(dg)}${sb(b)} = ${expand(dg,b)} = <b>${tot}</b></div>`:`<div class="mut">각 자리 숫자 × 자리값을 모두 더해 보세요.</div>`)};
+ tap((x,y)=>{if(P3.q>=0)return;const g=geo();for(let k=0;k<g.K;k++){const X0=g.cx(k);if(x>=X0&&x<=X0+g.bw&&y>=g.y0+10&&y<=g.y0+10+g.bw*1.05){au();beep(560+40*k);P3.dg[k]=(P3.dg[k]+1)%P3.b;P3.taps++;d();
+   if(P3.taps===5)more('문제 풀기 →',()=>ask(0));return}}});
+ const ask=i=>{P3.q=i;const[b,dg,ans,op,hint]=PR3[i];P3.b=b;P3.dg=dg.slice();P3.show=0;$('selw').hidden=true;$('mo').hidden=true;d();
+  say(`<b>문제 ${i+1} / 3</b><small>${strD(dg)}${sb(b)}를 십진법으로 나타내면 얼마일까요?</small>`);
+  choose(op,hint,()=>{P3.show=1;d();say(`<b>맞아요! ${strD(dg)}${sb(b)} = ${ans}</b><small>각 자리 숫자에 자리값을 곱해 모두 더했어요.</small>`,'ok');
+   if(i<2)more('다음 문제 →',()=>ask(i+1));else{win();more('이진법 카드 →',()=>location.hash='card')}})};
+ wireSel('bs',b=>{P3.b=b;P3.dg=P3.dg.map(v=>Math.min(v,b-1));d();say(`<b>${b}진법의 자리값</b><small>오른쪽부터 1, ${b}, ${b*b}, ${b**3}이에요. 한 자리 왼쪽으로 갈 때마다 ${b}배가 돼요.</small>`)});
+ redraw=d;d();
+ say(`<b>자리마다 값이 달라요</b><small>십진법에서 오른쪽부터 일, 십, 백, 천의 자리인 것처럼, 2진법에서는 1, 2, 4, 8의 자리예요. 숫자 칸을 눌러 바꾸면서 십진법 값이 어떻게 변하는지 보세요.</small>`);
+}
+
+/* ---------- 4. 이진법 카드 ---------- */
+let K4;
+function s4(){const T=mix([3,6,9,10,11,13,14,19,21,22,25,26,27,29,30]).slice(0,4);K4={up:[0,0,0,0,0],T,ri:0,flip:-1,fu:0,ok:0,busy:0};
+ page('점이 16, 8, 4, 2, 1개 그려진 카드 다섯 장을 뒤집어 수를 만드는 그림',`<div class="msg" id="msg" role="status"></div><div class="row"><button id="k0">모두 뒤집어 두기</button></div><div class="fml" id="fm"></div><button class="go" id="mo" hidden></button>${foot()}`);
+ $('rs').onclick=()=>{run++;s4()};
+ const V=[16,8,4,2,1];
+ const geo=()=>{const gap=sm?6:14,cw=Math.min(sm?60:118,(W-(sm?14:50)-4*gap)/5),ch=Math.min(cw*1.45,H*.5),x0=W/2-(5*cw+4*gap)/2;return{gap,cw,ch,x0,y0:sm?56:76}};
+ const sum=()=>K4.up.reduce((s,u,i)=>s+u*V[i],0);
+ const d=()=>{const g=geo();let s='';const tg=K4.T[K4.ri];
+  s+=bt(W/2,sm?24:32,tg!=null?`만들 수: ${tg}`:'다 만들었어요!','#343a40',sm?18:24)+lbl(W/2,sm?42:56,`${Math.min(K4.ri,4)} / 4판`,'#6b7280','middle',sm?11:13);
+  for(let i=0;i<5;i++){let x=g.x0+i*(g.cw+g.gap),w=g.cw;const on=K4.up[i];let sc=1;if(K4.flip===i){sc=Math.abs(1-2*K4.fu)}
+   const cx=x+w/2,ww=w*sc,xx=cx-ww/2,showFront=K4.flip===i?(K4.fu<.5?!on:on):on;
+   if(showFront){s+=rr(xx,g.y0,ww,g.ch,10,'#fff','#343a40',2);if(sc>.3){const n=V[i],cols=n>=4?Math.min(4,Math.ceil(Math.sqrt(n))):n,rows=Math.ceil(n/cols),rd=Math.min(w/(cols*3.2),g.ch*.55/(rows*3.2));for(let j=0;j<n;j++){const c=j%cols,r=Math.floor(j/cols);s+=`<circle cx="${fx(cx+(c-(cols-1)/2)*rd*2.8*sc)}" cy="${fx(g.y0+g.ch*.38+(r-(rows-1)/2)*rd*2.8)}" r="${fx(rd)}" fill="#e8590c"/>`}
+     s+=bt(cx,g.y0+g.ch-(sm?9:14),String(n),'#343a40',sm?15:20)}}
+   else{s+=rr(xx,g.y0,ww,g.ch,10,'#1c3d6e','#0b2347',2);if(sc>.3)s+=`<path d="M${fx(cx-ww*.25)} ${fx(g.y0+g.ch*.3)}L${fx(cx+ww*.25)} ${fx(g.y0+g.ch*.7)}M${fx(cx+ww*.25)} ${fx(g.y0+g.ch*.3)}L${fx(cx-ww*.25)} ${fx(g.y0+g.ch*.7)}" stroke="#ffffff" stroke-opacity=".18" stroke-width="3"/>`}
+   s+=bt(cx,g.y0+g.ch+(sm?26:36),on?'1':'0',on?'#e8590c':'#adb5bd',sm?22:30)}
+  const sm0=sum();s+=bt(W/2,H-(sm?16:22),`${ssb(K4.up.join('').replace(/^0+(?=.)/,''),2)} = ${sm0}`,sm0===tg?'#2f9e44':'#343a40',sm?18:24);
+  $('board').innerHTML=clip(s);
+  const t=K4.up.map((u,i)=>u?V[i]:0).filter(x=>x);fml(`<div>${t.length?t.join(' + '):'0'} = <b>${sm0}</b> → ${K4.up.join('').replace(/^0+(?=.)/,'')}${sb(2)}</div><div class="mut">앞면(점이 보임) = 1, 뒷면 = 0</div>`)};
+ const check=async()=>{const tg=K4.T[K4.ri];if(tg==null||sum()!==tg)return;K4.busy=1;good();K4.ri++;
+  say(`<b>${tg} = ${K4.up.join('').replace(/^0+(?=.)/,'')}${sb(2)}</b><small>${K4.up.map((u,i)=>u?V[i]:0).filter(x=>x).join(' + ')} = ${tg}. 카드마다 쓰거나(1) 안 쓰거나(0) 둘 중 하나예요.</small>`,'ok');
+  await wait(1300);K4.busy=0;
+  if(K4.ri>=4){win();d();say(`<b>카드 다섯 장으로 0부터 31까지 모두 만들 수 있어요</b><small>카드의 점 수가 1, 2, 4, 8, 16으로 <b>두 배씩</b> 커지기 때문이에요. 컴퓨터도 전기가 흐르면 1, 안 흐르면 0으로 생각하며 이 방법으로 수를 나타내요.</small>`,'ok');more('16진법 색깔 →',()=>location.hash='color');return}
+  K4.up=[0,0,0,0,0];d();say(`<b>다음 수: ${K4.T[K4.ri]}</b><small>큰 카드부터 쓸지 말지 정해 보세요.</small>`)};
+ tap(async(x,y)=>{if(K4.busy||K4.flip>=0)return;const g=geo();for(let i=0;i<5;i++){const X0=g.x0+i*(g.cw+g.gap);if(x>=X0&&x<=X0+g.cw&&y>=g.y0&&y<=g.y0+g.ch+40){au();beep(K4.up[i]?440:660);K4.flip=i;K4.up[i]^=1;
+  await tween(260,u=>{K4.fu=u;d()});K4.flip=-1;d();check();return}}});
+ $('k0').onclick=()=>{au();if(K4.busy)return;K4.up=[0,0,0,0,0];d()};
+ redraw=d;d();
+ say(`<b>카드를 뒤집어 수를 만들어요</b><small>카드에는 점이 16, 8, 4, 2, 1개 있어요. 카드를 눌러 앞면(1)과 뒷면(0)을 바꾸고, 보이는 점의 수가 <b>${K4.T[0]}</b>이 되게 해 보세요.</small>`);
+}
+
+/* ---------- 5. 16진법 색깔 ---------- */
+let H5;
+function s5(){H5={c:[255,136,0],mv:0,asked:0};
+ const pre=[['빨강',[255,0,0]],['노랑',[255,255,0]],['하늘',[102,204,255]],['보라',[153,51,204]],['흰색',[255,255,255]],['검정',[0,0,0]]];
+ page('빨강, 초록, 파랑의 세기를 16진법 두 자리씩으로 나타낸 색깔 코드 그림',`<div class="msg" id="msg" role="status"></div>${slider('r','<span style="color:#e03131">빨강(R)</span>',0,255,1,255)}${slider('g','<span style="color:#2f9e44">초록(G)</span>',0,255,1,136)}${slider('bl','<span style="color:#1f6feb">파랑(B)</span>',0,255,1,0)}<div class="row pre">${pre.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('')}</div><div class="fml" id="fm"></div><div class="opt" id="op" role="group" aria-label="답 고르기" hidden></div><button class="go" id="mo" hidden></button>${foot()}`);
+ $('rs').onclick=()=>{run++;s5()};
+ const hx=v=>v.toString(16).toUpperCase().padStart(2,'0'),code=()=>'#'+H5.c.map(hx).join('');
+ const d=()=>{const c=H5.c,cd=code(),lum=(.299*c[0]+.587*c[1]+.114*c[2]);let s='';const CL=['#e03131','#2f9e44','#1f6feb'],NM=['R','G','B'];
+  const sw=sm?{x:12,y:12,w:W-24,h:H*.3}:{x:24,y:24,w:W*.36,h:H-48};
+  s+=rr(sw.x,sw.y,sw.w,sw.h,16,`rgb(${c.join(',')})`,'#343a40',2)+`<text x="${fx(sw.x+sw.w/2)}" y="${fx(sw.y+sw.h/2+(sm?8:12))}" font-size="${sm?22:30}" font-weight="800" text-anchor="middle" style="fill:${lum>150?'#212529':'#fff'};stroke:none">${cd}</text>`;
+  const rx=sm?12:sw.x+sw.w+28,ry=sm?sw.y+sw.h+16:34,rw=W-rx-(sm?12:24),rh=(H-ry-(sm?8:20))/3;
+  for(let i=0;i<3;i++){const v=c[i],y=ry+i*rh,b8=v.toString(2).padStart(8,'0'),hi=v>>4,lo=v&15,fs=sm?12:15;
+   s+=bt(rx,y+fs+2,`${NM[i]}  ${hx(v)}`,CL[i],sm?16:21,'start')+lbl(rx+(sm?74:100),y+fs+2,`= ${hi} × 16 + ${lo} = ${v}`,'#495057','start',fs);
+   const bx=rx,by=y+fs+(sm?10:14),cw2=Math.min((rw-10)/8,sm?28:34),bh=sm?20:26;
+   for(let j=0;j<8;j++){const xx=bx+j*cw2+(j>=4?8:0);s+=rr(xx,by,cw2-3,bh,5,b8[j]==='1'?CL[i]:'#f1f3f5','none')+`<text x="${fx(xx+(cw2-3)/2)}" y="${fx(by+bh*.7)}" font-size="${sm?11:14}" font-weight="700" text-anchor="middle" style="fill:${b8[j]==='1'?'#fff':'#868e96'};stroke:none">${b8[j]}</text>`}
+   const gx=[bx+2*cw2-1.5,bx+6*cw2+8-1.5];[hi,lo].forEach((h,k)=>{s+=lbl(gx[k],by+bh+(sm?13:17),`${DG[h]}`,CL[i],'middle',sm?12:15)})}
+  $('board').innerHTML=clip(s);
+  fml(`<div>16진법 숫자: 0 1 2 3 4 5 6 7 8 9 <b>A</b>(10) <b>B</b>(11) <b>C</b>(12) <b>D</b>(13) <b>E</b>(14) <b>F</b>(15)</div><div class="mut">2진법 네 자리(0000~1111)가 16진법 한 자리(0~F)와 꼭 맞아요. 그래서 컴퓨터는 긴 2진법을 16진법으로 줄여 써요.</div>`)};
+ const sync=()=>{['r','g','bl'].forEach((k,i)=>{$(k).value=H5.c[i];$(k+'v').textContent=H5.c[i]})};
+ const moved=()=>{H5.mv++;d();if(H5.mv===4&&!H5.asked){H5.asked=1;say(`<b>퀴즈: #00FF00은 어떤 색일까요?</b><small>두 자리씩 끊어 R, G, B로 읽어 보세요.</small>`);choose(['초록','빨강','파랑','검정'],'가운데 두 자리(G)가 FF, 곧 255로 가장 세고 R과 B는 00이에요.',()=>{H5.c=[0,255,0];sync();d();say(`<b>맞아요! #00FF00은 초록</b><small>R = 00(0), G = FF(255), B = 00(0)이에요. FF = 15 × 16 + 15 = 255는 두 자리 16진법으로 쓸 수 있는 가장 큰 수예요.</small>`,'ok');more('십진법을 바꾸기 →',()=>location.hash='conv')})}};
+ ['r','g','bl'].forEach((k,i)=>{$(k).oninput=e=>{H5.c[i]=+e.target.value;$(k+'v').textContent=H5.c[i];moved()}});
+ document.querySelector('.pre').onclick=e=>{const t=e.target.closest('button');if(!t)return;au();beep(600);H5.c=pre[+t.dataset.i][1].slice();sync();moved()};
+ redraw=d;sync();d();
+ say(`<b>화면의 색깔도 16진법으로 써요</b><small>웹 페이지의 색깔은 빨강(R), 초록(G), 파랑(B)의 세기 0~255를 <b>16진법 두 자리씩</b> 이어 써요. 막대를 움직이거나 색깔 버튼을 눌러 보세요.</small>`);
+}
+
+/* ---------- 6. 십진법을 바꾸기 ---------- */
+let V6;
+function s6(){V6={n:45,b:2,st:0,done:0,asked:0};
+ page('계속 나누어 나머지를 거꾸로 읽는 나눗셈 사다리 그림',`<div class="msg" id="msg" role="status"></div>${slider('n','바꿀 수(십진법)',1,255,1,45)}${bsel('bs',[2,5,16],2)}<div class="row"><button id="v1">한 번 나누기</button><button id="v2">끝까지 나누기</button></div><div class="fml" id="fm"></div><div class="opt" id="op" role="group" aria-label="답 고르기" hidden></div><button class="go" id="mo" hidden></button>${foot()}`);
+ $('rs').onclick=()=>{run++;s6()};
+ const steps=()=>{const{n,b}=V6,r=[];let q=n;while(q>=b){r.push([q,q%b]);q=Math.floor(q/b)}return{rows:r,last:q}};
+ const d=()=>{const{b,st}=V6,{rows,last}=steps(),N=rows.length,lh=Math.min(sm?34:54,(H-(sm?44:60))/(N+1.4)),fs=lh*.62,xd=W/2-(sm?60:100),xq=xd+(sm?16:22),xr=xd+(sm?96:150),y0=(sm?16:24)+lh;let s='';
+  for(let j=0;j<=Math.min(st,N);j++){const y=y0+j*lh;
+   if(j<N){const q=rows[j][0];s+=bt(xd,y,String(b),'#1f6feb',fs,'end')+`<path d="M${fx(xd+5)} ${fx(y+lh*.25)}q${fx(lh*.18)} ${fx(-lh*.42)} 0 ${fx(-lh*.88)}M${fx(xd+5)} ${fx(y+lh*.25)}H${fx(xd+(sm?84:128))}" stroke="#495057" stroke-width="2" fill="none"/>`+bt(xq,y,String(q),'#343a40',fs,'start')}
+   else s+=bt(xq,y,String(last),'#e8590c',fs,'start');
+   if(j>=1){const r=rows[j-1][1];s+=bt(xr,y,`… ${r}`,'#e8590c',fs*.95,'start')+(b===16&&r>=10?lbl(xr+fs*2.6,y,`(${DG[r]})`,'#e8590c','start',fs*.7):'')}}
+  if(st>=N&&N>0){const ytop=y0+lh-fs*.9,ybot=y0+N*lh,ax=xr+(sm?60:96)+(b===16?fs*1.6:0);s+=`<path d="M${fx(ax)} ${fx(ybot)}V${fx(ytop+8)}" stroke="#2f9e44" stroke-width="3"/><path d="M${fx(ax-7)} ${fx(ytop+10)}L${fx(ax)} ${fx(ytop-2)}L${fx(ax+7)} ${fx(ytop+10)}z" fill="#2f9e44"/>`+(sm?'':lbl(ax+12,(ytop+ybot)/2,'아래에서 위로 읽기','#2f9e44','start',13))}
+  if(st>=N)s+=bt(W/2,H-(sm?12:18),`${V6.n} = ${ssb(toB(V6.n,b),b)}`,'#2f9e44',sm?18:24);
+  $('board').innerHTML=clip(s)};
+ const report=()=>{const{n,b,st}=V6,{rows,last}=steps(),N=rows.length;
+  if(st<N){say(`<b>${n}을(를) ${b}진법으로 바꿔요</b><small>${b}로 계속 나누면서 <b>나머지</b>를 오른쪽에 적어요. 몫이 ${b}보다 작아지면 멈춰요.</small>`);fml(st?`<div>${rows.slice(0,st).map(([q,r])=>`${q} = ${b} × ${Math.floor(q/b)} + ${r}`).join('<br>')}</div>`:'');return}
+  const s=toB(n,b);say(`<b>${n} = ${s}${sb(b)}</b><small>마지막 몫 ${last}${N?'과 나머지들을 <b>아래에서 위로</b>':''} 읽었어요. 나머지는 낱개로 남은 수, 몫은 ${b}개씩 묶은 묶음의 수라서 아래에서 위로 갈수록 높은 자리가 돼요.</small>`,'ok');
+  fml(`<div>확인: ${s}${sb(b)} = ${expand(digs(n,b,s.length),b)} = <b>${n}</b></div>`);
+  if(!V6.asked){V6.asked=1;more('문제 하나 풀기 →',()=>{say(`<b>문제: 100을 5진법으로 나타내면?</b><small>5로 계속 나누어 나머지를 거꾸로 읽어 보세요.</small>`);$('mo').hidden=true;choose([`400${sb(5)}`,`1000${sb(5)}`,`204${sb(5)}`,`100${sb(5)}`],'100 ÷ 5 = 20 … 0, 20 ÷ 5 = 4 … 0이에요. 마지막 몫 4와 나머지를 아래에서 위로 읽어요.',()=>{win();say(`<b>맞아요! 100 = 400${sb(5)}</b><small>4 × 25 + 0 × 5 + 0 × 1 = 100이에요.</small>`,'ok');more('역사 속 진법 →',()=>location.hash='hist')})})}};
+ const once=async()=>{const N=steps().rows.length;if(V6.st>=N)return 0;V6.st++;beep(500+V6.st*40);d();report();await wait(380);return 1};
+ $('v1').onclick=()=>{au();once()};
+ $('v2').onclick=async()=>{au();const id=run;while(id===run&&await once());};
+ $('n').oninput=e=>{run++;V6.n=+e.target.value;$('nv').textContent=V6.n;V6.st=0;d();report()};
+ wireSel('bs',b=>{run++;V6.b=b;V6.st=0;d();report()});
+ $('nv').textContent=V6.n;redraw=d;d();report();
+}
+
+/* ---------- 7. 역사 속 진법 ---------- */
+let H7;
+const HI=[
+ ['바빌로니아 60진법','약 4000년 전 메소포타미아의 바빌로니아 사람들은 <b>60진법</b>을 썼어요. 쐐기 모양 두 가지(1과 10)만으로 59까지 쓰고, 60이 되면 왼쪽 자리로 올렸어요. 60은 1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60으로 나누어떨어져서 나누기에 편리해요. 지금도 <b>1시간 = 60분, 1분 = 60초</b>, 원 한 바퀴 360°에 흔적이 남아 있어요.','쐐기 1개(▼)는 1, 꺾쇠(◀)는 10이에요. 그림의 수는 1 × 60 + 12 = 72예요.'],
+ ['마야 20진법','중앙아메리카의 마야 사람들은 <b>20진법</b>을 썼어요. 점은 1, 막대는 5, 조개 모양은 0이에요. 자리를 아래에서 위로 쌓아 올렸고, 0을 나타내는 기호를 일찍부터 썼어요. 달력의 날짜를 셀 때는 셋째 자리를 400이 아니라 360(18 × 20)으로 쓰기도 했어요.','위 칸은 20의 자리, 아래 칸은 1의 자리예요. 그림의 수는 2 × 20 + 7 = 47이에요.'],
+ ['로마 숫자','로마 숫자는 I(1), V(5), X(10), L(50), C(100), D(500), M(1000)을 <b>더하거나 빼서</b> 나타내요. 5와 10 단위로 묶지만 자리의 값과 0이 없어서 큰 수를 계산하기가 불편했어요. 지금도 시계 문자판이나 책의 장 번호에서 볼 수 있어요.','작은 수가 큰 수 앞에 오면 빼요. IV = 5 − 1 = 4, IX = 10 − 1 = 9예요.'],
+ ['산가지(동아시아)','동아시아에서는 대나무 막대인 <b>산가지</b>를 늘어놓아 계산했어요. <b>십진법</b>이고, 자리마다 세로식과 가로식을 번갈아 놓아 이웃한 자리를 구분했어요. 빈칸은 0을 뜻해요. 조선의 수학자들도 산가지로 계산했어요.','일의 자리는 세로식, 십의 자리는 가로식, 백의 자리는 다시 세로식이에요. 6부터는 5를 뜻하는 막대 하나를 위에 놓아요. 그림의 수는 627이에요.'],
+ ['12진법','연필 한 다스는 12자루, 1년은 12달, 시계는 12시간이에요. 12는 2, 3, 4, 6으로 나누어떨어져서 물건을 똑같이 나누기 좋아요. 엄지로 나머지 네 손가락의 마디(손가락마다 3개)를 짚으면 한 손으로 12까지 셀 수 있어요.','네 손가락 × 마디 3개 = 12예요.'],
+ ['5씩 묶어 세기','개수를 셀 때 바를 정(正) 자를 한 획씩 긋거나, 막대 4개에 사선 하나를 그어 <b>5씩 묶어요</b>. 한 손의 손가락 5개와 같은 묶음이에요. 묶어서 세면 많은 수도 빠르고 정확하게 셀 수 있어요.','그림은 23 = 5 × 4 + 3이에요. 5진법으로 쓰면 43<sub class="bs">(5)</sub>이에요.'],
+ ['이진법과 컴퓨터','독일의 수학자 <b>라이프니츠</b>는 1703년 0과 1만 쓰는 이진법을 발표하고, 중국 『주역』의 괘(이어진 선과 끊어진 선)와 닮았다고 소개했어요. 오늘날 <b>컴퓨터</b>는 전기가 흐름(1)과 흐르지 않음(0)으로 모든 정보를 이진법으로 저장해요.','전구 8개로 01000001 = 64 + 1 = 65를 나타냈어요. 컴퓨터는 글자 A를 이 수(65)로 저장해요.']];
+function s7(){H7={k:0,seen:new Set([0])};
+ page('역사 속 여러 진법의 숫자 모양을 보여 주는 그림',`<div class="row hist" role="group" aria-label="진법 고르기">${HI.map((h,i)=>`<button data-i="${i}" class="${i?'':'on'}">${h[0]}</button>`).join('')}</div><div class="msg" id="msg" role="status"></div><div class="fml" id="fm"></div><button class="go" id="mo" hidden></button>${foot()}`);
+ $('rs').onclick=()=>{run++;s7()};
+ const nail=(x,y,s)=>`<path d="M${fx(x-s*.32)} ${fx(y)}L${fx(x+s*.32)} ${fx(y)}L${fx(x)} ${fx(y+s*.34)}Z" fill="#5c3d1e"/><path d="M${fx(x)} ${fx(y+s*.2)}V${fx(y+s*1.1)}" stroke="#5c3d1e" stroke-width="${fx(s*.12)}" stroke-linecap="round"/>`;
+ const corner=(x,y,s)=>`<path d="M${fx(x+s*.55)} ${fx(y)}L${fx(x-s*.05)} ${fx(y+s*.55)}L${fx(x+s*.55)} ${fx(y+s*1.1)}" fill="none" stroke="#5c3d1e" stroke-width="${fx(s*.12)}" stroke-linecap="round"/><path d="M${fx(x-s*.12)} ${fx(y+s*.55)}L${fx(x+s*.22)} ${fx(y+s*.33)}L${fx(x+s*.22)} ${fx(y+s*.77)}Z" fill="#5c3d1e"/>`;
+ const rod=(x,y,w,h)=>rr(x,y,w,h,Math.min(w,h)/2,'#c08a3e','#8a5a1f',1.2);
+ const dd=[
+  ()=>{const s=Math.min(W*.1,H*.15),cx=W/2,cy=H*.36;let o=rr(W*.08,H*.1,W*.84,H*.62,26,'#e3c79a','#b8925a',2);
+   o+=nail(cx-s*2.2,cy-s*.5,s);o+=corner(cx+s*.1,cy-s*.5,s)+nail(cx+s*1.2,cy-s*.5,s)+nail(cx+s*1.9,cy-s*.5,s);
+   o+=lbl(cx-s*2.2,cy+s*1.15,'1 × 60','#5c3d1e','middle',sm?13:17)+lbl(cx+s*1.05,cy+s*1.15,'12 × 1','#5c3d1e','middle',sm?13:17)+`<path d="M${fx(cx-s*.75)} ${fx(cy-s*.6)}v${fx(s*1.4)}" stroke="#b8925a" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+   o+=bt(W/2,H*.84,'= 72','#343a40',sm?22:30)+lbl(W/2,H*.95,'1시간 = 60분, 1분 = 60초, 원 한 바퀴 = 360°','#6b7280','middle',sm?11:14);return o},
+  ()=>{const u=sm?13:18,cx=W/2,y1=H*.22,y2=H*.55;let o=rr(W*.2,H*.08,W*.6,H*.76,20,'#e6efe2','#8fae86',2)+`<path d="M${fx(W*.22)} ${fx(H*.45)}H${fx(W*.78)}" stroke="#8fae86" stroke-dasharray="6 5" stroke-width="2"/>`;
+   const dot=(x,y)=>`<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(u*.5)}" fill="#2b4a26"/>`,bar=(y)=>rr(cx-u*3,y,u*6,u*.9,u*.45,'#2b4a26');
+   o+=dot(cx-u*.9,y1+u)+dot(cx+u*.9,y1+u);o+=dot(cx-u*.9,y2)+dot(cx+u*.9,y2)+bar(y2+u*1.1);
+   o+=lbl(W*.82,y1+u*1.3,'× 20','#2b4a26','start',sm?12:15)+lbl(W*.82,y2+u*1.2,'× 1','#2b4a26','start',sm?12:15);
+   o+=lbl(W*.18,y1+u*1.3,'2','#2b4a26','end',sm?14:18)+lbl(W*.18,y2+u*1.2,'7','#2b4a26','end',sm?14:18);
+   o+=bt(W/2,H*.95,'2 × 20 + 7 = 47','#343a40',sm?18:24);
+   const sx=W*.86,sy=H*.82;if(!sm)o+=`<ellipse cx="${fx(sx)}" cy="${fx(sy)}" rx="${u*1.2}" ry="${u*.65}" fill="#fff" stroke="#2b4a26" stroke-width="2"/><path d="M${fx(sx-u*.8)} ${fx(sy)}Q${fx(sx)} ${fx(sy-u*.5)} ${fx(sx+u*.8)} ${fx(sy)}" fill="none" stroke="#2b4a26" stroke-width="1.5"/>`+lbl(sx,sy+u*1.6,'0 (조개)','#2b4a26','middle',12);
+   return o},
+  ()=>{const S=[['I',1],['V',5],['X',10],['L',50],['C',100],['D',500],['M',1000]],n=S.length,gap=sm?4:10,w=Math.min(sm?42:76,(W-24-gap*(n-1))/n),x0=W/2-(n*w+(n-1)*gap)/2;let o='';
+   S.forEach(([c,v],i)=>{const x=x0+i*(w+gap);o+=rr(x,H*.1,w,w*1.15,10,'#fff8e6','#c9a227',2)+bt(x+w/2,H*.1+w*.68,c,'#7a5a00',w*.55,'middle',)+lbl(x+w/2,H*.1+w*1.15+(sm?15:20),String(v),'#495057','middle',sm?11:14)});
+   o+=bt(W/2,H*.66,'MMXXVI','#7a5a00',sm?28:42)+lbl(W/2,H*.78,'= 1000 + 1000 + 10 + 10 + 5 + 1','#495057','middle',sm?12:15)+bt(W/2,H*.92,'= 2026','#343a40',sm?18:24);return o},
+  ()=>{const u=Math.min(W,H)*.028,L=u*8,gap=u*3.2,y0=H*.18;let o='';const cx=[W/2-(L+gap),W/2,W/2+(L+gap)];
+   const tate=(x,d)=>{let s='';const v=d>=6?d-5:d,w=u*1.1,sp=u*1.7,tot=(v-1)*sp;if(d>=6)s+=rod(x-L*.45,y0,L*.9,w);for(let i=0;i<v;i++)s+=rod(x-tot/2+i*sp-w/2,y0+(d>=6?u*1.8:0),w,L*(d>=6?.85:1.05));return s};
+   const yoko=(x,d)=>{let s='';const v=d>=6?d-5:d,w=u*1.1,sp=u*1.7;if(d>=6)s+=rod(x-w/2,y0,w,L*.5);for(let i=0;i<v;i++)s+=rod(x-L*.45,y0+(d>=6?L*.6:L*.2)+i*sp,L*.9,w);return s};
+   o+=tate(cx[0],6)+yoko(cx[1],2)+tate(cx[2],7);
+   ['백의 자리','십의 자리','일의 자리'].forEach((t,i)=>o+=lbl(cx[i],H*.68,t,'#6b4a12','middle',sm?11.5:14)+lbl(cx[i],H*.68+(sm?16:20),i===1?'가로식':'세로식','#868e96','middle',sm?10.5:12)+bt(cx[i],H*.68+(sm?38:48),['6','2','7'][i],'#343a40',sm?18:24));
+   return o},
+  ()=>{const fw=Math.min(W*.09,64),fh=Math.min(H*.52,fw*3.7),gap=sm?10:16,x0=W/2-(4*fw+3*gap)/2,y0=H*.12;let o='';let n=1;
+   for(let f=0;f<4;f++){const x=x0+f*(fw+gap),hh=fh*(f===0||f===3?.86:1),yy=y0+(fh-hh);o+=rr(x,yy,fw,hh,fw/2,'#ffe3c7','#c9763a',2);
+    for(let j=0;j<3;j++){const sy=yy+hh-(j+1)*hh/3;if(j)o+=`<path d="M${fx(x+6)} ${fx(sy+hh/3)}H${fx(x+fw-6)}" stroke="#c9763a" stroke-width="1.5"/>`;o+=bt(x+fw/2,sy+hh/6+6,String(n++),'#8a4b14',sm?13:16)}}
+   o+=bt(W/2,y0+fh+(sm?34:44),'4 × 3 = 12','#343a40',sm?18:24)+lbl(W/2,y0+fh+(sm?56:72),'1년 = 12달 · 1다스 = 12개 · 시계 12시간','#6b7280','middle',sm?11:14);return o},
+  ()=>{const s=sm?26:38,y0=H*.2;let o='';const sh=(x)=>`<path d="M${fx(x)} ${fx(y0)}h${fx(s)}M${fx(x+s/2)} ${fx(y0)}v${fx(s)}M${fx(x+s/2)} ${fx(y0+s*.5)}h${fx(s*.4)}M${fx(x+s*.12)} ${fx(y0+s*.45)}v${fx(s*.55)}M${fx(x-s*.05)} ${fx(y0+s)}h${fx(s*1.1)}" stroke="#343a40" stroke-width="${sm?3:4}" stroke-linecap="round" fill="none"/>`;
+   const w5=s*1.5,x0=W/2-(4*w5+s*.9)/2;for(let i=0;i<4;i++)o+=sh(x0+i*w5);o+=`<path d="M${fx(x0+4*w5)} ${fx(y0)}h${fx(s*.8)}M${fx(x0+4*w5+s*.4)} ${fx(y0)}v${fx(s)}M${fx(x0+4*w5+s*.4)} ${fx(y0+s*.5)}h${fx(s*.35)}" stroke="#343a40" stroke-width="${sm?3:4}" stroke-linecap="round"/>`;
+   const y1=H*.52,t5=s*1.5,x1=W/2-(4*t5+s*.6)/2;let t='';for(let g=0;g<4;g++){const x=x1+g*t5;for(let j=0;j<4;j++)t+=`<path d="M${fx(x+j*s*.24)} ${fx(y1)}v${fx(s)}" stroke="#1f6feb" stroke-width="${sm?2.5:3.5}" stroke-linecap="round"/>`;t+=`<path d="M${fx(x-s*.12)} ${fx(y1+s*.8)}L${fx(x+s*.86)} ${fx(y1+s*.2)}" stroke="#1f6feb" stroke-width="${sm?2.5:3.5}" stroke-linecap="round"/>`}
+   for(let j=0;j<3;j++)t+=`<path d="M${fx(x1+4*t5+j*s*.24)} ${fx(y1)}v${fx(s)}" stroke="#1f6feb" stroke-width="${sm?2.5:3.5}" stroke-linecap="round"/>`;o+=t;
+   o+=bt(W/2,H*.9,'23 = 5 × 4 + 3','#343a40',sm?18:24);return o},
+  ()=>{const bits='01000001',n=8,gap=sm?4:10,w=Math.min(sm?36:64,(W-24-gap*7)/n),x0=W/2-(n*w+7*gap)/2,y0=H*.18;let o='';
+   for(let i=0;i<n;i++){const x=x0+i*(w+gap)+w/2,on=bits[i]==='1';o+=`<circle cx="${fx(x)}" cy="${fx(y0+w*.5)}" r="${fx(w*.42)}" fill="${on?'#ffd43b':'#e9ecef'}" stroke="${on?'#f08c00':'#adb5bd'}" stroke-width="2"/>`+(on?`<circle cx="${fx(x)}" cy="${fx(y0+w*.5)}" r="${fx(w*.62)}" fill="#ffd43b" fill-opacity=".25"/>`:'')+rr(x-w*.18,y0+w*.9,w*.36,w*.28,3,'#868e96')+bt(x,y0+w*1.6,bits[i],on?'#e8590c':'#adb5bd',sm?16:22)+lbl(x,y0+w*1.6+(sm?16:22),String(2**(7-i)),'#868e96','middle',sm?9.5:12)}
+   o+=bt(W/2,H*.72,'01000001'+'<tspan dy=".38em" font-size="58%">(2)</tspan><tspan dy="-.38em"> = 64 + 1 = 65</tspan>','#343a40',sm?16:22)+lbl(W/2,H*.86,'컴퓨터 안에서 글자 A = 65','#6b7280','middle',sm?12:15);return o}];
+ const d=()=>{$('board').innerHTML=clip(dd[H7.k]())};
+ const show=k=>{H7.k=k;H7.seen.add(k);[...document.querySelector('.hist').children].forEach((b,i)=>b.classList.toggle('on',i===k));d();say(`<b>${HI[k][0]}</b><small>${HI[k][1]}</small>`);fml(`<div class="mut">${HI[k][2]}</div>`);if(H7.seen.size>=3)more('확인 문제 →',()=>location.hash='quiz')};
+ document.querySelector('.hist').onclick=e=>{const t=e.target.closest('button');if(!t)return;au();beep(560);show(+t.dataset.i)};
+ redraw=d;show(0);
+}
+
+const Q=[
+ [`사탕 23개를 5개씩 묶어 세면 5진법으로 어떻게 나타낼까요?`,[`43${sb(5)}`,`23${sb(5)}`,`34${sb(5)}`,`113${sb(5)}`],'23 = 4 × 5 + 3이라 5개 묶음 4개와 낱개 3개예요.','5개 묶음이 몇 개, 남는 낱개가 몇 개인지 세어 보세요.'],
+ [`1011${sb(2)}을 십진법으로 나타내면?`,['11','13','1011','9'],'8 + 0 + 2 + 1 = 11이에요.','자리값은 오른쪽부터 1, 2, 4, 8이에요.'],
+ [`5진법에서 쓰는 숫자를 모두 고른 것은?`,['0, 1, 2, 3, 4','1, 2, 3, 4, 5','0, 1, 2, 3, 4, 5','0부터 9까지'],'5가 되면 묶어서 왼쪽 자리로 보내므로 한 자리에는 0부터 4까지만 와요.','5개가 모이면 어떻게 되는지 떠올려 보세요.'],
+ [`111${sb(2)}에 1을 더하면?`,[`1000${sb(2)}`,`112${sb(2)}`,`1110${sb(2)}`,`100${sb(2)}`],'오른쪽부터 차례로 자리올림이 일어나 1000이 돼요. 7 + 1 = 8이에요.','2진법에는 숫자 2가 없어요. 계수기의 자리올림을 떠올려 보세요.'],
+ [`16진법의 F는 십진법으로 얼마일까요?`,['15','16','6','14'],'A = 10, B = 11, C = 12, D = 13, E = 14, F = 15예요.','A가 10이에요.'],
+ [`2A${sb(16)}을 십진법으로 나타내면?`,['42','26','210','32'],'2 × 16 + 10 × 1 = 42예요.','A는 10이고, 둘째 자리의 자리값은 16이에요.'],
+ [`45를 2진법으로 나타내면?`,[`101101${sb(2)}`,`110101${sb(2)}`,`101011${sb(2)}`,`100101${sb(2)}`],'32 + 8 + 4 + 1 = 45예요. 2로 계속 나누어 나머지를 아래에서 위로 읽어도 돼요.','2로 계속 나누어 나머지를 거꾸로 읽어 보세요.'],
+ [`1시간 = 60분, 원 한 바퀴 = 360°에 흔적이 남아 있는 진법은?`,['바빌로니아의 60진법','마야의 20진법','로마 숫자','라이프니츠의 이진법'],'메소포타미아의 바빌로니아 사람들이 60진법을 썼어요.','60이라는 수에 주목해 보세요.'],
+ [`마야 숫자에서 막대 하나와 점 셋은 얼마일까요?`,['8','4','13','35'],'막대는 5, 점은 1이라 5 + 3 = 8이에요.','막대 하나는 5예요.']];
+
+let Z;
+const dots=()=>Q.map((_,i)=>Z.d[i]?`<i class="${Z.d[i]===2?'so':''}">★</i>`:'★').join('');
+function sq(){Z={i:0,d:[]};redraw=()=>{};ask()}
+function ask(){const[q,o,w,h]=Q[Z.i];let miss=0;$('main').innerHTML=`<div class="quiz"><div class="dots" role="img" aria-label="${Q.length}문제 중 ${Z.i+1}번째">${dots()}</div><div class="qq">${q}</div><div class="ans">${mix(o.map((_,i)=>i)).map(i=>`<button data-i="${i}">${o[i]}</button>`).join('')}</div><div class="msg" id="msg" role="status"><small>하나를 골라 보세요.</small></div><button class="go" id="nx" hidden>${Z.i<Q.length-1?'다음 문제':'결과 보기'}</button></div>`;
+ document.querySelector('.ans').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;au();if(+b.dataset.i){miss++;b.className='x';b.disabled=true;lose();return say(`<b>다시 생각해 봐요</b><small>${h}</small>`,'no')}b.className='o';document.querySelectorAll('.ans button').forEach(x=>x.disabled=true);good();Z.d.push(miss?2:1);document.querySelector('.dots').innerHTML=dots();say(`<b>맞아요!</b><small>${w}</small>`,'ok');$('nx').hidden=false;$('nx').focus({preventScroll:true})};
+ $('nx').onclick=()=>{if(++Z.i<Q.length)return ask();win();const g=Z.d.filter(x=>x===1).length;$('main').innerHTML=`<div class="fin"><div class="dots big">${dots()}</div><h2>${Q.length}문제 중 ${g}문제를 한 번에 맞혔어요!</h2><p>n진법은 n개씩 묶어 왼쪽 자리로 올리는 방법이에요. 각 자리에는 0부터 n−1까지의 숫자를 쓰고, 자리의 값은 오른쪽부터 1, n, n², n³, …이에요.</p><div class="row"><button class="go" id="a1">다시 풀기</button><button class="go b" id="a2">처음 화면으로</button></div></div>`;$('a1').onclick=sq;$('a2').onclick=()=>location.hash='bundle'}}
+
+const start=i=>{SMK.out(lv,redraw);lv=i;run++;nav();SMK.nav();scrollTo(0,0);const _k=SMK.in(i);if(_k){redraw=_k.r;size();redraw()}else [s1,s2,s3,s4,s5,s6,s7,sq][i]()},route=()=>start(Math.max(0,LV.findIndex(l=>'#'+l[0]===location.hash)));
+addEventListener('hashchange',route);addEventListener('resize',()=>{if($('board')){size();redraw()}});route();
+}
+</script>
+<script>
+
+(()=>{
+const sel='#rx';
+document.head.insertAdjacentHTML('beforeend',`<style>
+.fine{display:flex;align-items:center;gap:8px;min-width:0;width:100%}
+.fine>input[type=range]{flex:1 1 0;min-width:0;width:auto!important;margin:0}
+.fine>button.fb{flex:none;width:46px;min-width:46px;height:44px;min-height:44px;padding:0;margin:0;display:grid;place-items:center;border-radius:12px;border:1.5px solid currentColor;background:transparent;color:inherit;font:700 24px/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:none;opacity:.85}
+.fine>button.fb:active{background:color-mix(in srgb,currentColor 18%,transparent)}
+.fine>button.fb:disabled{opacity:.3;cursor:default}
+.ctl:has(>.fine){grid-template-columns:minmax(0,1fr) auto!important;gap:2px 10px!important}.ctl>.fine{grid-column:1/-1;grid-row:2}
+</style>`);
+function add(r){
+ if(r.dataset.fineOn)return;r.dataset.fineOn=1;
+ const box=document.createElement('span'),name=r.getAttribute('aria-label')||'값',mk=(t,d)=>{const b=document.createElement('button');b.type='button';b.className='fb';b.textContent=t;b.setAttribute('aria-label',`${name} ${d<0?'조금 줄이기':'조금 늘리기'}`);
+  const go=()=>{if(r.disabled)return false;const v=r.value;d<0?r.stepDown():r.stepUp();if(r.value===v)return false;r.dataset.fine=1;r.dispatchEvent(new Event('input',{bubbles:true}));delete r.dataset.fine;return true},done=()=>r.dispatchEvent(new Event('change',{bubbles:true}));
+  let t1=0,held=false;const stop=()=>{setTimeout(()=>held=false,60);if(!t1)return;clearTimeout(t1);t1=0;done()};
+  b.addEventListener('pointerdown',e=>{if(e.button)return;held=true;try{b.setPointerCapture(e.pointerId)}catch(_){}let w=420;go();const rep=()=>{if(!b.isConnected||!go())return stop();w=Math.max(45,w*.82);t1=setTimeout(rep,Math.min(w,160))};t1=setTimeout(rep,w)});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(k=>b.addEventListener(k,stop));
+  b.addEventListener('click',e=>{e.preventDefault();if(held){held=false;return}go();done()});
+  b.addEventListener('contextmenu',e=>e.preventDefault());return b};
+ box.className='fine';r.replaceWith(box);box.append(mk('−',-1),r,mk('+',1))}
+
+let hold=null;const send=r=>r.dispatchEvent(new Event('input',{bubbles:true}));
+for(const n of['input','change'])addEventListener(n,e=>{if(hold&&e.isTrusted&&e.target===hold.r)e.stopImmediatePropagation()},true);
+addEventListener('pointerdown',e=>{const r=e.target;if(e.pointerType==='touch'&&r.matches?.('.fine>input[type=range]'))hold={r,v:r.value,x:e.clientX,y:e.clientY}},true);
+addEventListener('pointermove',e=>{if(!hold||e.target!==hold.r)return;const x=Math.abs(e.clientX-hold.x),y=Math.abs(e.clientY-hold.y);if(x>8&&x>y){const r=hold.r;hold=null;send(r)}},true);
+addEventListener('pointerup',()=>{if(hold){const h=hold;hold=null;setTimeout(()=>{if(h.r.value!==h.v)send(h.r)})}},true);
+addEventListener('pointercancel',()=>{if(hold){const h=hold;h.r.value=h.v;setTimeout(()=>{h.r.value=h.v;if(hold===h)hold=null})}},true);
+const scan=()=>document.querySelectorAll(sel).forEach(add);scan();
+new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})
+})();
+</script>
+<footer id="sm-home-space" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 72px 14px 20px;font-size:15px;font-weight:700;line-height:1.4;text-align:center"><style>#sm-home-space>.sm-c{text-align:left}#sm-home-space>.sm-upd{text-align:right;font-style:italic;font-weight:500;font-size:13px;opacity:.72;white-space:nowrap}</style><span class="sm-c">© 2026 springmk</span><i class="sm-upd">updated 2026-12-29</i></footer>
+<a id="sm-home" href="https://springmk.net" aria-label="springmk 대문으로 가기" title="대문으로">
+<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
+</a>
+<style>
+#sm-home{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:2147483000;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#fffdf7;color:#1d2a22;border:1.5px solid rgb(29 42 34/.18);box-shadow:0 4px 14px -4px rgb(0 0 0/.35);text-decoration:none;transition:transform .15s,background .15s}
+#sm-home:hover{transform:scale(1.08);background:#2f7d4f;color:#fff}
+#sm-home:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+@media print{#sm-home{display:none}}
+@media (prefers-reduced-motion:reduce){#sm-home{transition:none}}
+</style>
+<style>@media(max-width:800px){body{position:relative}#sm-home{position:absolute!important}}</style>
+</body>
+</html>
