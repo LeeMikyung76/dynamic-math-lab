@@ -186,9 +186,9 @@ function s1(){A1={a:2,b:8,mv:0,asked:0,eq:0};
   const y2=y0+bh*2+(sm?44:62),sc=Math.min((H-y2-(sm?78:96))/Math.max(a,b,G),(W*.45)/(a+G+1));
   s+=lbl(L,y2,'② 곱을 지키는 평균: a × b = g × g',C.g,'start');
   const ry=y2+10;s+=`<rect x="${fx(L)}" y="${fx(ry)}" width="${fx(a*sc)}" height="${fx(b*sc)}" fill="${CA}" fill-opacity=".18" stroke="${CA}" stroke-width="2"/>`+lbl(L,ry+b*sc+16,`a × b = ${n2(a*b)}`,CA,'start');
-  const qx=L+a*sc+(sm?14:28);s+=`<rect x="${fx(qx)}" y="${fx(ry)}" width="${fx(G*sc)}" height="${fx(G*sc)}" fill="${CGM}" fill-opacity=".18" stroke="${CGM}" stroke-width="2"/>`+lbl(qx+G*sc/2,ry+G*sc+16,`한 변 √(ab) = ${n2(G)}`,CGM);
+  const qx=L+a*sc+(sm?14:28);s+=`<rect x="${fx(qx)}" y="${fx(ry)}" width="${fx(G*sc)}" height="${fx(G*sc)}" fill="${CGM}" fill-opacity=".18" stroke="${CGM}" stroke-width="2"/>`+(G*sc>(sm?110:140)?lbl(qx+G*sc/2,ry+G*sc+16,`한 변 √(ab) = ${n2(G)}`,CGM):lbl(qx,ry+G*sc+16,`한 변 √(ab) = ${n2(G)}`,CGM,'start'));
   /* (3) 속력: 왕복 */
-  const tx3=qx+G*sc+(sm?12:30);if(!sm&&W-tx3>200){s+=lbl(tx3,y2,'③ 왕복 평균 속력: 같은 길을 왕복',C.g,'start');s+=lbl(tx3,y2+(sm?24:30),`갈 때 시속 ${n2(a)}`,CA,'start')+lbl(tx3,y2+(sm?44:54),`올 때 시속 ${n2(b)}`,CB,'start')+lbl(tx3,y2+(sm?66:80),`평균 시속 ${n2(Hm)}`,CHM,'start',sm?13:16)}
+  const tx3=Math.max(qx+G*sc+(sm?12:30),qx+(sm?110:150),L+(sm?250:290));if(!sm&&W-tx3>200){s+=lbl(tx3,y2,'③ 왕복 평균 속력: 같은 길을 왕복',C.g,'start');s+=lbl(tx3,y2+(sm?24:30),`갈 때 시속 ${n2(a)}`,CA,'start')+lbl(tx3,y2+(sm?44:54),`올 때 시속 ${n2(b)}`,CB,'start')+lbl(tx3,y2+(sm?66:80),`평균 시속 ${n2(Hm)}`,CHM,'start',sm?13:16)}
   /* 수직선 */
   const yl=H-(sm?34:42),mx=Math.max(a,b),X0=L+6,X1=R-6,Xp=v=>X0+(X1-X0)*v/mx;s+=`<path d="M${fx(X0)} ${fx(yl)}H${fx(X1)}" stroke="#8796ab" stroke-width="2"/>`;
   for(const[v,c,t,up]of[[a,CA,'a',0],[b,CB,'b',0],[A,CAM,'산술',1],[G,CGM,'기하',1],[Hm,CHM,'조화',1]]){const x=Xp(v);s+=`<circle cx="${fx(x)}" cy="${fx(yl)}" r="${up?6:5}" fill="${c}" stroke="#fff" stroke-width="1.5"/>`+lbl(x,up?yl-11:yl+19,t,c,'middle',sm?11:13)}
@@ -362,7 +362,7 @@ addEventListener('hashchange',route);addEventListener('resize',()=>{if($('board'
 }
 </script>
 
-<footer id="sm-home-space" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 72px 14px 20px;font-size:15px;font-weight:700;line-height:1.4;text-align:center"><style>#sm-home-space>.sm-c{text-align:left}#sm-home-space>.sm-upd{text-align:right;font-style:italic;font-weight:500;font-size:13px;opacity:.72;white-space:nowrap}</style><span class="sm-c">© 2026 springmk</span><i class="sm-upd">updated 2026-12-26</i></footer>
+<footer id="sm-home-space" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 72px 14px 20px;font-size:15px;font-weight:700;line-height:1.4;text-align:center"><style>#sm-home-space>.sm-c{text-align:left}#sm-home-space>.sm-upd{text-align:right;font-style:italic;font-weight:500;font-size:13px;opacity:.72;white-space:nowrap}</style><span class="sm-c">© 2026 springmk</span><i class="sm-upd">updated 2026-12-29</i></footer>
 <a id="sm-home" href="https://springmk.net" aria-label="springmk 대문으로 가기" title="대문으로">
 <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
 </a>
