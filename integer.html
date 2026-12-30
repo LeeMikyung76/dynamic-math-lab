@@ -164,7 +164,7 @@ function pouch(sp,cy,nc){const cx=W/2,hw=nc*sp/2+sp*.7,bw=hw,nw=hw*.6,yN=cy-sp*2
 function drawE(extra=''){const{r,sp,cy}=geo();let s=`<defs><radialGradient id="gw" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffa8a8"/><stop offset=".55" stop-color="#e03131"/><stop offset="1" stop-color="#9b1414"/></radialGradient><radialGradient id="gb" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#a5d8ff"/><stop offset=".55" stop-color="#1c7ed6"/><stop offset="1" stop-color="#0b3f78"/></radialGradient></defs>`;
  s+=pouch(sp,cy,geo().cols);
  const lw=sm?10:14;s+=tx(sm?8:14,sm?18:26,`빨간 돌 ${cnt(1)}개`,{s:sm?13:16,c:'#c92a2a',a:'start'})+tx(sm?8:14,sm?36:50,`파란 돌 ${cnt(-1)}개`,{s:sm?13:16,c:'#1864ab',a:'start'});
- s+=tx(W-(sm?10:16),sm?30:40,`= ${fmt(val())}`,{s:sm?22:30,c:'#3b2a10',a:'end'});
+ s+=tx(W-(sm?10:16),sm?30:40,BD.hide?'= ?':`= ${fmt(val())}`,{s:sm?22:30,c:'#3b2a10',a:'end'});
  for(const a of BD.st)if(a.mate!=null&&!a.gone&&a.c>0){const b=BD.st.find(x=>x.id===a.mate);if(b&&!b.gone)s+=`<path d="M${fx(a.x)} ${fx(a.y)}L${fx(b.x)} ${fx(b.y)}" stroke="${a.link?'#e03131':'#2f9e44'}" stroke-width="${a.link?4:3}" stroke-dasharray="${a.link?'':'5 4'}" stroke-linecap="round" opacity="${Math.min(a.o,b.o)}"/>`}
  for(const a of BD.st){if(a.o<=0.01)continue;const R=r*a.sc;s+=`<g transform="translate(${fx(a.x)} ${fx(a.y)})" opacity="${a.o.toFixed(2)}"><ellipse cx="${fx(R*.12)}" cy="${fx(R*.18)}" rx="${fx(R)}" ry="${fx(R*.95)}" fill="#000" opacity=".22"/><circle r="${fx(R)}" fill="url(#${a.c>0?'gw':'gb'})" stroke="${a.c>0?'#8f1010':'#0a3566'}" stroke-width="1"/>${R>8?`<path d="M${fx(-R*.32)} 0H${fx(R*.32)}${a.c>0?`M0 ${fx(-R*.32)}V${fx(R*.32)}`:''}" stroke="#fff" stroke-opacity=".9" stroke-width="${fx(Math.max(1.5,R*.11))}" stroke-linecap="round"/>`:''}</g>`}
  $('board').innerHTML=clip(s+extra);if($('eq'))$('eq').innerHTML=BD.eq}
@@ -179,7 +179,7 @@ async function pairOff(){const my=run,ws=BD.st.filter(s=>s.c>0),bs=BD.st.filter(
  for(let i=0;i<k;i++){ws[i].mate=bs[i].id;bs[i].mate=ws[i].id;ws[i].link=bs[i].link=1}drawE();beep(560);await slp(750);if(my!==run)return k;
  const P=[...ws.slice(0,k),...bs.slice(0,k)];await tween(still?1:520,u=>{if(my!==run)return;for(const s of P){s.o=1-u;s.sc=1-u*.6}drawE()});
  BD.st=BD.st.filter(s=>!P.includes(s));relayout();beep(780);await move(450);return k}
-function clearE(){BD.st=[];BD.eq='';BD.sp=0;BD.cols=0;BD.sp=0;BD.cols=0;drawE()}
+function clearE(){BD.st=[];BD.eq='';BD.hide=false;BD.sp=0;BD.cols=0;BD.sp=0;BD.cols=0;drawE()}
 const fit=()=>{relayout();BD.sp=BD.tsp;BD.st.forEach(s=>{s.x=s.tx;s.y=s.ty});drawE()};
 /* 재생 버튼을 바둑판 오른쪽 아래로 */
 const ovl=()=>{const b=$('nx'),w=$('board').parentElement;w.style.position='relative';w.appendChild(b);b.classList.add('ovl')};
@@ -200,13 +200,13 @@ function plan(a,op,b){const S=[],ca=sg(a),na=Math.abs(a),cb=sg(b),nb=Math.abs(b)
  return S}
 const optsFor=(a,op,b,res)=>{const c=[res,-res,op==='+'?a-b:a+b,Math.abs(a)+Math.abs(b),res+(res>=0?2:-2)].map(v=>v===0?0:v);const u=[];for(const v of c)if(!u.includes(v))u.push(v);return u.slice(0,4).map(fmt)};
 /* 플레이어: 다음 버튼으로 한 단계씩, auto면 저절로 */
-function player(a,op,b,{onDone,auto=false,ask=true}={}){const S=plan(a,op,b),my=run;let i=0;clearE();BD.eq='';drawE();
+function player(a,op,b,{onDone,auto=false,ask=true}={}){const S=plan(a,op,b),my=run;let i=0;clearE();BD.eq='';BD.hide=true;drawE();
  const nx=async()=>{if(my!==run||BD.busy)return;const s=S[i++];if(!s)return;BD.busy=true;$('nx').disabled=true;
   if(s.ask){if(!ask||auto){BD.busy=false;return nx()}
    say(`<b>${s.t}</b><small>빨간 돌 ${cnt(1)}개, 파란 돌 ${cnt(-1)}개가 남았어요.</small>`);$('nx').hidden=true;
    choose(optsFor(a,op,b,s.res),'빨간 돌과 파란 돌을 한 쌍씩 지워 보세요. 더 많은 쪽이 남아요.',()=>{good();$('nx').hidden=false;BD.busy=false;nx()});return}
-  if(s.fin){BD.eq=s.eq;drawE();const w=cnt(1),k=cnt(-1);say(`<b>${BD.eq.replace(/<[^>]+>/g,'')}</b><small>${s.res?`${col(sg(s.res))} 돌 ${Math.abs(s.res)}개가 남았으니 답은 ${fmt(s.res)}예요.`:'돌이 하나도 남지 않았으니 답은 0이에요.'}${S.paired?` (짝 지어 없앤 0쌍: ${S.paired}쌍)`:''}</small>`,'ok');win();BD.busy=false;$('nx').hidden=true;onDone&&onDone(s.res);return}
-  if(s.eq)BD.eq=s.eq;if(s.t)say(`<b>${i}단계</b><small>${s.t}</small>`);await s.f();if(my!==run)return;BD.busy=false;$('nx').disabled=false;$('nx').textContent=S[i]&&S[i].fin?'결과 보기 ▶':'다음 ▶';
+  if(s.fin){BD.eq=s.eq;BD.hide=false;drawE();const w=cnt(1),k=cnt(-1);say(`<b>${BD.eq.replace(/<[^>]+>/g,'')}</b><small>${s.res?`${col(sg(s.res))} 돌 ${Math.abs(s.res)}개가 남았으니 답은 ${fmt(s.res)}${josa(Math.abs(s.res),'이에요','예요')}.`:'돌이 하나도 남지 않았으니 답은 0이에요.'}${S.paired?` (짝 지어 없앤 0쌍: ${S.paired}쌍)`:''}</small>`,'ok');win();BD.busy=false;$('nx').hidden=true;onDone&&onDone(s.res);return}
+  if(s.eq)BD.eq=s.eq;if(s.t)say(`<b>${i}단계</b><small>${s.t}</small>`);await s.f();if(my!==run)return;if(S[i]&&S[i].fin){$('nx').hidden=true;BD.busy=false;await slp(still?0:500);if(my===run)nx();return}BD.busy=false;$('nx').disabled=false;$('nx').textContent='다음 ▶';
   if(auto){await slp(s.pair?1400:900);if(my===run)nx()}};
  $('nx').hidden=false;$('nx').disabled=false;$('nx').textContent='시작 ▶';$('nx').onclick=()=>{au();nx()};
  if(auto)nx();return nx}
@@ -217,7 +217,7 @@ let A1;
 const T1=[{g:3,t:'<b>+3</b>을 만들어 보세요',ok:()=>val()===3,h:'빨간 돌 하나가 +1이에요.'},{g:-4,t:'<b>−4</b>를 만들어 보세요',ok:()=>val()===-4,h:'파란 돌 하나가 −1이에요.'},
  {g:3,t:'이번엔 <b>돌 7개</b>를 써서 <b>+3</b>을 만들어 보세요',ok:()=>val()===3&&BD.st.length===7,h:'빨간 돌만으로는 7개가 안 돼요. 파란 돌도 섞어 보세요. 빨간 돌 한 개와 파란 돌 한 개는 서로 지워져요.'},
  {g:0,t:'돌을 <b>4개 이상</b> 써서 <b>0</b>을 만들어 보세요',ok:()=>val()===0&&BD.st.length>=4,h:'빨간 돌과 파란 돌의 개수가 같으면 어떻게 될까요?'}];
-function s1(){A1={k:0,done:0};BD.st=[];BD.eq='';BD.sp=0;BD.cols=0;
+function s1(){A1={k:0,done:0};BD.st=[];BD.eq='';BD.hide=false;BD.sp=0;BD.cols=0;
  page('빨간 바둑돌과 파란 바둑돌로 정수를 나타내는 바둑판',`<div class="msg" id="msg" role="status"></div><div class="tool"><button class="wh" id="aw">● 빨간 돌 넣기 (+1)</button><button class="bk" id="ab">● 파란 돌 넣기 (−1)</button><button id="pr">짝 지어 없애기</button><button id="cl">모두 비우기</button></div><div class="opt" id="op" role="group" aria-label="답 고르기" hidden></div><button class="go" id="mo" hidden></button>${foot()}`);
  $('rs').onclick=()=>{run++;s1()};
  const task=()=>{const T=T1[A1.k];say(`<b>문제 ${A1.k+1}/${T1.length}. ${T.t}</b><small>버튼으로 돌을 넣어 보세요. 바둑판에 지금 나타내는 수가 보여요.</small>`)};
@@ -239,33 +239,32 @@ const PS=[[5,'−',2],[-5,'−',-3],[3,'−',-2],[-2,'−',3],[2,'−',5],[-4,'�
 function stepOps(P,nextH,nextL,intro,sumUp){let B={done:new Set(),cur:-1,fin:0};
  page('바둑돌을 넣고 꺼내며 정수를 계산하는 바둑판',`<div class="msg" id="msg" role="status"></div><div class="eq" id="eq"></div>${chips('ch',P)}<button class="go" id="nx" hidden>시작 ▶</button><div class="opt" id="op" role="group" aria-label="답 고르기" hidden></div><button class="go" id="mo" hidden></button>${foot()}`);ovl();
  const pickP=i=>{B.cur=i;document.querySelectorAll('#ch button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));$('op').hidden=true;$('mo').hidden=true;const[a,o,b]=P[i];
-  player(a,o==='+'?'+':'−',b,{onDone:()=>{B.done.add(i);document.querySelector(`#ch button[data-i="${i}"]`).classList.add('ok');if(B.done.size>=3&&!B.fin){B.fin=1;setTimeout(()=>{say(sumUp,'ok');good();more(nextL,()=>location.hash=nextH)},1800)}else if(B.fin)more(nextL,()=>location.hash=nextH)}});
+  player(a,o==='+'?'+':'−',b,{onDone:()=>{B.done.add(i);document.querySelector(`#ch button[data-i="${i}"]`).classList.add('ok');if(B.done.size>=P.length&&!B.fin){B.fin=1;setTimeout(()=>{say(sumUp,'ok');good();more(nextL,()=>location.hash=nextH)},1800)}else if(B.fin)more(nextL,()=>location.hash=nextH)}});
   say(`<b>${pf(a)} ${o} ${pf(b)}</b><small>'시작 ▶'을 눌러 바둑돌로 계산해 봐요.</small>`)};
  $('ch').onclick=e=>{const b=e.target.closest('button');if(!b||BD.busy)return;au();run++;const r=run;$('rs').onclick=()=>{run++;stepOps(P,nextH,nextL,intro,sumUp)};pickP(+b.dataset.i)};
  $('rs').onclick=()=>{run++;stepOps(P,nextH,nextL,intro,sumUp)};
- redraw=fit;BD.st=[];BD.eq='';BD.sp=0;BD.cols=0;BD.busy=false;drawE();pickP(0);say(intro)}
-function s2(){stepOps(PA,'sub','뺄셈 →',`<b>더하기는 돌을 넣는 거예요</b><small>문제를 하나 고르고 '시작 ▶'을 눌러요. 먼저 앞의 수만큼 돌을 놓고, 더하는 수만큼 돌을 넣은 뒤, 빨간 돌과 파란 돌을 짝 지어 없애요. 문제를 <b>3개 이상</b> 풀어 보세요.</small>`,
+ redraw=fit;BD.st=[];BD.eq='';BD.hide=false;BD.sp=0;BD.cols=0;BD.busy=false;drawE();pickP(0);say(intro)}
+function s2(){stepOps(PA,'sub','뺄셈 →',`<b>더하기는 돌을 넣는 거예요</b><small>문제를 하나 고르고 '시작 ▶'을 눌러요. 먼저 앞의 수만큼 돌을 놓고, 더하는 수만큼 돌을 넣은 뒤, 빨간 돌과 파란 돌을 짝 지어 없애요. 문제 6개를 <b>모두</b> 풀면 다음 단계로 넘어갈 수 있어요.</small>`,
  `<b>덧셈의 규칙이 보이나요?</b><small><b>부호가 같으면</b> 같은 색 돌이 쌓이기만 하니 개수를 더하고 그 부호를 붙여요. 예: (−3) + (−2) = −5<br><b>부호가 다르면</b> 0쌍이 지워지고 더 많은 색이 남으니, 개수의 차에 더 많은 쪽의 부호를 붙여요. 예: (+5) + (−3) = +2</small>`)}
 
 /* ---------- 3. 뺄셈 ---------- */
-function s3(){stepOps(PS,'rule','빼기를 더하기로 →',`<b>빼기는 돌을 꺼내는 거예요</b><small>(+5) − (+2)는 빨간 돌 5개에서 2개를 꺼내면 돼요. 그런데 (+3) − (−2)는 빨간 돌만 있는데 파란 돌을 꺼내야 해요! 이럴 때는 <b>0쌍</b>을 넣어 꺼낼 돌을 만들어요. 문제를 <b>3개 이상</b> 풀어 보세요. 아래쪽 문제들을 꼭 해 보세요.</small>`,
+function s3(){stepOps(PS,'rule','빼기를 더하기로 →',`<b>빼기는 돌을 꺼내는 거예요</b><small>(+5) − (+2)는 빨간 돌 5개에서 2개를 꺼내면 돼요. 그런데 (+3) − (−2)는 빨간 돌만 있는데 파란 돌을 꺼내야 해요! 이럴 때는 <b>0쌍</b>을 넣어 꺼낼 돌을 만들어요. 문제 6개를 <b>모두</b> 풀면 다음 단계로 넘어갈 수 있어요.</small>`,
  `<b>모자란 돌은 0쌍으로 만들어요</b><small>꺼낼 색의 돌이 모자라면, 빨간 돌과 파란 돌을 한 쌍씩 넣어요. 0쌍은 수를 바꾸지 않으니 마음껏 넣어도 돼요. 그 다음 필요한 돌을 꺼내면, 남은 쪽 색 돌이 그만큼 <b>늘어나</b> 있어요. 그래서 (+3) − (−2) = +5처럼 빼기를 했는데 수가 커지기도 해요.</small>`)}
 
 /* ---------- 4. 빼기를 더하기로 ---------- */
 const PR=[[3,-2],[-2,3],[-4,-6],[5,2]];
 let D4;
-function s4(){D4={seen:new Set(),asked:0};BD.st=[];BD.eq='';BD.sp=0;BD.cols=0;BD.busy=false;
+function s4(){D4={seen:new Set(),asked:0};BD.st=[];BD.eq='';BD.hide=false;BD.sp=0;BD.cols=0;BD.busy=false;
  page('뺄셈과 그 결과가 같은 덧셈을 바둑돌로 비교하는 바둑판',`<div class="msg" id="msg" role="status"></div><div class="eq" id="eq"></div><div class="chips" id="ch" role="group" aria-label="문제 고르기">${PR.map((p,i)=>`<button data-i="${i}">${pf(p[0])} − ${pf(p[1])}</button>`).join('')}</div><div class="fml" id="cmp"></div><button class="go" id="nx" hidden></button><div class="opt" id="op" role="group" aria-label="답 고르기" hidden></div><button class="go" id="mo" hidden></button>${foot()}`);ovl();
  $('rs').onclick=()=>{run++;s4()};
  const show=async i=>{run++;const my=run,[a,b]=PR[i];document.querySelectorAll('#ch button').forEach(x=>x.classList.toggle('on',+x.dataset.i===i));$('op').hidden=true;
-  $('cmp').innerHTML=`<div>${pf(a)} − ${pf(b)} = <b>?</b></div>`;say(`<b>${pf(a)} − ${pf(b)}를 바둑돌로 계산해요</b><small>저절로 진행돼요. 잘 지켜보세요.</small>`);
-  await new Promise(res=>player(a,'−',b,{auto:true,onDone:res}));if(my!==run)return;await slp(900);if(my!==run)return;
-  $('cmp').innerHTML=`<div>${pf(a)} − ${pf(b)} = <b class="r">${fmt(a-b)}</b></div><div>${pf(a)} + ${pf(-b)} = <b>?</b></div>`;say(`<b>이번엔 ${pf(a)} + ${pf(-b)}</b><small>빼는 수 ${pf(b)}의 부호를 바꿔 더해 볼게요.</small>`);
-  await new Promise(res=>player(a,'+',-b,{auto:true,onDone:res}));if(my!==run)return;
+  $('cmp').innerHTML=`<div>${pf(a)} − ${pf(b)} = <b>?</b></div>`;$('mo').hidden=true;await new Promise(res=>{player(a,'−',b,{ask:false,onDone:res});say(`<b>${pf(a)} − ${pf(b)}를 바둑돌로 계산해요</b><small>'시작 ▶'과 '다음 ▶'을 눌러 한 단계씩 진행해요.</small>`)});if(my!==run)return;
+  await new Promise(res=>{const n=$('nx');n.hidden=false;n.disabled=false;n.textContent=`이번엔 ${pf(a)} + ${pf(-b)} ▶`;n.onclick=()=>{au();res()}});if(my!==run)return;
+  $('cmp').innerHTML=`<div>${pf(a)} − ${pf(b)} = <b class="r">${fmt(a-b)}</b></div><div>${pf(a)} + ${pf(-b)} = <b>?</b></div>`;await new Promise(res=>{player(a,'+',-b,{ask:false,onDone:res});say(`<b>이번엔 ${pf(a)} + ${pf(-b)}</b><small>빼는 수 ${pf(b)}의 부호를 바꿔 더해 볼게요. '시작 ▶'을 눌러요.</small>`)});if(my!==run)return;
   $('cmp').innerHTML=`<div>${pf(a)} − ${pf(b)} = <b class="r">${fmt(a-b)}</b></div><div>${pf(a)} + ${pf(-b)} = <b class="r">${fmt(a-b)}</b></div>`;D4.seen.add(i);document.querySelector(`#ch button[data-i="${i}"]`).classList.add('ok');$('nx').hidden=true;
   say(`<b>결과가 같아요!</b><small>${b<0?`파란 돌 ${-b}개를 꺼내는 것`:`빨간 돌 ${b}개를 꺼내는 것`}과 ${b<0?`빨간 돌 ${-b}개를 넣는 것`:`파란 돌 ${b}개를 넣는 것`}은 바둑판에 같은 결과를 남겨요. 다른 문제도 비교해 보세요.</small>`,'ok');
-  if(D4.seen.size>=2&&!D4.asked){D4.asked=1;setTimeout(()=>{if(my!==run)return;say(`<b>규칙을 찾았나요?</b><small>(−7) − (+4)와 결과가 같은 덧셈은 무엇일까요?</small>`);
-   choose(['(−7) + (−4)','(−7) + (+4)','(+7) + (−4)','(+7) + (+4)'],'빼는 수의 부호를 바꾸어 더해 보세요.',()=>{good();win();say(`<b>맞아요! 빼기는 '부호를 바꾼 수'를 더하는 것과 같아요.</b><small>a − b = a + (−b). 빼는 수 b의 색 돌을 꺼내는 것은 반대 색 돌을 넣는 것과 같은 결과예요. 그래서 모든 뺄셈은 덧셈으로 바꾸어 계산할 수 있어요.</small>`,'ok');more('직접 해 보기 →',()=>location.hash='make')})},2200)}};
+  if(D4.seen.size>=2&&!D4.asked)more('규칙 찾기 →',()=>{if(my!==run||D4.asked)return;D4.asked=1;$('mo').hidden=true;say(`<b>규칙을 찾았나요?</b><small>(−7) − (+4)와 결과가 같은 덧셈은 무엇일까요?</small>`);
+   choose(['(−7) + (−4)','(−7) + (+4)','(+7) + (−4)','(+7) + (+4)'],'빼는 수의 부호를 바꾸어 더해 보세요.',()=>{good();win();say(`<b>맞아요! 빼기는 '부호를 바꾼 수'를 더하는 것과 같아요.</b><small>a − b = a + (−b). 빼는 수 b의 색 돌을 꺼내는 것은 반대 색 돌을 넣는 것과 같은 결과예요. 그래서 모든 뺄셈은 덧셈으로 바꾸어 계산할 수 있어요.</small>`,'ok');more('직접 해 보기 →',()=>location.hash='make')})})};
  $('ch').onclick=e=>{const b=e.target.closest('button');if(!b)return;au();show(+b.dataset.i)};
  redraw=fit;drawE();
  say(`<b>빼기와 더하기를 비교해 봐요</b><small>뺄셈 문제를 하나 고르면, 바둑돌로 뺄셈을 한 뒤 빼는 수의 부호를 바꾼 덧셈도 바로 해 볼게요. 두 결과를 비교해 보세요.</small>`);
@@ -273,7 +272,7 @@ function s4(){D4={seen:new Set(),asked:0};BD.st=[];BD.eq='';BD.sp=0;BD.cols=0;BD
 
 /* ---------- 5. 직접 해 보기 ---------- */
 let F5;
-function s5(){F5={a:-3,op:'−',b:-5,n:0};BD.st=[];BD.eq='';BD.sp=0;BD.cols=0;BD.busy=false;
+function s5(){F5={a:-3,op:'−',b:-5,n:0};BD.st=[];BD.eq='';BD.hide=false;BD.sp=0;BD.cols=0;BD.busy=false;
  page('직접 고른 두 정수의 덧셈과 뺄셈을 바둑돌로 계산하는 바둑판',`<div class="msg" id="msg" role="status"></div><div class="stp"><span class="sp"><button data-k="a" data-d="-1" aria-label="앞의 수 줄이기">−</button><b id="av"></b><button data-k="a" data-d="1" aria-label="앞의 수 늘리기">+</button></span><button class="op" id="o" aria-label="덧셈 뺄셈 바꾸기"></button><span class="sp"><button data-k="b" data-d="-1" aria-label="뒤의 수 줄이기">−</button><b id="bv"></b><button data-k="b" data-d="1" aria-label="뒤의 수 늘리기">+</button></span></div><div class="eq" id="eq"></div><button class="go" id="nx" hidden>시작 ▶</button><button id="pl" class="go">이 문제로 시작</button><div class="opt" id="op" role="group" aria-label="답 고르기" hidden></div><button class="go" id="mo" hidden></button>${foot()}`);ovl();
  $('rs').onclick=()=>{run++;s5()};
  const sync=()=>{$('av').textContent=pf(F5.a);$('bv').textContent=pf(F5.b);$('o').textContent=F5.op};
@@ -305,7 +304,7 @@ addEventListener('hashchange',route);addEventListener('resize',()=>{if($('board'
 }
 </script>
 
-<footer id="sm-home-space" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 72px 14px 20px;font-size:15px;font-weight:700;line-height:1.4;text-align:center"><style>#sm-home-space>.sm-c{text-align:left}#sm-home-space>.sm-upd{text-align:right;font-style:italic;font-weight:500;font-size:13px;opacity:.72;white-space:nowrap}</style><span class="sm-c">© 2026 springmk</span><i class="sm-upd">updated 2026-12-26</i></footer>
+<footer id="sm-home-space" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 72px 14px 20px;font-size:15px;font-weight:700;line-height:1.4;text-align:center"><style>#sm-home-space>.sm-c{text-align:left}#sm-home-space>.sm-upd{text-align:right;font-style:italic;font-weight:500;font-size:13px;opacity:.72;white-space:nowrap}</style><span class="sm-c">© 2026 springmk</span><i class="sm-upd">updated 2026-12-30</i></footer>
 <a id="sm-home" href="https://springmk.net" aria-label="springmk 대문으로 가기" title="대문으로">
 <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
 </a>
