@@ -59,7 +59,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:10
 #ex{font:600 clamp(21px,3.4vw,30px)/1.3 "Noto Serif KR","Times New Roman",serif;white-space:nowrap}#ex.hint{font:500 15.5px/1.4 "Noto Sans KR",sans-serif;white-space:normal;text-align:left}
 .box{display:grid;gap:7px;max-width:520px;width:100%;margin:0 auto}.box h3{margin:0;font-size:14px;font-weight:700;color:#cfe5d8}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.cards.n3{grid-template-columns:repeat(3,minmax(0,1fr));max-width:400px;width:100%;margin:auto}
-.slot{aspect-ratio:.86;border-radius:14px;border:2px dashed rgb(255 255 255/.28);display:grid}.gone{place-self:center;font:400 26px/1 Jua,sans-serif;color:rgb(255 255 255/.32)}
+.slot{aspect-ratio:.86;border-radius:14px;border:2px dashed rgb(255 255 255/.28);display:grid}.gone{place-self:center;font:400 26px/1 Jua,sans-serif;color:rgb(255 255 255/.32)}.card.mk{background:#fff3c9;box-shadow:0 5px 0 #cdb878}.box h3 .sub{font-weight:500;font-size:12.5px;opacity:.75;margin-left:6px}
 .made{display:flex;justify-content:center;align-items:center;gap:12px;min-height:86px;padding:8px;border-radius:14px;background:rgb(0 0 0/.2)}.made p{margin:0;font-size:14.5px;color:#cfe5d8}.made .card{width:104px;height:68px;font-size:38px;background:#fff3c9;box-shadow:0 4px 0 #cdb878}
 .line{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;max-width:520px;width:100%;margin:0 auto;min-height:74px}.hole{flex:1 1 0;max-width:118px;height:66px;display:grid;place-items:center;border:2px dashed rgb(255 255 255/.45);border-radius:12px;font:400 32px/1 Jua,sans-serif;color:#cfe5d8;padding:0}span.hole:not(.res){font:500 14px/1.2 "Noto Sans KR",sans-serif}.hole.full{border:0;background:#fffdf6;color:var(--pos);box-shadow:0 0 0 4px var(--sun)}.hole.full:disabled{opacity:1}.hole.neg{color:var(--neg)}.hole.zero{color:#4b4b4b}.hole.res{border-style:solid;color:#fff}.hole.wait,.op.wait{border-color:var(--sun);color:var(--sun)}.op,.eq{flex:none;min-width:26px;text-align:center;font:700 30px/1 "Noto Sans KR",sans-serif}#swap{flex:none;min-height:40px;font-size:14px;font-weight:700;margin-top:2px;flex-basis:auto}.sum{font:600 clamp(19px,3vw,26px)/1.3 "Noto Serif KR","Times New Roman",serif;text-align:center}
 .card{border:0;border-radius:14px;background:#fffdf6;color:var(--pos);font:400 clamp(38px,6vw,56px)/1 Jua,sans-serif;padding:0;box-shadow:0 5px 0 #c9bd9f;position:relative;transition:transform .15s,box-shadow .15s}
@@ -143,10 +143,10 @@ function make(){
   S.seen.push(key);return{c,hint:0,bad:0,gave:false,won:false,steps:[],cells:c.map(leaf),hist:[],a:-1,o:'',ask:null,show:null,tip:[],msg:null}}}
 /* ---------- 화면 ---------- */
 function shell(){
- $('main').innerHTML=`<section id="table" aria-label="카드 탁자"><div class="goal"><span class="t">24</span><div id="ex"></div></div><div class="box"><h3>주어진 카드</h3><div class="cards" id="cards"></div></div><div class="box"><h3>만든 수</h3><div class="made" id="made"></div></div><div class="line" id="line" aria-label="계산 줄"></div><div class="low" id="low"></div></section>
+ $('main').innerHTML=`<section id="table" aria-label="카드 탁자"><div class="goal"><span class="t">24</span><div id="ex"></div></div><div class="box"><h3>카드 <small class="sub">계산한 값은 앞의 수 자리에 놓여요</small></h3><div class="cards" id="cards"></div></div><div class="line" id="line" aria-label="계산 줄"></div><div class="low" id="low"></div></section>
  <div class="hud" id="hud"></div><div class="msg" id="msg" role="status"></div>
  <div class="pad"><button id="next" hidden>다음 문제</button><div class="more" id="more"></div><div class="log" id="log"></div>${lv===T?'':`<label class="tog"><input type="checkbox" id="self"${self?' checked':''}>음수가 있는 계산은 내가 답을 고르기</label>`}</div>`;
- $('cards').onclick=$('made').onclick=e=>{const b=e.target.closest('.card');if(b)tapCard(+b.dataset.i)};
+ $('cards').onclick=e=>{const b=e.target.closest('.card');if(b)tapCard(+b.dataset.i)};
  $('line').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;au();b.id==='swap'?swap():back()};
  $('low').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;b.dataset.o?tapOp(b.dataset.o):choose(+b.dataset.v)};
  $('next').onclick=()=>{au();done()};if($('self'))$('self').onchange=e=>{self=e.target.checked;save('g24-self',self)};
@@ -159,11 +159,9 @@ const say=(h,c='')=>{if(S.q)S.q.msg=[h,c];$('msg').className='msg '+c;$('msg').i
 const cls=(v)=>(v<0?'neg':v?'':'zero')+(N(v).length>2?' l':'');
 function draw(fx=-1){const q=S.q,n=q.cells.filter(Boolean).length,m=q.c.length,k=q.ask||q.show,A=q.cells[q.a];
  const out=i=>i===q.a||k&&(i===k.i||i===k.j);/* 계산 줄에 올라간 카드는 제자리를 비운다 */
- const btn=(c,i)=>`<button class="card ${cls(c.v)}${q.tip.includes(i)?' tip':''}${q.won&&n===1?' win':fx===i?' new':''}" data-i="${i}" aria-label="카드 ${c.v<0?'음수 '+-c.v:c.v}">${N(c.v)}</button>`;
+ const btn=(c,i)=>`<button class="card ${cls(c.v)}${c.p?' mk':''}${q.tip.includes(i)?' tip':''}${q.won&&n===1?' win':fx===i?' new':''}" data-i="${i}" aria-label="카드 ${c.v<0?'음수 '+-c.v:c.v}">${N(c.v)}</button>`;
  $('cards').className='cards n'+m;
- $('cards').innerHTML=q.c.map((v,i)=>`<div class="slot">${q.cells[i]&&!out(i)?btn(q.cells[i],i):`<span class="gone" aria-label="쓴 카드 ${N(v)}">${N(v)}</span>`}</div>`).join('');
- const made=q.cells.map((c,i)=>i>=m&&c&&!out(i)?btn(c,i):'').join('');
- $('made').innerHTML=made||'<p>계산한 값이 여기에 모여요.</p>';
+ $('cards').innerHTML=q.c.map((v,i)=>`<div class="slot">${q.cells[i]&&!out(i)?btn(q.cells[i],i):`<span class="gone" aria-label="빈자리"></span>`}</div>`).join('');
  const ex=$('ex');ex.textContent=q.won?(q.gave?'정답 보기':'24 완성!'):`카드 ${m}장을 모두 한 번씩 써서 24 만들기`;ex.className=q.won?'':'hint';
  /* 계산 줄: 누른 순서대로 앞, 뒤 */
  const x=k?k.x:A?A.v:null,y=k?k.y:null,o=k?k.o:q.o,hole=(v,t,w)=>v===null?`<span class="hole${w?' wait':''}">${t}</span>`:`<button class="hole full ${cls(v)}" aria-label="${t} ${N(v)}, 누르면 제자리로"${q.show?' disabled':''}>${N(v)}</button>`;
@@ -191,13 +189,13 @@ function why(x,o,y){
  return['부호가 다른 두 수의 덧셈','절댓값의 차를 구하고, 절댓값이 큰 쪽의 부호를 붙여요.']}
 function choose(v){const q=S.q,k=q.ask;if(busy||!k||k.no.includes(v))return;au();
  if(v!==k.r){k.no.push(v);S.miss++;S.combo=0;q.bad++;const w=why(k.x,k.o,k.y);S.log[w[0]]=(S.log[w[0]]||0)+1;beep(170,.25,0,'sawtooth',.05);say(`<b>${N(v)}${J(v,'은','는')} 아니에요.</b><small>${w[1]}</small>`,'no');draw();hud();return}
- q.ask=null;say(`<b>맞아요! ${N(k.x)} ${k.o} ${P(k.y)} = ${N(k.r)}</b><small>${q.cells.filter(Boolean).length>2?'계산한 값은 ‘만든 수’에 놓였어요.':''}</small>`,'ok');merge(k.i,k.j,k.o,k.r)}
+ q.ask=null;say(`<b>맞아요! ${N(k.x)} ${k.o} ${P(k.y)} = ${N(k.r)}</b><small>${q.cells.filter(Boolean).length>2?'계산한 값은 앞의 수 자리에 놓였어요.':''}</small>`,'ok');merge(k.i,k.j,k.o,k.r)}
 async function merge(i,j,o,r){const q=S.q,x=q.cells[i],y=q.cells[j];q.show={i,j,x:x.v,y:y.v,o,r};q.a=-1;q.o='';busy=true;draw();beep(440,.07);beep(660,.09,.06);
  await wait(lv===T?350:800);q.show=null;if(!q.hist)return;
- q.hist.push({cells:q.cells.slice(),steps:q.steps.slice()});q.steps=[...q.steps,`${N(x.v)} ${o} ${P(y.v)} = ${N(r)}`];q.cells=q.cells.slice();q.cells[i]=q.cells[j]=null;q.cells.push(join(x,o,y));
- const n=q.cells.filter(Boolean).length,z=q.cells.length-1;if(S.q!==q||!$('line'))return;busy=false;
- if(n>1){draw(z);if(q.steps.length===1&&lv===0&&S.k===0)say('<b>계산한 값이 ‘만든 수’에 놓였어요.</b><small>만든 수와 남은 카드로 이어서 계산하세요. 먼저 누른 수가 앞에 와요.</small>');return}
- if(r===GOAL)win();else{draw(z);$('made').classList.add('shake');beep(200,.22,.1,'sawtooth',.04);say(`<b>${N(r)}${J(r,'이','가')} 나왔어요. 24가 아니에요.</b><small>‘되돌리기’로 한 단계씩 돌아가 다른 방법을 찾아보세요.</small>`,'no')}}
+ q.hist.push({cells:q.cells.slice(),steps:q.steps.slice()});q.steps=[...q.steps,`${N(x.v)} ${o} ${P(y.v)} = ${N(r)}`];q.cells=q.cells.slice();q.cells[i]=join(x,o,y);q.cells[j]=null;
+ const n=q.cells.filter(Boolean).length,z=i;if(S.q!==q||!$('line'))return;busy=false;
+ if(n>1){draw(z);if(q.steps.length===1&&lv===0&&S.k===0)say('<b>계산한 값이 앞의 수 자리에 놓였어요.</b><small>노란 카드(계산한 값)와 남은 카드로 이어서 계산하세요. 먼저 누른 수가 앞에 와요.</small>');return}
+ if(r===GOAL)win();else{draw(z);$('cards').classList.add('shake');beep(200,.22,.1,'sawtooth',.04);say(`<b>${N(r)}${J(r,'이','가')} 나왔어요. 24가 아니에요.</b><small>‘되돌리기’로 한 단계씩 돌아가 다른 방법을 찾아보세요.</small>`,'no')}}
 /* 숫자를 읽었을 때 받침에 맞는 조사 */
 const J=(v,a,b)=>{const d=String(Math.abs(v)).slice(-1);return(a==='으로'?'036':'013678').includes(d)?a:b};
 async function win(){const q=S.q,e=q.cells.find(Boolean).e;q.won=true;const sec=(performance.now()-q.t0)/1000;S.won++;S.combo++;
@@ -215,7 +213,7 @@ function hint(){const q=S.q;if(q.won)return;q.ask=null;q.o='';q.a=-1;const now=q
  if(q.hint===0&&s.st.length>1){q.hint=1;S.miss++;say(`<b>마지막 계산을 ${N(L.a)} ${L.o} ${P(L.b)}${J(L.b,'으로','로')} 만들어 보세요.</b><small>한 번 더 누르면 먼저 계산할 카드를 알려 줘요.</small>`)}
  else{if(q.hint<1)S.miss++;q.hint=2;const i=q.cells.findIndex(c=>c&&c.v===F.a),j=q.cells.findIndex((c,n)=>c&&n!==i&&c.v===F.b);q.tip=[i,j];say(`<b>${s.st.length>1?'먼저 ':''}${N(F.a)} ${F.o} ${P(F.b)}${J(F.b,'을','를')} 계산해 보세요.</b><small>초록 테두리 카드 두 장이에요.</small>`)}
  hud();draw()}
-function give(){const q=S.q;if(q.won)return;const s=easy(solve(q.c,true));S.miss+=2;S.combo=0;q.won=q.gave=true;q.ask=null;q.a=-1;q.o='';q.tip=[];S.dots[S.k]='so';q.steps=s.st.map(c=>`${N(c.a)} ${c.o} ${P(c.b)} = ${N(c.v)}`);q.cells=[...q.c.map(()=>null),{v:GOAL,e:s.e,p:1}];draw();hud();say(`<b>이렇게 만들 수 있어요.</b><span class="big">${s.e} = 24</span>`)}
+function give(){const q=S.q;if(q.won)return;const s=easy(solve(q.c,true));S.miss+=2;S.combo=0;q.won=q.gave=true;q.ask=null;q.a=-1;q.o='';q.tip=[];S.dots[S.k]='so';q.steps=s.st.map(c=>`${N(c.a)} ${c.o} ${P(c.b)} = ${N(c.v)}`);q.cells=q.c.map((_,k)=>k?null:{v:GOAL,e:s.e,p:1});draw();hud();say(`<b>이렇게 만들 수 있어요.</b><span class="big">${s.e} = 24</span>`)}
 function pass(){const q=S.q,s=easy(solve(q.c,true));left=Math.max(0,left-5);S.combo=0;busy=true;const id=run;say(`<b>다음 기회에!</b><span class="big">${s.e} = 24</span>`);hud();wait(1500).then(()=>{if(id===run){busy=false;done()}})}
 function next(){S.q=make();S.q.t0=performance.now();busy=false;hud();
  const t=S.q.c.some(v=>v<0);say(lv===T?'<b>24를 만드세요!</b>':S.k===0&&lv===0?'<b>카드 → 기호 → 카드 순서로 누르세요.</b><small>먼저 누른 수가 앞, 나중에 누른 수가 뒤에 와요. 마지막에 24가 남으면 성공!</small>':S.k===0?['','<b>파란 카드는 음수예요.</b><small>음수를 빼거나, 음수끼리 곱하면 어떻게 될까요?</small>','<b>이제 카드가 네 장이에요.</b><small>네 장을 모두 한 번씩 써야 해요. 어떤 순서로 계산해도 좋아요.</small>','<b>음수가 여러 장 나와요.</b><small>음수를 몇 번 곱하면 양수가 될까요?</small>','<b>나눗셈을 꼭 써야 하는 카드예요.</b><small>몫이 정수일 때만 나눌 수 있어요.</small>'][lv]:`<b>${one(['어떤 두 카드부터 계산할까요?','24가 되는 곱셈을 떠올려 보세요.','마지막 계산부터 거꾸로 생각해 볼까요?'])}</b><small>${t?'음수는 파란색, 양수는 빨간색이에요.':'막히면 힌트를 눌러도 좋아요.'}</small>`);draw()}
